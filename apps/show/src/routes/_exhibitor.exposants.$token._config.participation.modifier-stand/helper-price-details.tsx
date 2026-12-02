@@ -16,6 +16,8 @@ export function HelperPriceDetails() {
   )
 
   const hasCorner = fields.hasCorner.value === "on"
+  const hasElectricalConnection =
+    fields.hasElectricalConnection.value === "on"
 
   const tableCount = Number(fields.tableCount.value)
   const hasTableCloths = fields.hasTableCloths.value === "on"
@@ -35,6 +37,7 @@ export function HelperPriceDetails() {
         standSize={selectedStandSize}
         exhibitorCategory={exhibitor.category}
         hasCorner={hasCorner}
+        hasElectricalConnection={hasElectricalConnection}
         tableCount={tableCount}
         hasTableCloths={hasTableCloths}
         breakfastPeopleCountSaturday={exhibitor.breakfastPeopleCountSaturday}

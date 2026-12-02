@@ -23,6 +23,10 @@ export function FieldsetPriceDetails() {
 
   const hasCorner = OnOff.toBoolean(fields.hasCorner.value as OnOff.Enum)
 
+  const hasElectricalConnection = OnOff.toBoolean(
+    fields.hasElectricalConnection.value as OnOff.Enum,
+  )
+
   const peopleCount = Number(fields.peopleCount.value)
 
   const dividerCount =
@@ -41,6 +45,7 @@ export function FieldsetPriceDetails() {
           standSize={selectedStandSize}
           exhibitorCategory={exhibitor.category}
           hasCorner={hasCorner}
+          hasElectricalConnection={hasElectricalConnection}
           tableCount={tableCount}
           hasTableCloths={hasTableCloths}
           breakfastPeopleCountSaturday={exhibitor.breakfastPeopleCountSaturday}

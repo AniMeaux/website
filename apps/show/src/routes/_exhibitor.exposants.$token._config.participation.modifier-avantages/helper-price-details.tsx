@@ -27,6 +27,7 @@ export function HelperPriceDetails() {
         standSize={exhibitor.size}
         exhibitorCategory={exhibitor.category}
         hasCorner={exhibitor.hasCorner}
+        hasElectricalConnection={exhibitor.hasElectricalConnection}
         tableCount={exhibitor.tableCount}
         hasTableCloths={exhibitor.hasTableCloths}
         breakfastPeopleCountSaturday={breakfastPeopleCountSaturday}
