@@ -16,8 +16,7 @@ export function HelperPriceDetails() {
   )
 
   const hasCorner = fields.hasCorner.value === "on"
-  const hasElectricalConnection =
-    fields.hasElectricalConnection.value === "on"
+  const hasElectricalConnection = fields.hasElectricalConnection.value === "on"
 
   const tableCount = Number(fields.tableCount.value)
   const hasTableCloths = fields.hasTableCloths.value === "on"
