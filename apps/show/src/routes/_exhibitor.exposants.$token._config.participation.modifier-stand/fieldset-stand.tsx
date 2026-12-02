@@ -44,7 +44,11 @@ export function FieldsetStand() {
         label="Raccordement électrique"
         field={fields.hasElectricalConnection}
         helper={
-          <FormLayout.Helper>Sous réserve de disponibilité</FormLayout.Helper>
+          <FormLayout.Helper>
+            Option à{" "}
+            {Price.format(Number(CLIENT_ENV.PRICE_ELECTRICAL_CONNECTION))} •
+            Sous réserve de disponibilité
+          </FormLayout.Helper>
         }
       />
 

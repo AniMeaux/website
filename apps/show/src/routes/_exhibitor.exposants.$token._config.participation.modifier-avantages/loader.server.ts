@@ -18,6 +18,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
       breakfastPeopleCountSunday: true,
       category: true,
       hasCorner: true,
+      hasElectricalConnection: true,
       hasTableCloths: true,
       name: true,
       peopleCount: true,
