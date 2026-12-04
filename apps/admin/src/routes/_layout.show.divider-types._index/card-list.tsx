@@ -1,7 +1,10 @@
 import { useLoaderData } from "@remix-run/react"
 
+import { Action } from "#i/core/actions.js"
+import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { Card } from "#i/core/layout/card.js"
+import { Routes } from "#i/core/navigation.js"
 
 import { DividerTypeItem } from "./item.js"
 import type { loader } from "./loader.server.js"
@@ -16,6 +19,12 @@ export function CardList() {
           {dividerTypes.length}{" "}
           {dividerTypes.length > 1 ? "types de cloison" : "type de cloison"}
         </Card.Title>
+
+        <Action asChild variant="text">
+          <BaseLink to={Routes.show.dividerTypes.new.toString()}>
+            Créer
+          </BaseLink>
+        </Action>
       </Card.Header>
 
       <Card.Content hasListItems>
