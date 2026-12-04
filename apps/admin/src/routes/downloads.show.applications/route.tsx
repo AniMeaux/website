@@ -13,6 +13,7 @@ import { SponsorshipCategory } from "#i/show/sponsors/category.js"
 
 const applicationSelect = {
   comments: true,
+  desiredStandSize: { select: { label: true } },
   motivation: true,
   proposalForOnStageEntertainment: true,
   sponsorshipCategory: true,
@@ -97,6 +98,10 @@ const columns: ColumnDefinition[] = [
         city: application.structureCity,
         country: application.structureCountry,
       }),
+  },
+  {
+    label: "Taille de stand souhaitée",
+    accessor: (application) => application.desiredStandSize.label,
   },
   {
     label: "Sponsor",

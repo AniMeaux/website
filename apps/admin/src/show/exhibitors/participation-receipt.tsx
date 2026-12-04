@@ -9,6 +9,7 @@ export function ParticipationReceipt({
   standSize,
   exhibitorCategory,
   hasCorner,
+  hasElectricalConnection,
   tableCount,
   hasTableCloths,
   breakfastPeopleCountSaturday,
@@ -27,6 +28,7 @@ export function ParticipationReceipt({
   }>
   exhibitorCategory: ExhibitorCategory.Enum
   hasCorner: boolean
+  hasElectricalConnection: boolean
   tableCount: number
   hasTableCloths: boolean
   breakfastPeopleCountSaturday: number
@@ -48,6 +50,10 @@ export function ParticipationReceipt({
 
   const priceCorner = hasCorner ? Number(CLIENT_ENV.PRICE_CORNER_STAND) : null
 
+  const priceElectricalConnection = hasElectricalConnection
+    ? Number(CLIENT_ENV.PRICE_ELECTRICAL_CONNECTION)
+    : null
+
   const priceBreakfast = Number(CLIENT_ENV.PRICE_BREAKFAST_PER_PERSON_PER_DAY)
   const breakfastPeopleCount =
     breakfastPeopleCountSaturday + breakfastPeopleCountSunday
@@ -67,6 +73,7 @@ export function ParticipationReceipt({
     priceStandSize,
     totalPriceTableCloths,
     priceCorner,
+    priceElectricalConnection,
     totalPriceBreakfast,
     totalPriceAdditionalBracelet,
     totalPriceDivider,
@@ -89,6 +96,18 @@ export function ParticipationReceipt({
 
             <Receipt.ItemPrice>
               {priceStandSize == null ? "N/A" : Price.format(priceStandSize)}
+            </Receipt.ItemPrice>
+          </Receipt.Item>
+        ) : null}
+
+        {priceElectricalConnection != null ? (
+          <Receipt.Item>
+            <Receipt.ItemName>Raccordement électrique</Receipt.ItemName>
+
+            <Receipt.ItemCount />
+
+            <Receipt.ItemPrice>
+              {Price.format(priceElectricalConnection)}
             </Receipt.ItemPrice>
           </Receipt.Item>
         ) : null}
