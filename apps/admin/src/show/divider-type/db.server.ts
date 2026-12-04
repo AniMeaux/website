@@ -1,7 +1,14 @@
-import type { Prisma } from "@animeaux/prisma/server"
+import { catchError } from "@animeaux/core"
+import { Prisma } from "@animeaux/prisma/server"
 import { toMerged } from "es-toolkit/object"
 import type { Simplify } from "type-fest"
 
+import {
+  AlreadyExistError,
+  NotFoundError,
+  PrismaErrorCodes,
+  ReferencedError,
+} from "#i/core/errors.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
 import type { ShowDividerTypeAvailability } from "#i/show/divider-type/availability.js"
@@ -115,4 +122,83 @@ export class ShowDividerTypeDbDelegate {
       Selected & ShowDividerTypeAvailability
     >[]
   }
+
+  async create(data: ShowDividerTypeCreateData) {
+    const [error, dividerType] = await catchError(() =>
+      prisma.showDividerType.create({
+        data,
+        select: { id: true },
+      }),
+    )
+
+    if (error != null) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === PrismaErrorCodes.UNIQUE_CONSTRAINT_FAILED) {
+          throw new AlreadyExistError()
+        }
+      }
+
+      throw error
+    }
+
+    return dividerType.id
+  }
+
+  async update(dividerTypeId: string, data: ShowDividerTypeUpdateData) {
+    const [error] = await catchError(() =>
+      prisma.showDividerType.update({
+        where: { id: dividerTypeId },
+        data,
+        select: { id: true },
+      }),
+    )
+
+    if (error != null) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        switch (error.code) {
+          case PrismaErrorCodes.NOT_FOUND: {
+            throw new NotFoundError()
+          }
+
+          case PrismaErrorCodes.UNIQUE_CONSTRAINT_FAILED: {
+            throw new AlreadyExistError()
+          }
+        }
+      }
+
+      throw error
+    }
+  }
+
+  async delete(dividerTypeId: string) {
+    const [error] = await catchError(() =>
+      prisma.showDividerType.delete({ where: { id: dividerTypeId } }),
+    )
+
+    if (error != null) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        switch (error.code) {
+          case PrismaErrorCodes.NOT_FOUND: {
+            throw new NotFoundError()
+          }
+
+          case PrismaErrorCodes.FOREIGN_KEY_CONSTRAINT_FAILED: {
+            throw new ReferencedError()
+          }
+        }
+      }
+
+      throw error
+    }
+  }
 }
+
+type ShowDividerTypeCreateData = Pick<
+  Prisma.ShowDividerTypeCreateInput,
+  "label" | "maxCount"
+>
+
+type ShowDividerTypeUpdateData = Pick<
+  Prisma.ShowDividerTypeUpdateInput,
+  "label" | "maxCount"
+>

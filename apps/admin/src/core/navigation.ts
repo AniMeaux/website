@@ -173,7 +173,11 @@ export const Routes = {
 
       id: (id: string) => ({
         toString: () => `/show/divider-types/${id}` as const,
+
+        edit: { toString: () => `/show/divider-types/${id}/edit` as const },
       }),
+
+      new: { toString: () => "/show/divider-types/new" as const },
     },
   },
   users: {
