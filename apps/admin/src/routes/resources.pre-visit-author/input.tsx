@@ -172,6 +172,11 @@ function Combobox({
   const [inputValue, setInputValue] = useState("")
   const cleanedSearch = inputValue.trim()
 
+  function updateInputValue(inputValue: string) {
+    setInputValue(inputValue)
+    onInputValueChange(inputValue)
+  }
+
   const items = users.map<Item>((user) => ({
     type: "user",
     displayName: user.displayName,
@@ -215,9 +220,6 @@ function Combobox({
         }
       }
     },
-    onInputValueChange: ({ inputValue = "" }) => {
-      onInputValueChange(inputValue)
-    },
     onIsOpenChange: ({ type }) => {
       if (type === useCombobox.stateChangeTypes.InputKeyDownEscape) {
         onClose()
@@ -241,21 +243,17 @@ function Combobox({
           leftAdornment={leftAdornment}
           rightAdornment={
             combobox.inputValue !== "" ? (
-              <Input.ActionAdornment
-                onClick={() => {
-                  setInputValue("")
-                  onInputValueChange("")
-                }}
-              >
+              <Input.ActionAdornment onClick={() => updateInputValue("")}>
                 <Icon href="icon-x-mark-solid" />
               </Input.ActionAdornment>
             ) : null
           }
           {...combobox.getInputProps({
-            // Update the state synchronously, otherwise characters are lost
-            // when typing fast.
+            // Don't use `onInputValueChange` from `useCombobox`:
+            // - Updating the state from it loses characters when typing fast.
+            // - It is not called when the state is already updated.
             onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
-              setInputValue(event.currentTarget.value),
+              updateInputValue(event.currentTarget.value),
           })}
         />
       )}
