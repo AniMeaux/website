@@ -16,11 +16,17 @@ export enum FosterFamilyVisibility {
   ONLY = "ONLY",
 }
 
+export enum FosterFamilyEmergencies {
+  YES = "Y",
+  NO = "N",
+}
+
 export const FosterFamilySearchParams = SearchParamsIO.create({
   keys: {
     archived: "archived",
     availability: "a",
     banned: "banned",
+    emergencies: "e",
     displayName: "q",
     garden: "garden",
     housing: "housing",
@@ -37,6 +43,7 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
       availability: SearchParamsIO.getValues(searchParams, keys.availability),
       banned: SearchParamsIO.getValue(searchParams, keys.banned),
       displayName: SearchParamsIO.getValue(searchParams, keys.displayName),
+      emergencies: SearchParamsIO.getValues(searchParams, keys.emergencies),
       garden: SearchParamsIO.getValues(searchParams, keys.garden),
       housing: SearchParamsIO.getValues(searchParams, keys.housing),
       cities: SearchParamsIO.getValues(searchParams, keys.cities),
@@ -57,6 +64,8 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
     SearchParamsIO.setValues(searchParams, keys.availability, data.availability)
 
     SearchParamsIO.setValue(searchParams, keys.displayName, data.displayName)
+
+    SearchParamsIO.setValues(searchParams, keys.emergencies, data.emergencies)
 
     SearchParamsIO.setValues(searchParams, keys.garden, data.garden)
 
@@ -97,6 +106,9 @@ const Schema = zu.object({
   ),
   banned: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   displayName: zu.searchParams.string(),
+  emergencies: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyEmergencies),
+  ),
   garden: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyGarden)),
   housing: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyHousing)),
   cities: zu.searchParams.set(zu.searchParams.string()),

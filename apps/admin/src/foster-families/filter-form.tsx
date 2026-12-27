@@ -28,6 +28,7 @@ import {
   SORTED_HOUSING,
 } from "#i/foster-families/housing.js"
 import {
+  FosterFamilyEmergencies,
   FosterFamilySearchParams,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
@@ -164,6 +165,48 @@ export function FosterFamilyFilters({
               value={fosterFamilySearchParams.archived}
             />
           </Form.Fields>
+        </Filters.Filter>
+
+        <Filters.Filter
+          value={FosterFamilySearchParams.keys.emergencies}
+          label="Accueil court terme et urgence"
+          count={fosterFamilySearchParams.emergencies.size}
+          hiddenContent={Array.from(fosterFamilySearchParams.emergencies).map(
+            (emergencies) => (
+              <input
+                key={emergencies}
+                type="hidden"
+                name={FosterFamilySearchParams.keys.emergencies}
+                value={emergencies}
+              />
+            ),
+          )}
+        >
+          <ToggleInputList>
+            <ToggleInput
+              type="checkbox"
+              label="Oui"
+              name={FosterFamilySearchParams.keys.emergencies}
+              value={FosterFamilyEmergencies.YES}
+              icon={<Icon href="icon-siren-on-solid" />}
+              checked={fosterFamilySearchParams.emergencies.has(
+                FosterFamilyEmergencies.YES,
+              )}
+              onChange={() => {}}
+            />
+
+            <ToggleInput
+              type="checkbox"
+              label="Non"
+              name={FosterFamilySearchParams.keys.emergencies}
+              value={FosterFamilyEmergencies.NO}
+              icon={<Icon href="icon-siren-on-slash-solid" />}
+              checked={fosterFamilySearchParams.emergencies.has(
+                FosterFamilyEmergencies.NO,
+              )}
+              onChange={() => {}}
+            />
+          </ToggleInputList>
         </Filters.Filter>
 
         <Filters.Filter
