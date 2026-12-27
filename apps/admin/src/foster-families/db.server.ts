@@ -172,6 +172,16 @@ export class FosterFamilyDbDelegate {
     if (availability === FosterFamilyAvailability.UNKNOWN) {
       data.availabilityExpirationDate = null
     }
+
+    // The type alone is meaningless. As radio inputs can't be cleared, clear it
+    // with the rest of the pre-visit.
+    if (
+      data.preVisitDate === null &&
+      data.preVisitExternalName === null &&
+      data.preVisitUserId === null
+    ) {
+      data.preVisitType = null
+    }
   }
 
   #validateUpdate(
@@ -236,6 +246,16 @@ export class FosterFamilyDbDelegate {
   #normalizeCreate(data: DataCreate) {
     if (data.availability === FosterFamilyAvailability.UNKNOWN) {
       data.availabilityExpirationDate = null
+    }
+
+    // The type alone is meaningless. As radio inputs can't be cleared, clear it
+    // with the rest of the pre-visit.
+    if (
+      data.preVisitDate === null &&
+      data.preVisitExternalName === null &&
+      data.preVisitUserId === null
+    ) {
+      data.preVisitType = null
     }
   }
 

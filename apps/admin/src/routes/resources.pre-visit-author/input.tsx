@@ -35,7 +35,6 @@ type Author =
 type Item =
   | { type: "user"; displayName: string; user: UserHit }
   | { type: "external"; displayName: string }
-  | { type: "clear"; displayName: string }
 
 export function PreVisitAuthorInput({
   userIdKey,
@@ -74,6 +73,20 @@ export function PreVisitAuthorInput({
     return null
   })
 
+  const rightAdornments = [
+    author != null ? (
+      <BaseTextInput.ActionAdornment
+        key="remove"
+        onClick={() => setAuthor(null)}
+      >
+        <Icon href="icon-x-mark-solid" />
+      </BaseTextInput.ActionAdornment>
+    ) : null,
+    <BaseTextInput.Adornment key="caret">
+      <Icon href="icon-caret-down-solid" />
+    </BaseTextInput.Adornment>,
+  ].filter(Boolean)
+
   return (
     <>
       {author?.type === "user" ? (
@@ -97,7 +110,7 @@ export function PreVisitAuthorInput({
               asChild
               variant="outlined"
               leftAdornmentCount={1}
-              rightAdornmentCount={1}
+              rightAdornmentCount={rightAdornments.length}
             >
               <TriggerElement type="button">
                 {author?.displayName}
@@ -115,11 +128,7 @@ export function PreVisitAuthorInput({
 
             <BaseTextInput.AdornmentContainer
               side="right"
-              adornment={
-                <BaseTextInput.Adornment>
-                  <Icon href="icon-caret-down-solid" />
-                </BaseTextInput.Adornment>
-              }
+              adornment={rightAdornments}
             />
           </BaseTextInput.Root>
         )}
@@ -169,21 +178,14 @@ function Combobox({
     user,
   }))
 
-  const additionalItem: null | Item =
-    cleanedSearch !== ""
-      ? { type: "external", displayName: cleanedSearch }
-      : author != null
-        ? { type: "clear", displayName: "" }
-        : null
-
-  if (additionalItem != null) {
+  if (cleanedSearch !== "") {
     // Replace the last item by the additional one so we always have at most
     // MAX_HIT_COUNT items.
     if (items.length === MAX_HIT_COUNT) {
       items.splice(-1)
     }
 
-    items.push(additionalItem)
+    items.push({ type: "external", displayName: cleanedSearch })
   }
 
   const combobox = useCombobox({
@@ -274,16 +276,12 @@ function Combobox({
               leftAdornment={
                 item.type === "user" ? (
                   <UserAvatar user={item.user} size="sm" />
-                ) : (
-                  <Icon href="icon-x-mark-solid" />
-                )
+                ) : null
               }
               label={
-                item.type === "clear"
-                  ? "Retirer la personne"
-                  : item.type === "external"
-                    ? `Personne externe : ${item.displayName}`
-                    : item.displayName
+                item.type === "external"
+                  ? `Personne externe : ${item.displayName}`
+                  : item.displayName
               }
             />
           ))}
