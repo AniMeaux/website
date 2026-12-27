@@ -1,5 +1,6 @@
 import { orderEnumBy } from "@animeaux/core"
-import { AdoptionOption } from "@animeaux/prisma"
+import type { AnimalDraft } from "@animeaux/prisma"
+import { AdoptionOption, Status } from "@animeaux/prisma"
 
 import type { IconName } from "#i/generated/icon.js"
 
@@ -21,3 +22,13 @@ export const SORTED_ADOPTION_OPTION = orderEnumBy(
   Object.values(AdoptionOption),
   (adoptionOption) => ADOPTION_OPTION_TRANSLATION[adoptionOption],
 )
+
+export function isAdoptionOptionUnknown(
+  animal: Pick<AnimalDraft, "adoptionOption" | "status">,
+) {
+  return (
+    animal.status === Status.ADOPTED &&
+    (animal.adoptionOption == null ||
+      animal.adoptionOption === AdoptionOption.UNKNOWN)
+  )
+}

@@ -11,6 +11,7 @@ import { useFetcher, useLoaderData } from "@remix-run/react"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import {
   MissingAdoptionDateError,
+  MissingAdoptionOptionError,
   MissingManagerError,
   MissingNextVaccinationError,
   MissingPickUpLocationError,
@@ -175,6 +176,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               adoptionDate: ["Veuillez entrer une date"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof MissingAdoptionOptionError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              adoptionOption: ["Veuillez choisir une option"],
             },
           },
         },
