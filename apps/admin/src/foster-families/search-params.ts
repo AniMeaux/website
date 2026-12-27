@@ -7,9 +7,26 @@ import {
 import { SearchParamsIO } from "@animeaux/search-params-io"
 import { zu } from "@animeaux/zod-utils"
 
+/**
+ * Banned and archived foster families are hidden unless asked otherwise, hidden
+ * is therefore represented by the absence of value.
+ */
+export enum FosterFamilyVisibility {
+  ALL = "ALL",
+  ONLY = "ONLY",
+}
+
+export enum FosterFamilyEmergencies {
+  YES = "Y",
+  NO = "N",
+}
+
 export const FosterFamilySearchParams = SearchParamsIO.create({
   keys: {
+    archived: "archived",
     availability: "a",
+    banned: "banned",
+    emergencies: "e",
     displayName: "q",
     garden: "garden",
     housing: "housing",
@@ -22,8 +39,11 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
 
   parseFunction: (searchParams, keys) => {
     return Schema.parse({
+      archived: SearchParamsIO.getValue(searchParams, keys.archived),
       availability: SearchParamsIO.getValues(searchParams, keys.availability),
+      banned: SearchParamsIO.getValue(searchParams, keys.banned),
       displayName: SearchParamsIO.getValue(searchParams, keys.displayName),
+      emergencies: SearchParamsIO.getValues(searchParams, keys.emergencies),
       garden: SearchParamsIO.getValues(searchParams, keys.garden),
       housing: SearchParamsIO.getValues(searchParams, keys.housing),
       cities: SearchParamsIO.getValues(searchParams, keys.cities),
@@ -44,6 +64,8 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
     SearchParamsIO.setValues(searchParams, keys.availability, data.availability)
 
     SearchParamsIO.setValue(searchParams, keys.displayName, data.displayName)
+
+    SearchParamsIO.setValues(searchParams, keys.emergencies, data.emergencies)
 
     SearchParamsIO.setValues(searchParams, keys.garden, data.garden)
 
@@ -70,14 +92,23 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
     )
 
     SearchParamsIO.setValue(searchParams, keys.zipCode, data.zipCode)
+
+    SearchParamsIO.setValue(searchParams, keys.archived, data.archived)
+
+    SearchParamsIO.setValue(searchParams, keys.banned, data.banned)
   },
 })
 
 const Schema = zu.object({
+  archived: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   availability: zu.searchParams.set(
     zu.searchParams.nativeEnum(FosterFamilyAvailability),
   ),
+  banned: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   displayName: zu.searchParams.string(),
+  emergencies: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyEmergencies),
+  ),
   garden: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyGarden)),
   housing: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyHousing)),
   cities: zu.searchParams.set(zu.searchParams.string()),

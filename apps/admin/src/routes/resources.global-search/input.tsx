@@ -23,7 +23,10 @@ import { useRouteHandles } from "#i/core/handles.js"
 import { Routes, useNavigate } from "#i/core/navigation.js"
 import { Overlay } from "#i/core/popovers/overlay.js"
 import { FosterFamilySuggestionItem } from "#i/foster-families/item.js"
-import { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
+import {
+  FosterFamilySearchParams,
+  FosterFamilyVisibility,
+} from "#i/foster-families/search-params.js"
 import { Icon } from "#i/generated/icon.js"
 import { ExhibitorSearchParams } from "#i/show/exhibitors/search-params.js"
 
@@ -208,6 +211,8 @@ export function GlobalSearch({
                       createPath({
                         pathname: Routes.fosterFamilies.toString(),
                         search: FosterFamilySearchParams.format({
+                          archived: FosterFamilyVisibility.ALL,
+                          banned: FosterFamilyVisibility.ALL,
                           displayName: search,
                         }),
                       }),

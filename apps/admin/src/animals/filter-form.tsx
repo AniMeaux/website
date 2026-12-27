@@ -2,6 +2,8 @@ import type { FosterFamily, User } from "@animeaux/prisma"
 import { Gender, UserGroup } from "@animeaux/prisma"
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import type { SerializeFrom } from "@remix-run/node"
+import { deburr } from "es-toolkit/string"
+import { useState } from "react"
 
 import {
   ADOPTION_OPTION_ICON,
@@ -54,6 +56,7 @@ import { Filters } from "#i/core/controllers/filters.js"
 import { toIsoDateValue } from "#i/core/dates.js"
 import { ControlledInput } from "#i/core/form-elements/controlled-input.js"
 import { Form } from "#i/core/form-elements/form.js"
+import { Input } from "#i/core/form-elements/input.js"
 import {
   ToggleInput,
   ToggleInputList,
@@ -593,24 +596,10 @@ export function AnimalFilters({
               />
             </Form.Field>
 
-            <Form.Field>
-              <Form.Label>Lieu</Form.Label>
-
-              <ToggleInputList>
-                {possiblePickUpLocations.map((location) => (
-                  <ToggleInput
-                    key={location}
-                    type="checkbox"
-                    label={location}
-                    name={AnimalSearchParams.keys.pickUpLocations}
-                    value={location}
-                    icon={<Icon href="icon-location-dot-solid" />}
-                    checked={animalSearchParams.pickUpLocations.has(location)}
-                    onChange={() => {}}
-                  />
-                ))}
-              </ToggleInputList>
-            </Form.Field>
+            <PickUpLocationsField
+              possiblePickUpLocations={possiblePickUpLocations}
+              selectedPickUpLocations={animalSearchParams.pickUpLocations}
+            />
           </Form.Fields>
         </Filters.Filter>
 
@@ -1238,4 +1227,88 @@ function ScreeningAndDiagnosisFilter({
       </Form.Fields>
     </Filters.Filter>
   )
+}
+
+function PickUpLocationsField({
+  possiblePickUpLocations,
+  selectedPickUpLocations,
+}: {
+  possiblePickUpLocations: string[]
+  selectedPickUpLocations: Set<string>
+}) {
+  const [search, setSearch] = useState("")
+  const normalizedSearch = normalizeForSearch(search)
+
+  // Always keep selected locations: they need to be in the form to be
+  // submitted with the other filters.
+  const visiblePickUpLocations = possiblePickUpLocations.filter(
+    (location) =>
+      selectedPickUpLocations.has(location) ||
+      normalizeForSearch(location).includes(normalizedSearch),
+  )
+
+  return (
+    <Form.Field>
+      <Form.Label htmlFor="pick-up-location-search">Lieu</Form.Label>
+
+      {/* No `name` as the search is local and must not be in the URL. */}
+      <Input
+        id="pick-up-location-search"
+        type="search"
+        placeholder="Rechercher un lieu"
+        autoComplete="off"
+        value={search}
+        onChange={(event) => {
+          // Don't submit the filters.
+          event.stopPropagation()
+          setSearch(event.target.value)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            // Don't submit the filters.
+            event.preventDefault()
+          }
+        }}
+        leftAdornment={
+          <Input.Adornment>
+            <Icon href="icon-magnifying-glass-solid" />
+          </Input.Adornment>
+        }
+        rightAdornment={
+          search !== "" ? (
+            <Input.ActionAdornment onClick={() => setSearch("")}>
+              <Icon href="icon-x-mark-solid" />
+            </Input.ActionAdornment>
+          ) : null
+        }
+      />
+
+      {visiblePickUpLocations.length > 0 ? (
+        <ToggleInputList>
+          {visiblePickUpLocations.map((location) => (
+            <ToggleInput
+              key={location}
+              type="checkbox"
+              label={location}
+              name={AnimalSearchParams.keys.pickUpLocations}
+              value={location}
+              icon={<Icon href="icon-location-dot-solid" />}
+              checked={selectedPickUpLocations.has(location)}
+              onChange={() => {}}
+            />
+          ))}
+        </ToggleInputList>
+      ) : (
+        <p className="py-1 text-gray-500">Aucun lieu trouvé</p>
+      )}
+    </Form.Field>
+  )
+}
+
+/** Ignore case, accents and punctuation: "cregy les" => "Crégy-lès-Meaux". */
+function normalizeForSearch(value: string) {
+  return deburr(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
 }

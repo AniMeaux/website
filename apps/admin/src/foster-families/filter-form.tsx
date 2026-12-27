@@ -27,7 +27,11 @@ import {
   SORTED_GARDEN,
   SORTED_HOUSING,
 } from "#i/foster-families/housing.js"
-import { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
+import {
+  FosterFamilyEmergencies,
+  FosterFamilySearchParams,
+  FosterFamilyVisibility,
+} from "#i/foster-families/search-params.js"
 import { Icon } from "#i/generated/icon.js"
 
 export function FosterFamilyFilters({
@@ -91,33 +95,117 @@ export function FosterFamilyFilters({
         <Filters.Filter
           value={FosterFamilySearchParams.keys.availability}
           label="Disponibilités"
-          count={fosterFamilySearchParams.availability.size}
-          hiddenContent={Array.from(fosterFamilySearchParams.availability).map(
-            (availability) => (
+          count={
+            fosterFamilySearchParams.availability.size +
+            (fosterFamilySearchParams.banned == null ? 0 : 1) +
+            (fosterFamilySearchParams.archived == null ? 0 : 1)
+          }
+          hiddenContent={
+            <>
+              {Array.from(fosterFamilySearchParams.availability).map(
+                (availability) => (
+                  <input
+                    key={availability}
+                    type="hidden"
+                    name={FosterFamilySearchParams.keys.availability}
+                    value={availability}
+                  />
+                ),
+              )}
+
+              {fosterFamilySearchParams.banned != null ? (
+                <input
+                  type="hidden"
+                  name={FosterFamilySearchParams.keys.banned}
+                  value={fosterFamilySearchParams.banned}
+                />
+              ) : null}
+
+              {fosterFamilySearchParams.archived != null ? (
+                <input
+                  type="hidden"
+                  name={FosterFamilySearchParams.keys.archived}
+                  value={fosterFamilySearchParams.archived}
+                />
+              ) : null}
+            </>
+          }
+        >
+          <Form.Fields>
+            <Form.Field>
+              <Form.Label>Statut</Form.Label>
+
+              <ToggleInputList>
+                {SORTED_AVAILABILITIES.map((availability) => (
+                  <ToggleInput
+                    key={availability}
+                    type="checkbox"
+                    label={AVAILABILITY_TRANSLATION[availability]}
+                    name={FosterFamilySearchParams.keys.availability}
+                    value={availability}
+                    icon={<AvailabilityIcon availability={availability} />}
+                    checked={fosterFamilySearchParams.availability.has(
+                      availability,
+                    )}
+                    onChange={() => {}}
+                  />
+                ))}
+              </ToggleInputList>
+            </Form.Field>
+
+            <VisibilityField
+              label="FA bannies"
+              name={FosterFamilySearchParams.keys.banned}
+              value={fosterFamilySearchParams.banned}
+            />
+
+            <VisibilityField
+              label="FA archivées"
+              name={FosterFamilySearchParams.keys.archived}
+              value={fosterFamilySearchParams.archived}
+            />
+          </Form.Fields>
+        </Filters.Filter>
+
+        <Filters.Filter
+          value={FosterFamilySearchParams.keys.emergencies}
+          label="Accueil court terme et urgence"
+          count={fosterFamilySearchParams.emergencies.size}
+          hiddenContent={Array.from(fosterFamilySearchParams.emergencies).map(
+            (emergencies) => (
               <input
-                key={availability}
+                key={emergencies}
                 type="hidden"
-                name={FosterFamilySearchParams.keys.availability}
-                value={availability}
+                name={FosterFamilySearchParams.keys.emergencies}
+                value={emergencies}
               />
             ),
           )}
         >
           <ToggleInputList>
-            {SORTED_AVAILABILITIES.map((availability) => (
-              <ToggleInput
-                key={availability}
-                type="checkbox"
-                label={AVAILABILITY_TRANSLATION[availability]}
-                name={FosterFamilySearchParams.keys.availability}
-                value={availability}
-                icon={<AvailabilityIcon availability={availability} />}
-                checked={fosterFamilySearchParams.availability.has(
-                  availability,
-                )}
-                onChange={() => {}}
-              />
-            ))}
+            <ToggleInput
+              type="checkbox"
+              label="Oui"
+              name={FosterFamilySearchParams.keys.emergencies}
+              value={FosterFamilyEmergencies.YES}
+              icon={<Icon href="icon-siren-on-solid" />}
+              checked={fosterFamilySearchParams.emergencies.has(
+                FosterFamilyEmergencies.YES,
+              )}
+              onChange={() => {}}
+            />
+
+            <ToggleInput
+              type="checkbox"
+              label="Non"
+              name={FosterFamilySearchParams.keys.emergencies}
+              value={FosterFamilyEmergencies.NO}
+              icon={<Icon href="icon-siren-on-slash-solid" />}
+              checked={fosterFamilySearchParams.emergencies.has(
+                FosterFamilyEmergencies.NO,
+              )}
+              onChange={() => {}}
+            />
           </ToggleInputList>
         </Filters.Filter>
 
@@ -372,5 +460,53 @@ function HousingFilter() {
         </Form.Field>
       </Form.Fields>
     </Filters.Filter>
+  )
+}
+
+function VisibilityField({
+  label,
+  name,
+  value,
+}: {
+  label: string
+  name: string
+  value: undefined | FosterFamilyVisibility
+}) {
+  return (
+    <Form.Field>
+      <Form.Label>{label}</Form.Label>
+
+      <ToggleInputList>
+        <ToggleInput
+          type="radio"
+          label="Masquées"
+          name={name}
+          value=""
+          icon={<Icon href="icon-eye-slash-solid" />}
+          checked={value == null}
+          onChange={() => {}}
+        />
+
+        <ToggleInput
+          type="radio"
+          label="Affichées avec les autres"
+          name={name}
+          value={FosterFamilyVisibility.ALL}
+          icon={<Icon href="icon-eye-solid" />}
+          checked={value === FosterFamilyVisibility.ALL}
+          onChange={() => {}}
+        />
+
+        <ToggleInput
+          type="radio"
+          label="Uniquement elles"
+          name={name}
+          value={FosterFamilyVisibility.ONLY}
+          icon={<Icon href="icon-filter-solid" />}
+          checked={value === FosterFamilyVisibility.ONLY}
+          onChange={() => {}}
+        />
+      </ToggleInputList>
+    </Form.Field>
   )
 }

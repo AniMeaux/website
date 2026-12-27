@@ -20,7 +20,12 @@ import {
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
+import {
+  FosterFamilyEmergencies,
+  FosterFamilyVisibility,
+} from "#i/foster-families/search-params.js"
 
+export class ArchiveBannedFosterFamilyError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
 
@@ -149,6 +154,11 @@ export class FosterFamilyDbDelegate {
       }
     }>,
   ) {
+    // A foster family is either banned or archived, banning takes over.
+    if (data.isBanned) {
+      data.isArchived = false
+    }
+
     const isBanned = data.isBanned ?? currentData.isBanned
 
     if (isBanned) {
@@ -167,10 +177,16 @@ export class FosterFamilyDbDelegate {
     newData: DataUpdate,
     currentData: Prisma.FosterFamilyGetPayload<{
       select: {
+        isBanned: true
         speciesToHost: true
       }
     }>,
   ) {
+    // Don't silently lift the ban, it has to be done explicitly.
+    if (newData.isArchived && (newData.isBanned ?? currentData.isBanned)) {
+      throw new ArchiveBannedFosterFamilyError()
+    }
+
     if (newData.speciesToHost != null && newData.speciesToHost.length === 0) {
       // Allow old foster families (without species to host) to be updated
       // without setting them. But we can't unset them.
@@ -267,6 +283,14 @@ export class FosterFamilyDbDelegate {
       })
     }
 
+    if (searchParams.emergencies.size > 0) {
+      where.push({
+        OR: Array.from(searchParams.emergencies).map(
+          (emergencies) => FOSTER_FAMILY_EMERGENCIES_WHERE[emergencies],
+        ),
+      })
+    }
+
     if (searchParams.garden.size > 0) {
       where.push({ garden: { in: Array.from(searchParams.garden) } })
     }
@@ -275,6 +299,32 @@ export class FosterFamilyDbDelegate {
       where.push({
         housing: { in: Array.from(searchParams.housing) },
       })
+    }
+
+    // A foster family is either banned or archived, never both.
+    if (
+      searchParams.banned === FosterFamilyVisibility.ONLY ||
+      searchParams.archived === FosterFamilyVisibility.ONLY
+    ) {
+      const only: Prisma.FosterFamilyWhereInput[] = []
+
+      if (searchParams.banned === FosterFamilyVisibility.ONLY) {
+        only.push({ isBanned: true })
+      }
+
+      if (searchParams.archived === FosterFamilyVisibility.ONLY) {
+        only.push({ isArchived: true })
+      }
+
+      where.push({ OR: only })
+    } else {
+      if (searchParams.banned == null) {
+        where.push({ isBanned: false })
+      }
+
+      if (searchParams.archived == null) {
+        where.push({ isArchived: false })
+      }
     }
 
     if (searchParams.speciesToHost != null) {
@@ -345,6 +395,7 @@ type DataCreate = {
   comments: string | null
   displayName: string
   email: string
+  emergencies?: boolean
   garden: FosterFamilyGarden
   housing: FosterFamilyHousing
   phone: string
@@ -361,11 +412,25 @@ type DataUpdate = {
   comments?: string | null
   displayName?: string
   email?: string
+  emergencies?: boolean
   garden?: FosterFamilyGarden
   housing?: FosterFamilyHousing
+  isArchived?: boolean
   isBanned?: boolean
   phone?: string
   speciesAlreadyPresent?: Species[]
   speciesToHost?: Species[]
   zipCode?: string
+}
+
+const FOSTER_FAMILY_EMERGENCIES_WHERE: Record<
+  FosterFamilyEmergencies,
+  Prisma.FosterFamilyWhereInput
+> = {
+  [FosterFamilyEmergencies.YES]: {
+    emergencies: true,
+  },
+  [FosterFamilyEmergencies.NO]: {
+    emergencies: false,
+  },
 }

@@ -29,6 +29,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     where: { id: paramsResult.data.id },
     select: {
       address: true,
+      emergencies: true,
       availability: true,
       availabilityExpirationDate: true,
       city: true,
@@ -37,6 +38,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       email: true,
       garden: true,
       housing: true,
+      isArchived: true,
       isBanned: true,
       phone: true,
       speciesAlreadyPresent: true,

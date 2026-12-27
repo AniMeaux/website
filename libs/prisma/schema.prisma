@@ -83,6 +83,7 @@ model FosterFamily {
   updatedAt  DateTime   @updatedAt
   activities Activity[]
 
+  emergencies                Boolean                  @default(false)
   availability               FosterFamilyAvailability @default(UNKNOWN)
   availabilityExpirationDate DateTime?
   comments                   String?
@@ -90,6 +91,7 @@ model FosterFamily {
   email                      String                   @unique @db.VarChar(255)
   garden                     FosterFamilyGarden       @default(UNKNOWN)
   housing                    FosterFamilyHousing      @default(UNKNOWN)
+  isArchived                 Boolean                  @default(false)
   isBanned                   Boolean                  @default(false)
   phone                      String                   @db.VarChar(255)
   speciesAlreadyPresent      Species[]                @default([])
@@ -168,6 +170,8 @@ model Animal {
   diagnosis                Diagnosis       @default(UNKNOWN)
   fosterFamily             FosterFamily?   @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
   fosterFamilyId           String?
+  freeCity                 String?         @db.VarChar(255)
+  freeComment              String?
   gender                   Gender
   iCadNumber               String?
   isOkCats                 Boolean?
@@ -213,6 +217,8 @@ model AnimalDraft {
   diagnosis                Diagnosis?       @default(UNKNOWN)
   fosterFamily             FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
   fosterFamilyId           String?
+  freeCity                 String?          @db.VarChar(255)
+  freeComment              String?
   gender                   Gender?
   iCadNumber               String?
   isOkCats                 Boolean?
