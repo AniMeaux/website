@@ -593,14 +593,14 @@ function EmergenciesField({
           label="Oui"
           name={ActionFormData.keys.emergencies}
           value={ActionFormData.schema.shape.emergencies.Enum.YES}
-          defaultChecked={defaultFosterFamily?.emergencies !== false}
+          defaultChecked={defaultFosterFamily?.emergencies === true}
         />
 
         <RadioInput
           label="Non"
           name={ActionFormData.keys.emergencies}
           value={ActionFormData.schema.shape.emergencies.Enum.NO}
-          defaultChecked={defaultFosterFamily?.emergencies === false}
+          defaultChecked={defaultFosterFamily?.emergencies !== true}
         />
       </RadioInputList>
     </Form.Field>
