@@ -181,6 +181,10 @@ export function FosterFamilyForm({
   const [availabilityExpirationDateState, setAvailabilityExpirationDateState] =
     useState(toIsoDateValue(defaultFosterFamily?.availabilityExpirationDate))
 
+  const [preVisitDateState, setPreVisitDateState] = useState(
+    toIsoDateValue(defaultFosterFamily?.preVisitDate),
+  )
+
   return (
     <Form asChild hasHeader>
       <fetcher.Form method="POST" noValidate>
@@ -529,7 +533,8 @@ export function FosterFamilyForm({
                 id={ActionFormData.keys.preVisitDate}
                 type="date"
                 name={ActionFormData.keys.preVisitDate}
-                defaultValue={toIsoDateValue(defaultFosterFamily?.preVisitDate)}
+                value={preVisitDateState}
+                onChange={(event) => setPreVisitDateState(event.target.value)}
                 hasError={
                   fetcher.data?.errors?.fieldErrors.preVisitDate != null
                 }
@@ -538,6 +543,15 @@ export function FosterFamilyForm({
                   <Input.Adornment>
                     <Icon href="icon-calendar-days-solid" />
                   </Input.Adornment>
+                }
+                rightAdornment={
+                  preVisitDateState !== "" ? (
+                    <Input.ActionAdornment
+                      onClick={() => setPreVisitDateState("")}
+                    >
+                      <Icon href="icon-x-mark-solid" />
+                    </Input.ActionAdornment>
+                  ) : null
                 }
               />
 
