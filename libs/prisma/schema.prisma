@@ -28,6 +28,7 @@ model User {
   managedAnimals      Animal[]
   password            Password?
   activities          Activity[]
+  preVisitedFamilies  FosterFamily[]
 }
 
 model Password {
@@ -93,6 +94,11 @@ model FosterFamily {
   housing                    FosterFamilyHousing      @default(UNKNOWN)
   isArchived                 Boolean                  @default(false)
   isBanned                   Boolean                  @default(false)
+  preVisitDate               DateTime?
+  preVisitExternalName       String?                  @db.VarChar(255)
+  preVisitType               FosterFamilyPreVisitType?
+  preVisitUser               User?                    @relation(fields: [preVisitUserId], references: [id], onDelete: Restrict)
+  preVisitUserId             String?
   phone                      String                   @db.VarChar(255)
   speciesAlreadyPresent      Species[]                @default([])
   speciesToHost              Species[]                @default([])
@@ -116,6 +122,11 @@ enum FosterFamilyHousing {
   HOUSE
   OTHER
   UNKNOWN
+}
+
+enum FosterFamilyPreVisitType {
+  IN_PERSON
+  VIDEO
 }
 
 enum FosterFamilyGarden {

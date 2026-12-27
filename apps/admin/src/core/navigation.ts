@@ -222,6 +222,7 @@ export const Routes = {
     globalSearch: { toString: () => "/resources/global-search" as const },
     manager: { toString: () => "/resources/manager" as const },
     pickUpLocation: { toString: () => "/resources/pick-up-location" as const },
+    preVisitAuthor: { toString: () => "/resources/pre-visit-author" as const },
     preferences: { toString: () => "/resources/preferences" as const },
     scrapUrl: { toString: () => "/resources/scrap-url" as const },
   },
