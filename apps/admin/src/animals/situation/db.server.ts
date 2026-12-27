@@ -57,7 +57,7 @@ export class AnimalSituationDbDelegate {
       }
 
       await this.validate(prisma, data, currentAnimal)
-      this.normalize(data)
+      this.normalize(data, currentAnimal)
 
       const newAnimal = await prisma.animal.update({ where: { id }, data })
 
@@ -154,15 +154,20 @@ export class AnimalSituationDbDelegate {
     }
   }
 
-  normalize(data: AnimalSituation) {
+  normalize(
+    data: AnimalSituation,
+    currentData?: null | Pick<AnimalSituation, "freeCity" | "freeComment">,
+  ) {
     if (data.status !== Status.ADOPTED) {
       data.adoptionDate = null
       data.adoptionOption = null
     }
 
+    // The location can only be edited for free animals. Keep the known one when
+    // the status changes, as it is part of the history of the animal.
     if (data.status !== Status.FREE) {
-      data.freeCity = null
-      data.freeComment = null
+      data.freeCity = currentData?.freeCity ?? null
+      data.freeComment = currentData?.freeComment ?? null
     }
 
     if (!ACTIVE_ANIMAL_STATUS.includes(data.status)) {

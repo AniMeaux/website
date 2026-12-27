@@ -213,8 +213,6 @@ export function AnimalSituationForm({
           {statusState === Status.FREE &&
           defaultAnimal?.species === Species.CAT ? (
             <>
-              <Separator />
-
               <Form.Field>
                 <Form.Label htmlFor={ActionFormData.keys.freeCity}>
                   Ville
@@ -244,6 +242,8 @@ export function AnimalSituationForm({
                   rows={5}
                 />
               </Form.Field>
+
+              <Separator />
             </>
           ) : null}
 
