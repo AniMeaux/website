@@ -22,6 +22,7 @@ import { prisma } from "#i/core/prisma.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
 import { FosterFamilyVisibility } from "#i/foster-families/search-params.js"
 
+export class ArchiveBannedFosterFamilyError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
 
@@ -150,6 +151,11 @@ export class FosterFamilyDbDelegate {
       }
     }>,
   ) {
+    // A foster family is either banned or archived, banning takes over.
+    if (data.isBanned) {
+      data.isArchived = false
+    }
+
     const isBanned = data.isBanned ?? currentData.isBanned
 
     if (isBanned) {
@@ -168,10 +174,16 @@ export class FosterFamilyDbDelegate {
     newData: DataUpdate,
     currentData: Prisma.FosterFamilyGetPayload<{
       select: {
+        isBanned: true
         speciesToHost: true
       }
     }>,
   ) {
+    // Don't silently lift the ban, it has to be done explicitly.
+    if (newData.isArchived && (newData.isBanned ?? currentData.isBanned)) {
+      throw new ArchiveBannedFosterFamilyError()
+    }
+
     if (newData.speciesToHost != null && newData.speciesToHost.length === 0) {
       // Allow old foster families (without species to host) to be updated
       // without setting them. But we can't unset them.
@@ -278,24 +290,30 @@ export class FosterFamilyDbDelegate {
       })
     }
 
-    // A foster family can be both banned and archived. When we only want one of
-    // them, don't hide those that are also the other.
-    if (searchParams.banned === FosterFamilyVisibility.ONLY) {
-      where.push({ isBanned: true })
-    } else if (
-      searchParams.banned == null &&
-      searchParams.archived !== FosterFamilyVisibility.ONLY
+    // A foster family is either banned or archived, never both.
+    if (
+      searchParams.banned === FosterFamilyVisibility.ONLY ||
+      searchParams.archived === FosterFamilyVisibility.ONLY
     ) {
-      where.push({ isBanned: false })
-    }
+      const only: Prisma.FosterFamilyWhereInput[] = []
 
-    if (searchParams.archived === FosterFamilyVisibility.ONLY) {
-      where.push({ isArchived: true })
-    } else if (
-      searchParams.archived == null &&
-      searchParams.banned !== FosterFamilyVisibility.ONLY
-    ) {
-      where.push({ isArchived: false })
+      if (searchParams.banned === FosterFamilyVisibility.ONLY) {
+        only.push({ isBanned: true })
+      }
+
+      if (searchParams.archived === FosterFamilyVisibility.ONLY) {
+        only.push({ isArchived: true })
+      }
+
+      where.push({ OR: only })
+    } else {
+      if (searchParams.banned == null) {
+        where.push({ isBanned: false })
+      }
+
+      if (searchParams.archived == null) {
+        where.push({ isArchived: false })
+      }
     }
 
     if (searchParams.speciesToHost != null) {

@@ -38,6 +38,7 @@ import {
   AVATAR_COLOR_BY_AVAILABILITY,
   FosterFamilyAvatar,
 } from "#i/foster-families/avatar.js"
+import { ArchiveBannedFosterFamilyError } from "#i/foster-families/db.server.js"
 import { ActionFormData } from "#i/foster-families/form.js"
 
 import { ContactCard } from "./contact-card.js"
@@ -245,6 +246,17 @@ async function actionArchive({
       currentUser,
     )
   } catch (error) {
+    if (error instanceof ArchiveBannedFosterFamilyError) {
+      return json<ActionData>(
+        {
+          errors: [
+            "La famille d’accueil est bannie, débannissez-la avant de l’archiver.",
+          ],
+        },
+        { status: 400 },
+      )
+    }
+
     if (error instanceof NotFoundError) {
       throw notFound()
     }
@@ -481,6 +493,8 @@ function FosterAnimalsCard() {
 }
 
 function ActionsCard() {
+  const { fosterFamily } = useLoaderData<typeof loader>()
+
   return (
     <Card>
       <Card.Header>
@@ -490,7 +504,7 @@ function ActionsCard() {
       <Card.Content>
         <div className="flex flex-col gap-1">
           <ActionBan />
-          <ActionArchive />
+          {!fosterFamily.isBanned ? <ActionArchive /> : null}
           <ActionDelete />
         </div>
       </Card.Content>
