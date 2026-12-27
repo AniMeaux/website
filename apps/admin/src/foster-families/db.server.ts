@@ -20,7 +20,9 @@ import {
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
+import { FosterFamilyVisibility } from "#i/foster-families/search-params.js"
 
+export class ArchiveBannedFosterFamilyError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
 
@@ -149,6 +151,11 @@ export class FosterFamilyDbDelegate {
       }
     }>,
   ) {
+    // A foster family is either banned or archived, banning takes over.
+    if (data.isBanned) {
+      data.isArchived = false
+    }
+
     const isBanned = data.isBanned ?? currentData.isBanned
 
     if (isBanned) {
@@ -167,10 +174,16 @@ export class FosterFamilyDbDelegate {
     newData: DataUpdate,
     currentData: Prisma.FosterFamilyGetPayload<{
       select: {
+        isBanned: true
         speciesToHost: true
       }
     }>,
   ) {
+    // Don't silently lift the ban, it has to be done explicitly.
+    if (newData.isArchived && (newData.isBanned ?? currentData.isBanned)) {
+      throw new ArchiveBannedFosterFamilyError()
+    }
+
     if (newData.speciesToHost != null && newData.speciesToHost.length === 0) {
       // Allow old foster families (without species to host) to be updated
       // without setting them. But we can't unset them.
@@ -277,6 +290,32 @@ export class FosterFamilyDbDelegate {
       })
     }
 
+    // A foster family is either banned or archived, never both.
+    if (
+      searchParams.banned === FosterFamilyVisibility.ONLY ||
+      searchParams.archived === FosterFamilyVisibility.ONLY
+    ) {
+      const only: Prisma.FosterFamilyWhereInput[] = []
+
+      if (searchParams.banned === FosterFamilyVisibility.ONLY) {
+        only.push({ isBanned: true })
+      }
+
+      if (searchParams.archived === FosterFamilyVisibility.ONLY) {
+        only.push({ isArchived: true })
+      }
+
+      where.push({ OR: only })
+    } else {
+      if (searchParams.banned == null) {
+        where.push({ isBanned: false })
+      }
+
+      if (searchParams.archived == null) {
+        where.push({ isArchived: false })
+      }
+    }
+
     if (searchParams.speciesToHost != null) {
       where.push({
         speciesToHost: { has: searchParams.speciesToHost },
@@ -363,6 +402,7 @@ type DataUpdate = {
   email?: string
   garden?: FosterFamilyGarden
   housing?: FosterFamilyHousing
+  isArchived?: boolean
   isBanned?: boolean
   phone?: string
   speciesAlreadyPresent?: Species[]
