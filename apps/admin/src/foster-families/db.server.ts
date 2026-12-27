@@ -2,6 +2,7 @@ import type {
   FosterFamily,
   FosterFamilyGarden,
   FosterFamilyHousing,
+  FosterFamilyPreVisitType,
   Species,
 } from "@animeaux/prisma/server"
 import { FosterFamilyAvailability, Prisma } from "@animeaux/prisma/server"
@@ -399,6 +400,10 @@ type DataCreate = {
   garden: FosterFamilyGarden
   housing: FosterFamilyHousing
   phone: string
+  preVisitDate?: Date | null
+  preVisitExternalName?: string | null
+  preVisitType?: FosterFamilyPreVisitType | null
+  preVisitUserId?: string | null
   speciesAlreadyPresent: Species[]
   speciesToHost: Species[]
   zipCode: string
@@ -418,6 +423,10 @@ type DataUpdate = {
   isArchived?: boolean
   isBanned?: boolean
   phone?: string
+  preVisitDate?: Date | null
+  preVisitExternalName?: string | null
+  preVisitType?: FosterFamilyPreVisitType | null
+  preVisitUserId?: string | null
   speciesAlreadyPresent?: Species[]
   speciesToHost?: Species[]
   zipCode?: string

@@ -1,9 +1,10 @@
 import { FormDataDelegate } from "@animeaux/form-data"
-import type { FosterFamily } from "@animeaux/prisma"
+import type { FosterFamily, User } from "@animeaux/prisma"
 import {
   FosterFamilyAvailability,
   FosterFamilyGarden,
   FosterFamilyHousing,
+  FosterFamilyPreVisitType,
   Species,
 } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
@@ -37,7 +38,12 @@ import {
   SORTED_GARDEN,
   SORTED_HOUSING,
 } from "#i/foster-families/housing.js"
+import {
+  PRE_VISIT_TYPE_TRANSLATION,
+  SORTED_PRE_VISIT_TYPES,
+} from "#i/foster-families/pre-visit.js"
 import { Icon } from "#i/generated/icon.js"
+import { PreVisitAuthorInput } from "#i/routes/resources.pre-visit-author/input.js"
 
 const actionSchema = zu.object({
   address: zu.string().trim().min(1, "Veuillez entrer une adresse"),
@@ -58,6 +64,14 @@ const actionSchema = zu.object({
     .string()
     .trim()
     .regex(/^\+?[\s\d]+$/, "Veuillez entrer un numéro de téléphone valide"),
+  preVisitDate: zu.text(
+    zu.coerce
+      .date({ invalid_type_error: "Veuillez entrer une date valide" })
+      .optional(),
+  ),
+  preVisitExternalName: zu.string().trim().optional(),
+  preVisitType: zu.nativeEnum(FosterFamilyPreVisitType).optional(),
+  preVisitUserId: zu.string().uuid().optional(),
   speciesAlreadyPresent: zu.repeatable(zu.nativeEnum(Species).array()),
   speciesToHost: zu.repeatable(zu.nativeEnum(Species).array()),
   zipCode: zu
@@ -89,10 +103,15 @@ type DefaultFosterFamily = null | SerializeFrom<
     | "housing"
     | "isBanned"
     | "phone"
+    | "preVisitDate"
+    | "preVisitExternalName"
+    | "preVisitType"
     | "speciesAlreadyPresent"
     | "speciesToHost"
     | "zipCode"
-  >
+  > & {
+    preVisitUser?: null | Pick<User, "id" | "displayName">
+  }
 >
 
 export function FosterFamilyForm({
@@ -114,6 +133,7 @@ export function FosterFamilyForm({
   const displayNameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
+  const preVisitDateRef = useRef<HTMLInputElement>(null)
   const speciesToHostRef = useRef<HTMLInputElement>(null)
   const zipCodeRef = useRef<HTMLInputElement>(null)
 
@@ -140,6 +160,8 @@ export function FosterFamilyForm({
         availabilityDateRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.speciesToHost != null) {
         speciesToHostRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.preVisitDate != null) {
+        preVisitDateRef.current?.focus()
       }
     }
   }, [fetcher.data?.errors])
@@ -492,6 +514,66 @@ export function FosterFamilyForm({
                 />
               ))}
             </CheckboxInputList>
+          </Form.Field>
+
+          <Separator />
+
+          <Form.Row>
+            <Form.Field>
+              <Form.Label htmlFor={ActionFormData.keys.preVisitDate}>
+                Pré-visite faite le
+              </Form.Label>
+
+              <Input
+                ref={preVisitDateRef}
+                id={ActionFormData.keys.preVisitDate}
+                type="date"
+                name={ActionFormData.keys.preVisitDate}
+                defaultValue={toIsoDateValue(defaultFosterFamily?.preVisitDate)}
+                hasError={
+                  fetcher.data?.errors?.fieldErrors.preVisitDate != null
+                }
+                aria-describedby="preVisitDate-error"
+                leftAdornment={
+                  <Input.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </Input.Adornment>
+                }
+              />
+
+              {fetcher.data?.errors?.fieldErrors.preVisitDate != null ? (
+                <Form.ErrorMessage id="preVisitDate-error">
+                  {fetcher.data.errors.fieldErrors.preVisitDate}
+                </Form.ErrorMessage>
+              ) : null}
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label>Par</Form.Label>
+
+              <PreVisitAuthorInput
+                externalNameKey={ActionFormData.keys.preVisitExternalName}
+                userIdKey={ActionFormData.keys.preVisitUserId}
+                defaultUser={defaultFosterFamily?.preVisitUser}
+                defaultExternalName={defaultFosterFamily?.preVisitExternalName}
+              />
+            </Form.Field>
+          </Form.Row>
+
+          <Form.Field>
+            <Form.Label>Type de pré-visite</Form.Label>
+
+            <RadioInputList>
+              {SORTED_PRE_VISIT_TYPES.map((type) => (
+                <RadioInput
+                  key={type}
+                  label={PRE_VISIT_TYPE_TRANSLATION[type]}
+                  name={ActionFormData.keys.preVisitType}
+                  value={type}
+                  defaultChecked={type === defaultFosterFamily?.preVisitType}
+                />
+              ))}
+            </RadioInputList>
           </Form.Field>
 
           <Separator />
