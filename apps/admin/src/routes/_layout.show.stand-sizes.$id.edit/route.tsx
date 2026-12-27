@@ -44,7 +44,7 @@ export default function Route() {
       <fetcher.Form
         {...getFormProps(form)}
         method="POST"
-        className="grid grid-cols-1 gap-1 md:gap-2"
+        className="grid grid-cols-1 gap-2 md:gap-5"
       >
         <FieldsetIdentification form={form} fields={fields} />
 
@@ -54,7 +54,7 @@ export default function Route() {
 
         <FieldsetPrices fields={fields} />
 
-        <Action type="submit" className="mx-1.5 md:mx-0 md:justify-self-end">
+        <Action type="submit" className="mx-4 md:mx-0 md:justify-self-end">
           Enregistrer
           <Action.Loader isLoading={fetcher.state !== "idle"} />
         </Action>

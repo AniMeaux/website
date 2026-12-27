@@ -179,7 +179,7 @@ function PressArticleItem({
       shouldOpenInNewTarget
       to={pressArticle.url}
       className={cn(
-        "flex flex-col gap-0.5 rounded-1.5 bg-white p-0.5 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:rounded-2 md:p-1",
+        "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
         className,
       )}
     >
@@ -191,14 +191,14 @@ function PressArticleItem({
             alt={pressArticle.title}
             fallbackSize="512"
             sizeMapping={{ default: "300px" }}
-            className="w-full flex-none rounded-1"
+            className="w-full flex-none rounded-3"
           />
         ) : (
           <img
             loading={imageLoading}
             src={pressArticle.image}
             alt={pressArticle.title}
-            className="aspect-4/3 w-full flex-none rounded-1 bg-gray-100 object-cover"
+            className="aspect-4/3 w-full flex-none rounded-3 bg-charte-creme object-cover"
           />
         )}
 
@@ -206,7 +206,7 @@ function PressArticleItem({
           <span
             role="presentation"
             onClick={(event) => event.preventDefault()}
-            className="absolute right-0.5 bottom-0.5 flex"
+            className="absolute right-1.25 bottom-1.25 flex"
           >
             <Dialog.Trigger asChild>
               <Action
@@ -251,7 +251,7 @@ function PressArticleItem({
       </span>
 
       <div className="flex flex-col">
-        <p className="text-caption-default text-gray-500">
+        <p className="text-caption-default text-texte-secondaire">
           {DateTime.fromISO(pressArticle.publicationDate).toLocaleString(
             DateTime.DATE_MED,
           )}

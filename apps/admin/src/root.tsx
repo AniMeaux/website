@@ -56,11 +56,7 @@ export const links: LinksFunction = () => {
     },
     {
       rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap",
-    },
-    {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap",
+      href: "https://fonts.googleapis.com/css2?family=Nerko+One&family=Quicksand:wght@300..700&display=swap",
     },
   ]
 }
@@ -105,7 +101,7 @@ function Document({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="fr"
-      className={cn(htmlBackgroundColor ?? "bg-gray-50", {
+      className={cn(htmlBackgroundColor ?? "bg-charte-creme", {
         "h-full": isFullHeight,
       })}
     >
@@ -137,7 +133,7 @@ function Document({ children }: { children: React.ReactNode }) {
           "overscroll-y-none",
 
           isFullHeight ? "h-full" : undefined,
-          "flex flex-col text-body-default text-gray-800",
+          "flex flex-col text-body-default text-charte-marine",
 
           // Make line breaks are added mid-word if needed.
           // See https://tailwindcss.com/docs/overflow-wrap#wrapping-mid-word

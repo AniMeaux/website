@@ -125,7 +125,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -176,7 +176,7 @@ export default function Route() {
           </Card>
         </section>
 
-        <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+        <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
               <Card.Title>Trier et filtrer</Card.Title>
@@ -208,25 +208,25 @@ export function BreedItem({
   return (
     <span
       className={cn(
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-1 px-0.5 py-1 md:gap-2 md:px-1",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 px-1 py-2 md:gap-5 md:px-3",
         className,
       )}
     >
       <Icon
         href={SPECIES_ICON[breed.species]}
-        className="icon-2 text-gray-600"
+        className="icon-5 text-texte-secondaire"
       />
 
-      <span className="flex flex-col md:flex-row md:gap-2">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{breed.name}</span>
 
-        <span className="text-gray-500">
+        <span className="text-texte-secondaire">
           {breed._count.animals}{" "}
           {breed._count.animals > 1 ? "animaux" : "animal"}
         </span>
       </span>
 
-      <span className="flex h-2 items-center gap-0.5">
+      <span className="flex h-5.5 items-center gap-1">
         <Action asChild variant="text" color="gray" isIconOnly title="Modifier">
           <BaseLink to={Routes.breeds.id(breed.id).edit.toString()}>
             <Action.Icon href="icon-pen-solid" />

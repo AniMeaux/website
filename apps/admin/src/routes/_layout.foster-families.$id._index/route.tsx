@@ -312,7 +312,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
         {fosterFamily.isBanned ? (
           <BlockHelper variant="warning" icon="icon-ban-solid">
             {fosterFamily.displayName} est actuellement banni.
@@ -325,7 +325,7 @@ export default function Route() {
         ) : null}
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-1 md:hidden">
+        <section className="grid grid-cols-1 gap-2 md:hidden">
           <ContactCard />
           <SituationCard />
           <CommentsCard />
@@ -333,13 +333,13 @@ export default function Route() {
           <ActionsCard />
         </section>
 
-        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-          <section className="md:flex md:flex-col md:gap-2">
+        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+          <section className="md:flex md:flex-col md:gap-5">
             <ContactCard />
             <FosterAnimalsCard />
           </section>
 
-          <section className="md:flex md:flex-col md:gap-2">
+          <section className="md:flex md:flex-col md:gap-5">
             <SituationCard />
             <CommentsCard />
             <ActionsCard />
@@ -465,7 +465,7 @@ function FosterAnimalsCard() {
           <>
             {fosterFamily.availability === FosterFamilyAvailability.AVAILABLE &&
             fosterFamily.availabilityExpirationDate != null ? (
-              <span className="grid grid-cols-1 px-1.5 md:px-2">
+              <span className="grid grid-cols-1 px-4 md:px-5">
                 <InlineHelper variant="warning" icon="icon-clock-solid">
                   {fosterFamily.displayName} ne sera plus disponible à partir du{" "}
                   {DateTime.fromISO(fosterFamily.availabilityExpirationDate)
@@ -480,12 +480,12 @@ function FosterAnimalsCard() {
               {fosterAnimals.map((animal) => (
                 <li
                   key={animal.id}
-                  className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                  className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
                 >
                   <AnimalItem
                     animal={animal}
                     imageSizeMapping={{ default: "150px" }}
-                    className="w-16 md:w-17"
+                    className="w-40 md:w-42.5"
                   />
                 </li>
               ))}
@@ -507,7 +507,7 @@ function ActionsCard() {
       </Card.Header>
 
       <Card.Content>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <ActionBan />
           {!fosterFamily.isBanned ? <ActionArchive /> : null}
           <ActionDelete />

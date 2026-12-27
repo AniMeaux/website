@@ -26,7 +26,7 @@ export function CardList() {
 
       <Card.Content hasListItems>
         {activities.length > 0 ? (
-          <div className="grid grid-cols-[auto_auto_auto_minmax(max-content,1fr)] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_auto_auto_minmax(max-content,1fr)] gap-x-2 md:gap-x-5">
             {activities.map((activity) => (
               <ActivityItem key={activity.id} activity={activity} />
             ))}

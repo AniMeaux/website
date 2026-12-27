@@ -190,7 +190,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -264,7 +264,7 @@ export default function Route() {
           </Card>
         </section>
 
-        <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+        <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
               <Card.Title>Trier et filtrer</Card.Title>

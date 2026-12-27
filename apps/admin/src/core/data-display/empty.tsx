@@ -15,7 +15,7 @@ export const Empty = {
           {...props}
           ref={ref}
           className={cn(
-            "flex w-full flex-col items-center justify-center gap-4 p-2",
+            "flex w-full flex-col items-center justify-center gap-8 p-5",
             className,
           )}
         />
@@ -34,8 +34,8 @@ export const Empty = {
         {...props}
         ref={ref}
         className={cn(
-          "icon-8 leading-none",
-          isCompact ? undefined : "md:icon-12",
+          "icon-20 leading-none",
+          isCompact ? undefined : "md:icon-30",
           className,
         )}
       />
@@ -50,7 +50,7 @@ export const Empty = {
       <Primitive.div
         {...props}
         ref={ref}
-        className={cn("flex max-w-40 flex-col gap-2 text-center", className)}
+        className={cn("flex max-w-100 flex-col gap-5 text-center", className)}
       />
     )
   }),
@@ -66,8 +66,8 @@ export const Empty = {
         {...props}
         ref={ref}
         className={cn(
-          "text-title-section-small",
-          isCompact ? undefined : "md:text-title-section-large",
+          "text-title-section",
+          isCompact ? undefined : "md:text-title-section",
           className,
         )}
       />

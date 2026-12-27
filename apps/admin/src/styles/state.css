@@ -7,7 +7,7 @@
   *,
   *::before,
   *::after {
-    outline-color: var(--color-blue-400);
+    outline-color: var(--color-charte-bleu);
   }
 }
 

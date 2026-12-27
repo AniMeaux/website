@@ -57,7 +57,7 @@ function getColors() {
   const colors = design.theme.namespace("--color")
 
   return `export namespace Color {
-  export const primary = ${JSON.stringify(colors.get("blue-500"))}
-  export const white = ${JSON.stringify(colors.get("white"))}
+  export const primary = ${JSON.stringify(colors.get("charte-marine"))}
+  export const white = ${JSON.stringify(colors.get("fond-blanc"))}
 }`
 }

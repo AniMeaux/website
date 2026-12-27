@@ -116,7 +116,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
         {!event.isVisible ? (
           <BlockHelper variant="warning" icon="icon-eye-slash-solid">
             L’évènement n’est pas visible.
@@ -125,13 +125,13 @@ export default function Route() {
 
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-1 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-          <section className="flex flex-col gap-1 md:gap-2">
+        <section className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+          <section className="flex flex-col gap-2 md:gap-5">
             <DetailsCard />
             <DescriptionCard />
           </section>
 
-          <section className="flex flex-col gap-1 md:gap-2">
+          <section className="flex flex-col gap-2 md:gap-5">
             <ImageCard />
             <ActionCard />
           </section>
@@ -235,7 +235,7 @@ function ImageCard() {
           alt={event.title}
           fallbackSize="512"
           sizeMapping={{ default: "100vw", md: "30vw" }}
-          className="w-full rounded-1"
+          className="w-full rounded-3"
         />
       </Card.Content>
     </Card>

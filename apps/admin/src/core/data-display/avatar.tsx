@@ -42,20 +42,20 @@ export const Avatar = forwardRef<
 })
 
 const CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
-  sm: cn("size-2 rounded-0.5 text-[14px]"),
-  md: cn("size-4 rounded-0.5 text-[28px]"),
-  lg: cn("size-8 rounded-1 text-[56px]"),
+  sm: cn("size-5 rounded-2 icon-3.5"),
+  md: cn("size-10 rounded-2 icon-7"),
+  lg: cn("size-20 rounded-3 icon-14"),
 }
 
 const CLASS_NAME_BY_COLOR: Record<AvatarColor, string> = {
-  blue: cn("bg-blue-600 text-white"),
-  "blue-light": cn("bg-blue-100 text-blue-600"),
-  gray: cn("bg-gray-800 text-white"),
-  "gray-light": cn("bg-gray-100 text-gray-800"),
-  green: cn("bg-green-600 text-white"),
-  "green-light": cn("bg-green-100 text-green-600"),
-  red: cn("bg-red-500 text-white"),
-  "red-light": cn("bg-red-100 text-red-500"),
-  yellow: cn("bg-yellow-600 text-white"),
-  "yellow-light": cn("bg-yellow-100 text-yellow-600"),
+  blue: cn("bg-graphique-bleu text-fond-blanc"),
+  "blue-light": cn("bg-doux-bleu text-texte-lien"),
+  gray: cn("bg-charte-marine text-fond-blanc"),
+  "gray-light": cn("bg-charte-creme text-charte-marine"),
+  green: cn("bg-texte-succes text-fond-blanc"),
+  "green-light": cn("bg-doux-vert text-texte-succes"),
+  red: cn("bg-texte-danger text-fond-blanc"),
+  "red-light": cn("bg-doux-rouge text-texte-danger"),
+  yellow: cn("bg-charte-jaune text-charte-marine"),
+  "yellow-light": cn("bg-doux-jaune text-texte-alerte"),
 }

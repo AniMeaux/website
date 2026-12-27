@@ -27,7 +27,7 @@ import { getCurrentUserPreferences } from "#i/current-user/preferences.server.js
 import type { IconName } from "#i/generated/icon.js"
 import { Icon } from "#i/generated/icon.js"
 import { Spacing } from "#i/generated/theme.js"
-import nameAndLogo from "#i/images/name-and-logo.svg"
+import nameAndLogo from "#i/images/name-and-logo-light.svg"
 import { GlobalSearch } from "#i/routes/resources.global-search/input.js"
 import { usePreferencesFetcher } from "#i/routes/resources.preferences/fetcher.js"
 import { UserAvatar } from "#i/users/avatar.js"
@@ -58,8 +58,8 @@ export default function Route() {
     <div className="grid grid-cols-1 items-start md:grid-cols-auto-fr">
       <CurrentUserSideBar />
 
-      <div className="flex flex-col" style={{ "--header-height": "60px" }}>
-        <header className="grid w-full grid-cols-fr-auto items-center justify-between gap-1 bg-white pt-safe-0.5 px-safe-1.5 pb-0.5 md:sticky md:top-0 md:z-20 md:grid-cols-[minmax(200px,500px)_auto] md:gap-4 md:border-l md:border-gray-50 md:pt-safe-1 md:pr-safe-2 md:pb-1 md:pl-2">
+      <div className="flex flex-col" style={{ "--header-height": "56px" }}>
+        <header className="grid w-full grid-cols-fr-auto items-center justify-between gap-2 bg-fond-blanc pt-safe-1 px-safe-4 pb-1 md:sticky md:top-0 md:z-20 md:grid-cols-[minmax(200px,500px)_auto] md:gap-8 md:border-l md:border-bordure-ligne md:pt-safe-2 md:pr-safe-5 md:pb-2 md:pl-5">
           <GlobalSearch currentUser={currentUser} />
           <CurrentUserMenu />
         </header>
@@ -259,7 +259,7 @@ function CurrentUserMenu() {
 
   return (
     <DropdownSheet open={isOpened} onOpenChange={setIsOpened}>
-      <DropdownSheet.Trigger className="flex items-center gap-1 rounded-0.5 focus-ring-spaced focus-visible:focus-ring">
+      <DropdownSheet.Trigger className="flex items-center gap-2 rounded-2 focus-ring-spaced focus-visible:focus-ring">
         <span className="hidden md:inline-flex">{currentUser.displayName}</span>
 
         <span className="hidden md:inline-flex">
@@ -270,7 +270,7 @@ function CurrentUserMenu() {
           <UserAvatar size="md" user={currentUser} />
         </span>
 
-        <span className="hidden icon-2 text-gray-600 md:inline-flex">
+        <span className="hidden icon-5 text-texte-secondaire md:inline-flex">
           <Icon href="icon-caret-down-solid" />
         </span>
       </DropdownSheet.Trigger>
@@ -278,34 +278,34 @@ function CurrentUserMenu() {
       <DropdownSheet.Portal>
         <DropdownSheet.Content
           side="bottom"
-          sideOffset={Spacing.unitPx}
-          collisionPadding={Spacing.unitPx}
+          sideOffset={Spacing.unitPx * 2}
+          collisionPadding={Spacing.unitPx * 2}
         >
-          <div className="grid grid-cols-auto-fr items-center gap-1">
+          <div className="grid grid-cols-auto-fr items-center gap-2">
             <UserAvatar size="md" user={currentUser} />
             <div className="flex flex-col">
               <span>{currentUser.displayName}</span>
-              <span className="text-caption-default text-gray-500">
+              <span className="text-caption-default text-texte-secondaire">
                 {currentUser.email}
               </span>
             </div>
           </div>
 
-          <hr className="border-t border-gray-100" />
+          <hr className="border-t border-bordure-ligne" />
 
           <Link
             to={Routes.me.toString()}
             onClick={() => setIsOpened(false)}
-            className="grid cursor-pointer grid-cols-auto-fr items-center rounded-0.5 pr-1 text-left text-gray-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100"
+            className="grid cursor-pointer grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-secondaire transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme"
           >
-            <span className="flex size-4 items-center justify-center icon-2">
+            <span className="flex size-10 items-center justify-center icon-5">
               <Icon href="icon-user-solid" />
             </span>
 
             <span className="text-body-emphasis">Votre profil</span>
           </Link>
 
-          <hr className="border-t border-gray-100" />
+          <hr className="border-t border-bordure-ligne" />
 
           <fetcher.Form
             method="POST"
@@ -317,9 +317,9 @@ function CurrentUserMenu() {
           >
             <button
               onClick={() => setIsOpened(false)}
-              className="grid cursor-pointer grid-cols-auto-fr items-center rounded-0.5 pr-1 text-left text-gray-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100"
+              className="grid cursor-pointer grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-secondaire transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme"
             >
-              <span className="flex size-4 items-center justify-center icon-2">
+              <span className="flex size-10 items-center justify-center icon-5">
                 <Icon href="icon-right-from-bracket-solid" />
               </span>
 

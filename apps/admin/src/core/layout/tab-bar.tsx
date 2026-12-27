@@ -17,10 +17,10 @@ export function TabBar({ children }: { children?: React.ReactNode }) {
        */}
       <div
         aria-hidden
-        className="flex pt-0.5 pb-safe-0.5 before:h-4.5 before:w-1 md:hidden"
+        className="flex pt-1 pb-safe-1 before:h-10.25 before:w-2.5 md:hidden"
       />
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-flow-col gap-1 bg-white pt-0.5 px-safe-1.5 pb-safe-0.5 md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-flow-col gap-2 bg-charte-marine pt-1 px-safe-4 pb-safe-1 md:hidden">
         {children}
       </nav>
     </>
@@ -40,10 +40,11 @@ TabBar.Item = function TabBarItem({
       to={to}
       className={({ isActive }) =>
         cn(
-          "flex items-center justify-center rounded-0.5 py-1 icon-2.5 transition-colors ease-in-out focus-visible:focus-ring",
+          "flex items-center justify-center rounded-2 py-2 icon-6.25 transition-colors ease-in-out focus-visible:focus-ring",
           {
-            "bg-blue-50 text-blue-500": isActive,
-            "text-gray-500 hover:bg-gray-100 active:bg-gray-100": !isActive,
+            "bg-charte-jaune text-charte-marine": isActive,
+            "text-fond-blanc hover:bg-fond-blanc/10 active:bg-fond-blanc/10":
+              !isActive,
           },
         )
       }
@@ -66,8 +67,8 @@ TabBar.Menu = function TabBarMenu({
     <DropdownMenu.Root open={isOpened} onOpenChange={setIsOpened}>
       <DropdownMenu.Trigger
         className={cn(
-          "flex items-center justify-center rounded-0.5 py-1 icon-2 text-gray-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100",
-          { "bg-gray-100": isOpened },
+          "flex items-center justify-center rounded-2 py-2 icon-5 text-fond-blanc transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring active:bg-fond-blanc/10",
+          { "bg-fond-blanc/10": isOpened },
         )}
       >
         <Icon href={icon} />
@@ -76,9 +77,9 @@ TabBar.Menu = function TabBarMenu({
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           side="top"
-          sideOffset={Spacing.unitPx}
-          collisionPadding={Spacing.unitPx}
-          className="z-20 flex w-20 flex-col gap-1 rounded-1 bg-white p-1 shadow-popover-sm out-opacity-0 out-translate-y-2 data-opened:animate-enter data-closed:animate-exit"
+          sideOffset={Spacing.unitPx * 2}
+          collisionPadding={Spacing.unitPx * 2}
+          className="z-20 flex w-50 flex-col gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-sm out-opacity-0 out-translate-y-5 data-opened:animate-enter data-closed:animate-exit"
         >
           {children}
         </DropdownMenu.Content>
@@ -101,16 +102,18 @@ TabBar.MenuItem = function TabBarMenuItem({
       <BaseLink
         isNavLink
         to={to}
-        className="flex rounded-0.5 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100"
+        className="flex rounded-2 transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme"
       >
         {({ isActive }) => (
           <span
             className={cn(
-              "grid w-full grid-cols-auto-fr items-center rounded-0.5 pr-1 transition-colors ease-in-out",
-              isActive ? "bg-blue-50 text-blue-500" : "text-gray-500",
+              "grid w-full grid-cols-auto-fr items-center rounded-2 pr-3 transition-colors ease-in-out",
+              isActive
+                ? "bg-charte-jaune text-charte-marine"
+                : "text-texte-secondaire",
             )}
           >
-            <span className="flex size-4 items-center justify-center icon-2">
+            <span className="flex size-10 items-center justify-center icon-5">
               <Icon href={icon} />
             </span>
 

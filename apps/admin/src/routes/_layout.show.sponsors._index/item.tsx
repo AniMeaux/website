@@ -17,7 +17,7 @@ export function SponsorItem({
   return (
     <BaseLink
       to={Routes.show.sponsors.id(sponsor.id).toString()}
-      className="col-span-full grid grid-cols-subgrid items-center rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1"
+      className="col-span-full grid grid-cols-subgrid items-center rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <DynamicImage
         imageId={ImageUrl.parse(sponsor.logoPath).id}
@@ -25,7 +25,7 @@ export function SponsorItem({
         sizeMapping={{ default: "60px" }}
         fallbackSize="128"
         background="none"
-        className="h-4 rounded-0.5 border border-gray-200 bg-white"
+        className="h-10 rounded-2 border border-bordure-ligne bg-fond-blanc"
       />
 
       <div className="grid grid-cols-1">
@@ -42,7 +42,7 @@ export function SponsorItem({
 
       <VisibilityIcon
         visibility={Visibility.fromBoolean(sponsor.isVisible)}
-        className="icon-2"
+        className="icon-5"
       />
     </BaseLink>
   )

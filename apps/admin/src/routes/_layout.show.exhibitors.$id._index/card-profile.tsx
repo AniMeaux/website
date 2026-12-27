@@ -46,7 +46,7 @@ export function CardProfile() {
           sizeMapping={{ default: "160px", sm: "100vw", md: "33vw" }}
           fallbackSize="512"
           background="none"
-          className="w-full rounded-2 border border-gray-200"
+          className="w-full rounded-4 border border-bordure-ligne"
         />
 
         <ItemList>

@@ -17,22 +17,22 @@ export function StandSizeBookingIcon({
 
   if (standSize.ratio === 0) {
     href = "icon-circle-light"
-    colorClassName = cn("text-gray-600")
+    colorClassName = cn("text-texte-secondaire")
   } else if (standSize.ratio < 0.33) {
     href = "icon-circle-progress-1-solid"
-    colorClassName = cn("text-blue-500")
+    colorClassName = cn("text-texte-lien")
   } else if (standSize.ratio < 0.66) {
     href = "icon-circle-progress-2-solid"
-    colorClassName = cn("text-cyan-500")
+    colorClassName = cn("text-statut-bleu-clair")
   } else if (standSize.ratio < 1) {
     href = "icon-circle-progress-3-solid"
-    colorClassName = cn("text-emerald-500")
+    colorClassName = cn("text-statut-vert")
   } else if (standSize.ratio === 1) {
     href = "icon-circle-check-solid"
-    colorClassName = cn("text-green-600")
+    colorClassName = cn("text-texte-succes")
   } else {
     href = "icon-circle-exclamation-solid"
-    colorClassName = cn("text-red-500")
+    colorClassName = cn("text-texte-danger")
   }
 
   return (

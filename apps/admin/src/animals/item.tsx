@@ -94,7 +94,7 @@ export function AnimalItem({
       to={Routes.animals.id(animal.id).toString()}
       className={cn(
         className,
-        "flex flex-col gap-0.5 rounded-1.5 bg-white p-0.5 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:rounded-2 md:p-1",
+        "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
       )}
     >
       <span className="relative flex flex-col">
@@ -104,11 +104,11 @@ export function AnimalItem({
           alt={animal.name}
           fallbackSize="512"
           sizeMapping={imageSizeMapping}
-          className="w-full flex-none rounded-1"
+          className="w-full flex-none rounded-3"
         />
 
-        <span className="absolute bottom-0 left-0 flex w-full justify-end p-0.5">
-          <span className="mr-auto flex gap-0.5">
+        <span className="absolute bottom-0 left-0 flex w-full justify-end p-1">
+          <span className="mr-auto flex gap-1">
             {vaccinationChip}
 
             {hasUpCommingSterilisation(animal) ? (
@@ -126,13 +126,13 @@ export function AnimalItem({
       </span>
 
       <div className="flex flex-col">
-        <p className="flex items-start gap-0.25">
+        <p className="flex items-start gap-1">
           <span
             className={cn(
-              "flex h-2 flex-none items-center",
+              "flex h-5.5 flex-none items-center",
               animal.gender === Gender.FEMALE
-                ? "text-pink-500"
-                : "text-blue-500",
+                ? "text-texte-femelle"
+                : "text-texte-lien",
             )}
             title={GENDER_TRANSLATION[animal.gender]}
           >
@@ -145,7 +145,7 @@ export function AnimalItem({
         </p>
 
         {animal.manager != null ? (
-          <p className="flex text-caption-default text-gray-500">
+          <p className="flex text-caption-default text-texte-secondaire">
             {animal.manager.displayName}
           </p>
         ) : null}
@@ -172,19 +172,19 @@ export function AnimalSmallItem({
       to={Routes.animals.id(animal.id).toString()}
       className={cn(
         className,
-        "grid grid-cols-[auto_minmax(0px,1fr)_auto] items-center gap-1 rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1",
+        "grid grid-cols-[auto_minmax(0px,1fr)_auto] items-center gap-2 rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3",
       )}
     >
       <AnimalAvatar animal={animal} size="md" loading={imageLoading} />
 
       <div className="flex flex-col">
-        <p className="flex items-start gap-0.25">
+        <p className="flex items-start gap-1">
           <span
             className={cn(
-              "flex h-2 flex-none items-center",
+              "flex h-5.5 flex-none items-center",
               animal.gender === Gender.FEMALE
-                ? "text-pink-500"
-                : "text-blue-500",
+                ? "text-texte-femelle"
+                : "text-texte-lien",
             )}
             title={GENDER_TRANSLATION[animal.gender]}
           >
@@ -200,8 +200,8 @@ export function AnimalSmallItem({
           className={cn(
             "flex",
             hasError
-              ? "text-caption-emphasis text-red-500"
-              : "text-caption-default text-gray-500",
+              ? "text-caption-emphasis text-texte-danger"
+              : "text-caption-default text-texte-secondaire",
           )}
         >
           {secondaryLabel}

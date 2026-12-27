@@ -51,7 +51,7 @@ export function CardDocuments() {
       <Card.Content>
         <DocumentsStatusHelper />
 
-        <div className="grid grid-cols-auto-fill-[150px] gap-1 md:gap-2">
+        <div className="grid grid-cols-auto-fill-[150px] gap-2 md:gap-5">
           {filesItems.map((fileItem) => (
             <Form.Field key={fileItem.label}>
               <Form.Label>{fileItem.label}</Form.Label>

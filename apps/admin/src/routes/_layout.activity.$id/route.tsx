@@ -39,7 +39,7 @@ export default function Route() {
     <PageLayout.Root>
       <Header />
 
-      <PageLayout.Content className="grid grid-cols-1 gap-1 md:gap-2">
+      <PageLayout.Content className="grid grid-cols-1 gap-2 md:gap-5">
         <CardDetails />
         <CardDiff />
       </PageLayout.Content>

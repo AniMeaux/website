@@ -80,8 +80,8 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
-        <section className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+        <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <Card>
               <Card.Header>
@@ -132,7 +132,7 @@ export default function Route() {
             </Card>
           </section>
 
-          <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+          <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
             <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
               <Card.Header>
                 <Card.Title>Trier et filtrer</Card.Title>
@@ -165,15 +165,15 @@ function UserItem({
       to={Routes.users.id(user.id).toString()}
       className={cn(
         className,
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-1 rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:gap-2 md:px-1",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
       )}
     >
       <UserAvatar user={user} size="sm" />
 
-      <span className="flex flex-col md:flex-row md:gap-2">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{user.displayName}</span>
 
-        <span className="text-gray-500">
+        <span className="text-texte-secondaire">
           {user.lastActivityAt == null
             ? "Aucune activité"
             : `Actif ${toRoundedRelative(user.lastActivityAt)}`}
@@ -190,7 +190,7 @@ function UserItem({
       ) : null}
 
       <span
-        className="flex h-2 items-center gap-0.5 icon-2 text-gray-500"
+        className="flex h-5.5 items-center gap-1 icon-5 text-texte-secondaire"
         title="Groupes"
       >
         {user.groups.map((group) => (

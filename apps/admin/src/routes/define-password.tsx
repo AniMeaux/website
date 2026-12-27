@@ -24,7 +24,7 @@ import { NextSearchParams } from "#i/core/search-params.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const handle: RouteHandle = {
-  htmlBackgroundColor: cn("bg-white"),
+  htmlBackgroundColor: cn("bg-fond-blanc"),
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -107,7 +107,7 @@ export default function Route() {
     <AuthPage.Main>
       <AuthPage.Title>Définir un mot de passe</AuthPage.Title>
 
-      <fetcher.Form method="POST" noValidate className="flex flex-col gap-4">
+      <fetcher.Form method="POST" noValidate className="flex flex-col gap-8">
         <Form.Fields>
           <InlineHelper variant="info">
             Pour plus de sécurité, veuillez définir un nouveau mot de passe.

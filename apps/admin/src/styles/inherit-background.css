@@ -10,5 +10,5 @@
  * Defines a color that uses the closest ancestor's `--background-color`.
  */
 @theme inline {
-  --color-inherit-bg: var(--background-color, var(--color-white));
+  --color-inherit-bg: var(--background-color, var(--color-fond-blanc));
 }

@@ -98,8 +98,8 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
-        <section className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+        <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <Card>
               <Card.Header>
@@ -156,7 +156,7 @@ export default function Route() {
             </Card>
           </section>
 
-          <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+          <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
             <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
               <Card.Header>
                 <Card.Title>Filtrer</Card.Title>
@@ -216,14 +216,16 @@ function FosterFamilyItem({
       to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
       className={cn(
         className,
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-1 rounded-0.5 bg-white px-0.5 py-1 inherit-bg-white hover:bg-gray-100 hover:inherit-bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:gap-2 md:px-1",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 rounded-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
       )}
     >
       <FosterFamilyAvatar size="sm" availability={fosterFamily.availability} />
 
-      <span className="flex flex-col md:flex-row md:gap-2">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>
-        <span className="text-gray-500">{getShortLocation(fosterFamily)}</span>
+        <span className="text-texte-secondaire">
+          {getShortLocation(fosterFamily)}
+        </span>
       </span>
 
       {fosterFamily.isArchived ? (
@@ -254,5 +256,5 @@ function FosterFamilyItem({
 const MAX_ANIMAL_AVATAR_COUNT = 5
 
 const ANIMAL_AVATAR_CLASS_NAME = cn(
-  "-ml-0.5 flex-none ring-2 ring-inherit-bg first:ml-0",
+  "-ml-1 flex-none ring-2 ring-inherit-bg first:ml-0",
 )

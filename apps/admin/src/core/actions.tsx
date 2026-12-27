@@ -34,7 +34,7 @@ export const Action = Object.assign(
           {...rest}
           ref={ref}
           className={cn(
-            "relative flex flex-none items-center justify-center gap-0.5 ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95 disabled:opacity-disabled",
+            "relative flex flex-none items-center justify-center gap-1 ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95 disabled:opacity-disabled",
             VARIANT_CLASS_NAME[variant]({ isIconOnly }),
             COLOR_CLASS_NAMES[variant][color],
             className,
@@ -52,7 +52,7 @@ export const Action = Object.assign(
             isLoading ? "opacity-100" : "opacity-0",
           )}
         >
-          <Spinner className="icon-2" />
+          <Spinner className="icon-5" />
         </span>
       )
     },
@@ -61,7 +61,7 @@ export const Action = Object.assign(
       className,
       ...props
     }: React.ComponentPropsWithoutRef<typeof Icon>) {
-      return <Icon {...props} className={cn("icon-2", className)} />
+      return <Icon {...props} className={cn("icon-5", className)} />
     },
   },
 )
@@ -72,27 +72,27 @@ const VARIANT_CLASS_NAME: Record<
 > = {
   primary: ({ isIconOnly }) =>
     cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
+      "h-10 min-w-10 rounded-2 text-body-emphasis transition-[background-color,scale]",
+      isIconOnly ? "px-3" : "px-5",
     ),
   secondary: ({ isIconOnly }) =>
     cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
+      "h-10 min-w-10 rounded-2 text-body-emphasis transition-[background-color,scale]",
+      isIconOnly ? "px-3" : "px-5",
     ),
   text: () =>
-    cn("h-2 min-w-2 rounded-0.5 text-body-emphasis transition-[color,scale]"),
+    cn("h-5.5 min-w-5 rounded-2 text-body-emphasis transition-[color,scale]"),
   translucid: ({ isIconOnly }) =>
     cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
+      "h-10 min-w-10 rounded-2 text-body-emphasis transition-[background-color,scale]",
+      isIconOnly ? "px-3" : "px-5",
     ),
 }
 
 const COLOR_CLASS_NAMES: Record<ActionVariant, Record<ActionColor, string>> = {
   primary: {
     black: cn(""),
-    blue: cn("bg-blue-500 text-white hover:bg-blue-400"),
+    blue: cn("bg-charte-marine text-fond-blanc hover:bg-charte-marine/90"),
     gray: cn(""),
     green: cn(""),
     orange: cn(""),
@@ -100,22 +100,22 @@ const COLOR_CLASS_NAMES: Record<ActionVariant, Record<ActionColor, string>> = {
   },
   secondary: {
     black: cn(""),
-    blue: cn("bg-blue-50 text-blue-500 hover:bg-blue-100"),
-    gray: cn("bg-gray-100 text-gray-800 hover:bg-gray-200"),
-    green: cn("bg-green-50 text-green-600 hover:bg-green-100"),
-    orange: cn("bg-orange-50 text-orange-500 hover:bg-orange-100"),
-    red: cn("bg-red-50 text-red-500 hover:bg-red-100"),
+    blue: cn("bg-doux-bleu text-texte-lien hover:bg-doux-bleu/70"),
+    gray: cn("bg-charte-creme text-charte-marine hover:bg-doux-gris"),
+    green: cn("bg-doux-vert text-texte-succes hover:bg-doux-vert/70"),
+    orange: cn("bg-doux-jaune text-texte-alerte hover:bg-doux-jaune/70"),
+    red: cn("bg-doux-rouge text-texte-danger hover:bg-doux-rouge/70"),
   },
   text: {
     black: cn(""),
-    blue: cn("text-blue-500 hover:text-blue-600"),
-    gray: cn("text-gray-500 hover:text-gray-800"),
-    green: cn("text-green-600 hover:text-green-500"),
-    orange: cn("text-orange-500 hover:text-orange-600"),
-    red: cn("text-red-500 hover:text-red-600"),
+    blue: cn("text-texte-lien hover:text-charte-marine"),
+    gray: cn("text-texte-secondaire hover:text-charte-marine"),
+    green: cn("text-texte-succes hover:text-charte-marine"),
+    orange: cn("text-texte-alerte hover:text-charte-marine"),
+    red: cn("text-texte-danger hover:text-charte-marine"),
   },
   translucid: {
-    black: cn("bg-gray-700/50 text-white hover:bg-gray-700/70"),
+    black: cn("bg-charte-marine/50 text-fond-blanc hover:bg-charte-marine/70"),
     blue: cn(""),
     gray: cn(""),
     green: cn(""),
@@ -135,7 +135,7 @@ export const ProseInlineAction = forwardRef<
       {...rest}
       ref={ref}
       className={cn(
-        "relative focus-ring-spaced after:absolute after:bottom-0 after:left-0 after:w-full after:border-b after:border-blue-500 focus-visible:focus-ring",
+        "relative focus-ring-spaced after:absolute after:bottom-0 after:left-0 after:w-full after:border-b after:border-texte-lien focus-visible:focus-ring",
         CLASS_NAME_BY_VARIANT[variant],
         className,
       )}

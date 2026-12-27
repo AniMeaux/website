@@ -89,11 +89,11 @@ export function StatusIcon({
 }
 
 const CHIP_COLOR_STATUS_ICON_CLASS_NAMES: Record<ChipColor, string> = {
-  green: cn("text-green-600"),
-  black: cn("text-gray-800"),
-  grey: cn("text-gray-500"),
-  red: cn("text-red-500"),
-  blue: cn("text-blue-500"),
-  yellow: cn("text-yellow-400"),
-  orange: cn("text-orange-500"),
+  green: cn("text-texte-succes"),
+  black: cn("text-charte-marine"),
+  grey: cn("text-texte-secondaire"),
+  red: cn("text-texte-danger"),
+  blue: cn("text-texte-lien"),
+  yellow: cn("text-statut-orange"),
+  orange: cn("text-texte-alerte"),
 }

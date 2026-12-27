@@ -50,9 +50,9 @@ function MediumLayout({
         <Popover.Content
           align="start"
           side="bottom"
-          sideOffset={Spacing.unitPx}
-          collisionPadding={Spacing.unitPx}
-          className="z-20 flex w-(--radix-popover-trigger-width) flex-col rounded-1 bg-white shadow-popover-sm out-opacity-0 data-opened:animate-enter data-closed:animate-exit data-top:out-translate-y-2 data-bottom:-out-translate-y-2"
+          sideOffset={Spacing.unitPx * 2}
+          collisionPadding={Spacing.unitPx * 2}
+          className="z-20 flex w-(--radix-popover-trigger-width) flex-col rounded-3 bg-fond-blanc shadow-popover-sm out-opacity-0 data-opened:animate-enter data-closed:animate-exit data-top:out-translate-y-5 data-bottom:-out-translate-y-5"
         >
           {content}
         </Popover.Content>
@@ -74,7 +74,7 @@ function SmallLayout({
       <Dialog.Portal>
         <Dialog.Overlay />
 
-        <Dialog.Content className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-gray-50">
+        <Dialog.Content className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-charte-creme">
           <VisuallyHidden.Root>
             <Dialog.Title>Rechercher une couleur</Dialog.Title>
           </VisuallyHidden.Root>
@@ -109,7 +109,7 @@ function MediumComboboxLayout({
 }: ResourceComboboxLayoutProps) {
   return (
     <div className="flex flex-col">
-      <header className="flex flex-col border-b border-gray-100 p-0.5">
+      <header className="flex flex-col border-b border-bordure-ligne p-1">
         {label}
         {input(
           <BaseTextInput.Adornment>
@@ -118,7 +118,7 @@ function MediumComboboxLayout({
         )}
       </header>
 
-      <section className="flex flex-col p-0.5">{list}</section>
+      <section className="flex flex-col p-1">{list}</section>
     </div>
   )
 }
@@ -129,8 +129,8 @@ function SmallComboboxLayout({
   list,
 }: ResourceComboboxLayoutProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <header className="sticky top-0 z-20 flex flex-none flex-col bg-white pt-safe-0.5 px-safe-1 pb-0.5">
+    <div className="flex flex-col gap-2">
+      <header className="sticky top-0 z-20 flex flex-none flex-col bg-fond-blanc pt-safe-1 px-safe-3 pb-1">
         {label}
         {input(
           <Dialog.Close asChild>
@@ -190,24 +190,24 @@ export const SuggestionItem = forwardRef<
       data-is-additional={toBooleanAttribute(isAdditional)}
       className={cn(
         className,
-        "cursor-pointer aria-selected:bg-gray-100 data-[is-value=true]:bg-gray-100",
+        "cursor-pointer aria-selected:bg-charte-creme data-[is-value=true]:bg-charte-creme",
       )}
     >
-      <Item.Icon className="text-gray-600 group-data-[is-additional=true]:text-blue-500">
+      <Item.Icon className="text-texte-secondaire group-data-[is-additional=true]:text-texte-lien">
         {isAdditional ? <Icon href="icon-plus-solid" /> : leftAdornment}
       </Item.Icon>
 
       <Item.Content asChild>
-        <span className="group-data-[is-additional=true]:text-blue-500 group-data-[is-value=true]:text-body-emphasis">
+        <span className="group-data-[is-additional=true]:text-texte-lien group-data-[is-value=true]:text-body-emphasis">
           <Markdown components={HIGHLIGHT_COMPONENTS}>{label}</Markdown>
           {secondaryLabel != null ? (
-            <span className="text-gray-500"> - {secondaryLabel}</span>
+            <span className="text-texte-secondaire"> - {secondaryLabel}</span>
           ) : null}
         </span>
       </Item.Content>
 
       <Item.Icon className="opacity-0 transition-opacity ease-in-out group-data-[is-value=true]:opacity-100">
-        <Icon href="icon-check-solid" className="text-[14px] text-green-600" />
+        <Icon href="icon-check-solid" className="icon-3.5 text-texte-succes" />
       </Item.Icon>
     </Item.Root>
   )
@@ -215,8 +215,8 @@ export const SuggestionItem = forwardRef<
 
 export function NoSuggestion({ children }: { children?: React.ReactNode }) {
   return (
-    <li className="flex h-4 flex-col justify-center">
-      <p className="text-center text-gray-500">{children}</p>
+    <li className="flex h-10 flex-col justify-center">
+      <p className="text-center text-texte-secondaire">{children}</p>
     </li>
   )
 }

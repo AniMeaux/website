@@ -53,7 +53,7 @@ export function Paginator({
     )
   }
 
-  return <ul className={cn(className, "flex items-center gap-0.5")}>{items}</ul>
+  return <ul className={cn(className, "flex items-center gap-1")}>{items}</ul>
 }
 
 function PaginatorItem({
@@ -73,11 +73,11 @@ function PaginatorItem({
         to={isActive ? undefined : to}
         className={cn(
           "flex text-caption-emphasis transition-colors ease-in-out",
-          { "rounded-0.5 px-1": !isEllipsis },
+          { "rounded-2 px-3": !isEllipsis },
           {
-            "bg-blue-500 text-white": isActive,
-            "text-gray-500": !isActive,
-            "hover:bg-gray-200": !isActive && to != null,
+            "bg-charte-jaune text-charte-marine": isActive,
+            "text-texte-secondaire": !isActive,
+            "hover:bg-doux-gris": !isActive && to != null,
           },
         )}
       >

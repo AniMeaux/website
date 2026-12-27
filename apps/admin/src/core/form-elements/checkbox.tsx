@@ -14,12 +14,12 @@ export const Checkbox = forwardRef<
         {...props}
         ref={ref}
         type="checkbox"
-        className="relative inline-flex size-[14px] appearance-none rounded-0.5 border border-gray-200 bg-white transition-colors focus-ring-spaced checked:border-blue-500 checked:bg-blue-500 focus-visible:focus-ring enabled:cursor-pointer"
+        className="relative inline-flex size-3.5 appearance-none rounded-1 border border-bordure-champ bg-fond-blanc transition-colors focus-ring-spaced checked:border-charte-marine checked:bg-charte-marine focus-visible:focus-ring enabled:cursor-pointer"
       />
 
       <Icon
         href="icon-check-solid"
-        className="absolute top-1/2 left-1/2 -translate-1/2 icon-1 text-white"
+        className="absolute top-1/2 left-1/2 -translate-1/2 icon-2.5 text-fond-blanc"
       />
     </span>
   )

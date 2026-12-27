@@ -17,12 +17,12 @@ export function BlockHelper({ children, icon, variant }: BlockHelperProps) {
   return (
     <section
       className={cn(
-        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-1 border p-2",
+        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-2 border p-5",
         VARIANT_CLASS_NAME[variant],
         BLOCK_VARIANT_CLASS_NAME[variant],
       )}
     >
-      <span className="flex icon-2">
+      <span className="flex icon-5">
         <Icon href={icon ?? VARIANT_ICON[variant]} />
       </span>
 
@@ -32,11 +32,11 @@ export function BlockHelper({ children, icon, variant }: BlockHelperProps) {
 }
 
 const BLOCK_VARIANT_CLASS_NAME: Record<HelperVariant, string> = {
-  error: cn("border-red-100"),
-  info: cn("border-blue-100"),
-  neutral: cn("border-gray-100"),
-  success: cn("border-green-100"),
-  warning: cn("border-orange-100"),
+  error: cn("border-doux-rouge"),
+  info: cn("border-doux-bleu"),
+  neutral: cn("border-bordure-ligne"),
+  success: cn("border-doux-vert"),
+  warning: cn("border-doux-jaune"),
 }
 
 export type InlineHelperProps = {
@@ -55,11 +55,11 @@ export function InlineHelper({
   return (
     <section
       className={cn(
-        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-1 rounded-0.5 p-1",
+        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-2 rounded-2 p-3",
         VARIANT_CLASS_NAME[variant],
       )}
     >
-      <span className="flex icon-2">
+      <span className="flex icon-5">
         <Icon href={icon ?? VARIANT_ICON[variant]} />
       </span>
 
@@ -98,12 +98,12 @@ export function DenseHelper({
   return (
     <section
       className={cn(
-        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-0.5 rounded-0.5 px-1 py-0.5",
+        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-1 rounded-2 px-3 py-1",
         VARIANT_CLASS_NAME[variant],
         className,
       )}
     >
-      <span className="flex h-2 items-center">
+      <span className="flex h-5.5 items-center">
         <Icon href={icon ?? VARIANT_ICON[variant]} />
       </span>
 
@@ -113,11 +113,11 @@ export function DenseHelper({
 }
 
 const VARIANT_CLASS_NAME: Record<HelperVariant, string> = {
-  error: cn("bg-red-50 text-red-500"),
-  info: cn("bg-blue-50 text-blue-500"),
-  neutral: cn("bg-gray-200 text-gray-500"),
-  success: cn("bg-green-50 text-green-600"),
-  warning: cn("bg-orange-50 text-orange-500"),
+  error: cn("bg-doux-rouge text-texte-danger"),
+  info: cn("bg-doux-bleu text-texte-lien"),
+  neutral: cn("bg-doux-gris text-texte-secondaire"),
+  success: cn("bg-doux-vert text-texte-succes"),
+  warning: cn("bg-doux-jaune text-texte-alerte"),
 }
 
 const VARIANT_ICON: Record<HelperVariant, IconName> = {

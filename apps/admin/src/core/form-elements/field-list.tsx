@@ -34,10 +34,10 @@ export function FieldList<TItem, TForm extends Record<string, unknown>>({
         {label} {field.required || required ? <RequiredStar /> : null}
       </Form.Label>
 
-      <div className="grid grid-cols-1 gap-0.5">
+      <div className="grid grid-cols-1 gap-1">
         {fields.map((itemField, index) => (
           <div key={itemField.key} className="grid grid-cols-1">
-            <div className="grid grid-cols-fr-auto items-start gap-0.5">
+            <div className="grid grid-cols-fr-auto items-start gap-1">
               {children({ field: itemField, index })}
 
               <Action

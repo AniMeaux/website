@@ -68,7 +68,7 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-60">
+        <Card className="w-full md:max-w-150">
           <Card.Header>
             <Card.Title>Changer de mot de passe</Card.Title>
           </Card.Header>

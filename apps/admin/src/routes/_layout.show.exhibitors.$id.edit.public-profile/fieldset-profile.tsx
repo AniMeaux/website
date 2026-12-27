@@ -116,7 +116,7 @@ function FieldLogo() {
         sizeMapping={{ default: "100vw", md: "600px" }}
         fallbackSize="1024"
         background="none"
-        className="w-full rounded-2 border border-gray-200"
+        className="w-full rounded-4 border border-bordure-ligne"
       />
     </Form.Field>
   )

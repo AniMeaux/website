@@ -23,7 +23,7 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { DownloadPictureLink } from "#i/routes/downloads.picture.$id/link.js"
 
 export const handle: RouteHandle = {
-  htmlBackgroundColor: cn("bg-white"),
+  htmlBackgroundColor: cn("bg-fond-blanc"),
   isFullHeight: true,
 }
 
@@ -94,7 +94,7 @@ export default function Route() {
 
   return (
     <main className="grid size-full grid-cols-1 grid-rows-[auto_minmax(0px,1fr)_auto]">
-      <header className="flex min-h-5 items-center justify-end pt-safe-0.5 px-safe-1 pb-0.5 md:min-h-6 md:pt-safe-1 md:px-safe-2 md:pb-1">
+      <header className="flex min-h-12.5 items-center justify-end pt-safe-1 px-safe-3 pb-1 md:min-h-15 md:pt-safe-2 md:px-safe-5 md:pb-2">
         <DownloadPictureLink
           pictureId={visiblePictureId}
           fileName={`${getAnimalDisplayName(animal)} (${
@@ -123,8 +123,8 @@ export default function Route() {
         />
       </div>
 
-      <footer className="flex justify-center pt-0.5 pb-safe-0.5 md:pt-1 md:pb-safe-1">
-        <div className="scrollbars-none grid max-w-full auto-cols-[60px] grid-flow-col justify-start gap-1 overflow-x-auto px-safe-1 md:auto-cols-[80px] md:gap-2">
+      <footer className="flex justify-center pt-1 pb-safe-1 md:pt-2 md:pb-safe-2">
+        <div className="scrollbars-none grid max-w-full auto-cols-[60px] grid-flow-col justify-start gap-2 overflow-x-auto px-safe-3 md:auto-cols-[80px] md:gap-5">
           {allPictures.map((pictureId, index) => (
             <BaseLink
               key={pictureId}
@@ -133,7 +133,7 @@ export default function Route() {
                 .pictures.pictureId(pictureId)
                 .toString()}
               replace
-              className="flex aspect-4/3 rounded-0.5 transition-transform ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95"
+              className="flex aspect-4/3 rounded-2 transition-transform ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95"
             >
               <DynamicImage
                 imageId={pictureId}
@@ -141,7 +141,7 @@ export default function Route() {
                 sizeMapping={{ md: "80px", default: "60px" }}
                 fallbackSize="512"
                 className={cn(
-                  "w-full rounded-0.5 transition-opacity ease-in-out",
+                  "w-full rounded-2 transition-opacity ease-in-out",
                   pictureId === visiblePictureId
                     ? "opacity-100"
                     : "opacity-disabled",

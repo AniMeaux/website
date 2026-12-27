@@ -17,11 +17,11 @@ export function SideBar({
   children,
 }: SideBarProps) {
   return (
-    <nav className="sticky top-0 hidden h-screen bg-white pt-safe-1 pr-2 pb-safe-2 pl-safe-2 md:flex">
+    <nav className="sticky top-0 hidden h-screen bg-charte-marine pt-safe-2 pr-5 pb-safe-5 pl-safe-5 md:flex">
       <div
         className={cn(
-          "flex h-full flex-col gap-4 transition-[width] duration-slow ease-in-out",
-          isOpened ? "w-21" : "w-4",
+          "flex h-full flex-col gap-8 transition-[width] duration-slow ease-in-out",
+          isOpened ? "w-52.5" : "w-10",
         )}
       >
         {children}
@@ -53,9 +53,9 @@ SideBar.RootItem = function SideBarRootItem({
   return (
     <BaseLink
       to={to}
-      className="flex flex-none overflow-hidden rounded-0.5 p-0.5 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100"
+      className="flex flex-none overflow-hidden rounded-2 p-1 transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring active:bg-fond-blanc/10"
     >
-      <img src={logo} alt={alt} className="h-3 object-cover object-left" />
+      <img src={logo} alt={alt} className="h-7.5 object-cover object-left" />
     </BaseLink>
   )
 }
@@ -66,7 +66,7 @@ SideBar.Content = function SideBarContent({
   children?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-1 flex-col justify-start gap-1">{children}</div>
+    <div className="flex flex-1 flex-col justify-start gap-2">{children}</div>
   )
 }
 
@@ -78,7 +78,7 @@ SideBar.Item = function SideBarItem({
     <Primitive.span
       {...rest}
       className={cn(
-        "flex flex-none items-center overflow-hidden rounded-0.5 text-left text-gray-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-500 aria-[current=page]:hover:bg-blue-50",
+        "flex flex-none items-center overflow-hidden rounded-2 text-left text-fond-blanc transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring aria-[current=page]:bg-charte-jaune aria-[current=page]:text-charte-marine aria-[current=page]:hover:bg-charte-jaune",
       )}
     />
   )
@@ -88,7 +88,7 @@ SideBar.ItemIcon = function SideBarItemIcon(
   props: React.ComponentPropsWithoutRef<typeof Icon>,
 ) {
   return (
-    <span className="flex size-4 flex-none items-center justify-center icon-2">
+    <span className="flex size-10 flex-none items-center justify-center icon-5">
       <Icon {...props} />
     </span>
   )
@@ -100,6 +100,6 @@ SideBar.ItemContent = function SideBarItemContent({
   children?: React.ReactNode
 }) {
   return (
-    <span className="flex-1 truncate pr-1 text-body-emphasis">{children}</span>
+    <span className="flex-1 truncate pr-3 text-body-emphasis">{children}</span>
   )
 }

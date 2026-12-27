@@ -24,13 +24,13 @@ export function ToggleInput({
       <label className="relative z-0 cursor-pointer focus-within:z-10">
         <input
           {...rest}
-          className="peer absolute top-0 left-0 -z-10 size-full appearance-none rounded-0.5 transition-colors ease-in-out group-hover:bg-gray-100 checked:bg-gray-100 focus-visible:focus-ring"
+          className="peer absolute top-0 left-0 -z-10 size-full appearance-none rounded-2 transition-colors ease-in-out group-hover:bg-charte-creme checked:bg-charte-creme focus-visible:focus-ring"
         />
 
         <Item.Icon
           className={
             iconChecked == null
-              ? "text-gray-600" // For legacy solid icons.
+              ? "text-texte-secondaire" // For legacy solid icons.
               : "peer-checked:hidden"
           }
         >
@@ -50,7 +50,7 @@ export function ToggleInput({
         <Item.Icon className="opacity-0 transition-opacity ease-in-out peer-checked:opacity-100">
           <Icon
             href="icon-check-solid"
-            className="text-[14px] text-green-600"
+            className="icon-3.5 text-texte-succes"
           />
         </Item.Icon>
       </label>

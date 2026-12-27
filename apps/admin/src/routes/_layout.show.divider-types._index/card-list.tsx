@@ -29,7 +29,7 @@ export function CardList() {
 
       <Card.Content hasListItems>
         {dividerTypes.length > 0 ? (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
             {dividerTypes.map((dividerType) => (
               <DividerTypeItem key={dividerType.id} dividerType={dividerType} />
             ))}

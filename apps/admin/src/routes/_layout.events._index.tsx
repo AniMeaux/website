@@ -147,7 +147,7 @@ function EventItem({
     <BaseLink
       to={Routes.events.id(event.id).toString()}
       className={cn(
-        "flex flex-col gap-0.5 rounded-1.5 bg-white p-0.5 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:rounded-2 md:p-1",
+        "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
         className,
       )}
     >
@@ -158,11 +158,11 @@ function EventItem({
           alt={event.title}
           fallbackSize="512"
           sizeMapping={imageSizeMapping}
-          className="w-full flex-none rounded-1"
+          className="w-full flex-none rounded-3"
         />
 
         {!event.isVisible ? (
-          <span className="absolute bottom-0 left-0 flex w-full p-0.5">
+          <span className="absolute bottom-0 left-0 flex w-full p-1">
             <Chip
               variant="primary"
               color="orange"
@@ -174,7 +174,7 @@ function EventItem({
       </span>
 
       <div className="flex flex-col">
-        <p className="text-caption-default text-gray-500">
+        <p className="text-caption-default text-texte-secondaire">
           {formatDateRange(event.startDate, event.endDate, {
             showTime: !event.isFullDay,
           })}
@@ -182,7 +182,9 @@ function EventItem({
 
         <p className="text-body-emphasis">{event.title}</p>
 
-        <p className="text-caption-default text-gray-500">{event.location}</p>
+        <p className="text-caption-default text-texte-secondaire">
+          {event.location}
+        </p>
       </div>
     </BaseLink>
   )

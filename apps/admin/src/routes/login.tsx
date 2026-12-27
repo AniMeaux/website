@@ -25,7 +25,7 @@ import { createCurrentUserSession } from "#i/current-user/session.server.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const handle: RouteHandle = {
-  htmlBackgroundColor: cn("bg-white"),
+  htmlBackgroundColor: cn("bg-fond-blanc"),
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -122,7 +122,7 @@ export default function Route() {
     <AuthPage.Main>
       <AuthPage.Title>Bienvenue</AuthPage.Title>
 
-      <fetcher.Form method="POST" noValidate className="flex flex-col gap-4">
+      <fetcher.Form method="POST" noValidate className="flex flex-col gap-8">
         <Form.Fields>
           <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 

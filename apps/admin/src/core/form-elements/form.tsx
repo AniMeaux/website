@@ -14,8 +14,8 @@ export function Form({
     <Primitive.form
       {...rest}
       className={cn(
-        "flex flex-col items-end gap-4",
-        hasHeader ? "pt-1 md:pt-0" : undefined,
+        "flex flex-col items-end gap-8",
+        hasHeader ? "pt-2 md:pt-0" : undefined,
         className,
       )}
     />
@@ -42,7 +42,7 @@ Form.Fields = function FormFields({
   return (
     <Primitive.div
       {...rest}
-      className={cn("flex w-full flex-col gap-2", className)}
+      className={cn("flex w-full flex-col gap-5", className)}
     />
   )
 }
@@ -54,7 +54,7 @@ Form.Row = function FormRow({
   return (
     <Primitive.div
       {...rest}
-      className={cn("grid auto-cols-fr gap-2 md:grid-flow-col", className)}
+      className={cn("grid auto-cols-fr gap-5 md:grid-flow-col", className)}
     />
   )
 }
@@ -71,7 +71,7 @@ Form.Field = function FormField({
       {...rest}
       className={cn(
         isInline
-          ? "grid grid-flow-col grid-cols-1 items-center gap-1"
+          ? "grid grid-flow-col grid-cols-1 items-center gap-2"
           : "flex flex-col",
         className,
       )}
@@ -91,7 +91,7 @@ Form.Label = function FormLabel({
       {...props}
       htmlFor={htmlFor}
       className={cn(
-        "text-caption-default text-gray-500",
+        "text-caption-default text-texte-secondaire",
         htmlFor != null ? "cursor-pointer" : undefined,
         className,
       )}
@@ -106,7 +106,7 @@ Form.ErrorMessage = function FormErrorMessage({
   return (
     <Primitive.p
       {...rest}
-      className={cn("text-caption-default text-red-500", className)}
+      className={cn("text-caption-default text-texte-danger", className)}
     />
   )
 }
@@ -118,7 +118,7 @@ Form.HelperMessage = function FormHelperMessage({
   return (
     <Primitive.p
       {...rest}
-      className={cn("text-caption-default text-gray-500", className)}
+      className={cn("text-caption-default text-texte-secondaire", className)}
     />
   )
 }

@@ -39,7 +39,7 @@ const ICON_CLASS_NAMES_BY_AVAILABILITY: Record<
   FosterFamilyAvailability,
   string
 > = {
-  [FosterFamilyAvailability.AVAILABLE]: cn("text-green-600"),
-  [FosterFamilyAvailability.UNAVAILABLE]: cn("text-red-500"),
-  [FosterFamilyAvailability.UNKNOWN]: cn("text-gray-800"),
+  [FosterFamilyAvailability.AVAILABLE]: cn("text-texte-succes"),
+  [FosterFamilyAvailability.UNAVAILABLE]: cn("text-texte-danger"),
+  [FosterFamilyAvailability.UNKNOWN]: cn("text-charte-marine"),
 }

@@ -33,7 +33,7 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const handle: RouteHandle = {
-  htmlBackgroundColor: cn("bg-gray-50 print:bg-white"),
+  htmlBackgroundColor: cn("bg-charte-creme print:bg-fond-blanc"),
 }
 
 const MAX_ITEM_PER_PAGES = 35
@@ -89,9 +89,9 @@ export default function Route() {
   useCurrentUserForMonitoring(currentUser)
 
   return (
-    <main className="grid grid-cols-1 gap-1 py-1 md:gap-2 md:py-2 print:gap-0 print:py-0 print:md:gap-0 print:md:py-0">
+    <main className="grid grid-cols-1 gap-2 py-2 md:gap-5 md:py-5 print:gap-0 print:py-0 print:md:gap-0 print:md:py-0">
       {totalCount > MAX_ANIMAL_COUNT ? (
-        <div className="grid grid-cols-1 px-1 md:px-2 print:hidden">
+        <div className="grid grid-cols-1 px-3 md:px-5 print:hidden">
           <BlockHelper variant="warning">
             Pour des raisons de performance, seulement {MAX_ANIMAL_COUNT}{" "}
             animaux sur {totalCount} sont affichés.
@@ -99,7 +99,7 @@ export default function Route() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 justify-items-end px-1 md:px-2 print:hidden">
+      <div className="grid grid-cols-1 justify-items-end px-3 md:px-5 print:hidden">
         <Action onClick={() => window.print()}>
           <Action.Icon href="icon-print-solid" />
           Imprimer
@@ -111,7 +111,7 @@ export default function Route() {
           <PageSection>
             <CardList>
               <li>
-                <Spinner className="icon-4" />
+                <Spinner className="icon-10" />
               </li>
             </CardList>
           </PageSection>
@@ -192,7 +192,7 @@ function PageSection({
         className,
       )}
     >
-      <div className="flex px-1 md:px-2 print:px-0 print:md:px-0">
+      <div className="flex px-3 md:px-5 print:px-0 print:md:px-0">
         {children}
       </div>
     </section>
@@ -207,7 +207,7 @@ function CardList({
     <ul
       {...rest}
       className={cn(
-        "flex aspect-A4-landscape w-[29.6cm] flex-wrap content-center justify-center gap-2 bg-white p-2",
+        "flex aspect-A4-landscape w-[29.6cm] flex-wrap content-center justify-center gap-5 bg-fond-blanc p-5",
       )}
     />
   )
@@ -227,7 +227,7 @@ function AnimalItem({
   return (
     <li
       {...rest}
-      className={cn("grid flex-none grid-cols-1 gap-0.5", className)}
+      className={cn("grid flex-none grid-cols-1 gap-1", className)}
       style={{ width }}
     >
       <BaseImage
@@ -241,14 +241,16 @@ function AnimalItem({
         )}
         alt={animal.name}
         aspectRatio="4:3"
-        className="w-full rounded-1"
+        className="w-full rounded-3"
       />
 
-      <p className="grid auto-cols-fr grid-flow-col grid-cols-[auto] gap-0.25 text-body-emphasis">
+      <p className="grid auto-cols-fr grid-flow-col grid-cols-[auto] gap-1 text-body-emphasis">
         <span
           className={cn(
-            "flex h-2 items-center",
-            animal.gender === Gender.FEMALE ? "text-pink-500" : "text-blue-500",
+            "flex h-5.5 items-center",
+            animal.gender === Gender.FEMALE
+              ? "text-texte-femelle"
+              : "text-texte-lien",
           )}
         >
           <Icon href={GENDER_ICON[animal.gender].solid} />

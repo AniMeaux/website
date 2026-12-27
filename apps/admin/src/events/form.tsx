@@ -181,7 +181,10 @@ export function EventForm({
           />
 
           {imageState === "loading" ? (
-            <span aria-hidden className="aspect-4/3 rounded-1 bg-gray-100" />
+            <span
+              aria-hidden
+              className="aspect-4/3 rounded-3 bg-charte-creme"
+            />
           ) : imageState === "error" || imageState.image == null ? (
             <ImageInput.Trigger
               label="Choisir"

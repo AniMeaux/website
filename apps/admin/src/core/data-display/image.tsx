@@ -34,7 +34,7 @@ const ASPECT_RATIO_CLASS_NAME: Record<AspectRatio, string> = {
 type ImageBackground = "none" | "gray"
 
 const IMAGE_BACKGROUND_CLASS_NAME: Record<ImageBackground, string> = {
-  gray: cn("bg-gray-100"),
+  gray: cn("bg-charte-creme"),
   none: cn(""),
 }
 

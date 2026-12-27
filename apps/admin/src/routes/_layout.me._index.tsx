@@ -107,20 +107,20 @@ export const meta: MetaFunction = () => {
 export default function Route() {
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-1 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-          <aside className="flex flex-col gap-1 md:hidden">
+        <section className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+          <aside className="flex flex-col gap-2 md:hidden">
             <GroupCard />
           </aside>
 
-          <section className="flex flex-col gap-1 md:gap-2">
+          <section className="flex flex-col gap-2 md:gap-5">
             <ManagedAnimalsCard />
             <NonActiveManagedAnimalsCard />
           </section>
 
-          <aside className="flex flex-col gap-1 md:gap-2">
+          <aside className="flex flex-col gap-2 md:gap-5">
             <div className="hidden md:flex md:flex-col">
               <GroupCard />
             </div>
@@ -262,12 +262,12 @@ function ManagedAnimalsCard() {
             {managedAnimals.map((animal) => (
               <li
                 key={animal.id}
-                className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
               >
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-16 md:w-17"
+                  className="w-40 md:w-42.5"
                 />
               </li>
             ))}
@@ -338,12 +338,12 @@ function NonActiveManagedAnimalsCard() {
             {nonActiveManagedAnimals.map((animal) => (
               <li
                 key={animal.id}
-                className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
               >
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-16 md:w-17"
+                  className="w-40 md:w-42.5"
                 />
               </li>
             ))}

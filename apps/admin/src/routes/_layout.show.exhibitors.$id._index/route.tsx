@@ -49,15 +49,15 @@ export default function Route() {
     <>
       <Header />
 
-      <PageLayout.Content className="grid grid-cols-1 gap-1 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-        <div className="grid grid-cols-1 gap-1 md:col-start-2 md:row-start-1 md:gap-2">
+      <PageLayout.Content className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <div className="grid grid-cols-1 gap-2 md:col-start-2 md:row-start-1 md:gap-5">
           <CardSituation />
           <CardContact />
           <CardProfile />
           <CardStructure />
         </div>
 
-        <div className="grid grid-cols-1 gap-1 md:gap-2">
+        <div className="grid grid-cols-1 gap-2 md:gap-5">
           <CardPrice />
           <CardBilling />
           <CardDescription />
@@ -77,7 +77,7 @@ function Header() {
   const { exhibitor } = useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Header.Root className="grid grid-cols-auto-auto justify-between gap-2 md:gap-4">
+    <PageLayout.Header.Root className="grid grid-cols-auto-auto justify-between gap-5 md:gap-8">
       <PageLayout.Header.Title>{exhibitor.name}</PageLayout.Header.Title>
 
       <MoreMenu />
@@ -98,9 +98,9 @@ function MoreMenu() {
         <DropdownMenu.Content
           side="bottom"
           align="end"
-          sideOffset={Spacing.unitPx}
-          collisionPadding={Spacing.unitPx}
-          className="z-20 grid w-20 grid-cols-1 gap-1 rounded-1 bg-white p-1 shadow-popover-sm -out-translate-y-2 out-opacity-0 data-opened:animate-enter data-closed:animate-exit"
+          sideOffset={Spacing.unitPx * 2}
+          collisionPadding={Spacing.unitPx * 2}
+          className="z-20 grid w-50 grid-cols-1 gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-sm -out-translate-y-5 out-opacity-0 data-opened:animate-enter data-closed:animate-exit"
         >
           <DeleteMenuItem />
         </DropdownMenu.Content>
@@ -113,8 +113,8 @@ function DeleteMenuItem() {
   return (
     <Dialog>
       <DropdownMenu.Item onSelect={(event) => event.preventDefault()} asChild>
-        <Dialog.Trigger className="grid grid-cols-auto-fr items-center rounded-0.5 pr-1 text-left text-red-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100">
-          <span className="flex size-4 items-center justify-center icon-2">
+        <Dialog.Trigger className="grid grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-danger transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme">
+          <span className="flex size-10 items-center justify-center icon-5">
             <Icon href="icon-trash-solid" />
           </span>
 

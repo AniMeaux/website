@@ -14,7 +14,7 @@ export const InputsChoices = forwardRef<
     <Primitive.div
       {...props}
       ref={ref}
-      className={cn(className, "flex flex-wrap gap-2 py-1")}
+      className={cn(className, "flex flex-wrap gap-5 py-2")}
     />
   )
 })
@@ -36,7 +36,7 @@ export const InputChoice = {
         ref={ref}
         className={cn(
           className,
-          "grid grid-cols-[auto_minmax(min-content,1fr)] items-center gap-0.5 has-[input:disabled]:opacity-disabled has-[input:enabled]:cursor-pointer",
+          "grid grid-cols-[auto_minmax(min-content,1fr)] items-center gap-1 has-[input:disabled]:opacity-disabled has-[input:enabled]:cursor-pointer",
         )}
       />
     )

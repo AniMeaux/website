@@ -1299,7 +1299,7 @@ function PickUpLocationsField({
           ))}
         </ToggleInputList>
       ) : (
-        <p className="py-1 text-gray-500">Aucun lieu trouvé</p>
+        <p className="py-2 text-texte-secondaire">Aucun lieu trouvé</p>
       )}
     </Form.Field>
   )
