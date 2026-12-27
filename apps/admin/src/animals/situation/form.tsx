@@ -210,9 +210,30 @@ export function AnimalSituationForm({
             </>
           ) : null}
 
+          <Form.Field>
+            <Form.Label>
+              Statut <RequiredStar />
+            </Form.Label>
+
+            <RadioInputList>
+              {SORTED_STATUS.map((status) => (
+                <RadioInput
+                  key={status}
+                  label={STATUS_TRANSLATION[status]}
+                  name={ActionFormData.keys.status}
+                  value={status}
+                  checked={statusState === status}
+                  onChange={() => setStatusState(status)}
+                />
+              ))}
+            </RadioInputList>
+          </Form.Field>
+
           {statusState === Status.FREE &&
           defaultAnimal?.species === Species.CAT ? (
             <>
+              <Separator />
+
               <Form.Field>
                 <Form.Label htmlFor={ActionFormData.keys.freeCity}>
                   Ville
@@ -239,32 +260,11 @@ export function AnimalSituationForm({
                   id={ActionFormData.keys.freeComment}
                   name={ActionFormData.keys.freeComment}
                   defaultValue={defaultAnimal?.freeComment ?? undefined}
-                  rows={5}
+                  rows={2}
                 />
               </Form.Field>
-
-              <Separator />
             </>
           ) : null}
-
-          <Form.Field>
-            <Form.Label>
-              Statut <RequiredStar />
-            </Form.Label>
-
-            <RadioInputList>
-              {SORTED_STATUS.map((status) => (
-                <RadioInput
-                  key={status}
-                  label={STATUS_TRANSLATION[status]}
-                  name={ActionFormData.keys.status}
-                  value={status}
-                  checked={statusState === status}
-                  onChange={() => setStatusState(status)}
-                />
-              ))}
-            </RadioInputList>
-          </Form.Field>
 
           {statusState === Status.ADOPTED ? (
             <>
