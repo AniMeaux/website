@@ -19,6 +19,7 @@ import invariant from "tiny-invariant"
 
 import {
   ADOPTION_OPTION_TRANSLATION,
+  isAdoptionOptionUnknown,
   SORTED_ADOPTION_OPTION,
 } from "#i/animals/adoption.js"
 import {
@@ -141,7 +142,12 @@ export function AnimalSituationForm({
   const [isVaccinationMandatoryState, setIsVaccinationMandatoryState] =
     useState(defaultAnimal?.isVaccinationMandatory !== false)
 
+  // Only animals already adopted without a known option can keep it unknown.
+  const canAdoptionOptionBeUnknown =
+    !isCreate && defaultAnimal != null && isAdoptionOptionUnknown(defaultAnimal)
+
   const adoptionDateRef = useRef<HTMLInputElement>(null)
+  const adoptionOptionRef = useRef<HTMLInputElement>(null)
   const commentsRef = useRef<HTMLTextAreaElement>(null)
   const isSterilizedRef = useRef<HTMLInputElement>(null)
   const managerRef = useRef<HTMLButtonElement>(null)
@@ -158,6 +164,8 @@ export function AnimalSituationForm({
         managerRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.adoptionDate != null) {
         adoptionDateRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.adoptionOption != null) {
+        adoptionOptionRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.pickUpDate != null) {
         pickUpDateRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.pickUpLocation != null) {
@@ -256,8 +264,13 @@ export function AnimalSituationForm({
                 </Form.Label>
 
                 <RadioInputList>
-                  {SORTED_ADOPTION_OPTION.map((adoptionOption) => (
+                  {SORTED_ADOPTION_OPTION.filter(
+                    (adoptionOption) =>
+                      adoptionOption !== AdoptionOption.UNKNOWN ||
+                      canAdoptionOptionBeUnknown,
+                  ).map((adoptionOption, index) => (
                     <RadioInput
+                      ref={index === 0 ? adoptionOptionRef : undefined}
                       key={adoptionOption}
                       label={ADOPTION_OPTION_TRANSLATION[adoptionOption]}
                       name={ActionFormData.keys.adoptionOption}
@@ -267,9 +280,16 @@ export function AnimalSituationForm({
                         (defaultAnimal?.adoptionOption ??
                           AdoptionOption.UNKNOWN)
                       }
+                      aria-describedby="adoptionOption-error"
                     />
                   ))}
                 </RadioInputList>
+
+                {fetcher.data?.errors?.fieldErrors.adoptionOption != null ? (
+                  <Form.ErrorMessage id="adoptionOption-error">
+                    {fetcher.data.errors.fieldErrors.adoptionOption}
+                  </Form.ErrorMessage>
+                ) : null}
               </Form.Field>
             </>
           ) : null}

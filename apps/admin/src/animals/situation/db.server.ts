@@ -5,6 +5,7 @@ import { redirect } from "@remix-run/node"
 import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
+import { isAdoptionOptionUnknown } from "#i/animals/adoption.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { NotFoundError } from "#i/core/errors.server.js"
 import { Routes } from "#i/core/navigation.js"
@@ -82,7 +83,11 @@ export class AnimalSituationDbDelegate {
     newData: AnimalSituation,
     currentData?: null | Pick<
       AnimalSituation,
-      "managerId" | "nextVaccinationDate" | "pickUpLocation"
+      | "adoptionOption"
+      | "managerId"
+      | "nextVaccinationDate"
+      | "pickUpLocation"
+      | "status"
     >,
   ) {
     if (newData.status === Status.ADOPTED) {
@@ -90,6 +95,15 @@ export class AnimalSituationDbDelegate {
         throw new MissingAdoptionDateError()
       }
       if (newData.adoptionOption == null) {
+        throw new MissingAdoptionOptionError()
+      }
+
+      // Allow old animals (adopted without a known option) to be updated
+      // without setting one. But we can't use it for new adoptions.
+      if (
+        isAdoptionOptionUnknown(newData) &&
+        (currentData == null || !isAdoptionOptionUnknown(currentData))
+      ) {
         throw new MissingAdoptionOptionError()
       }
     }
