@@ -210,7 +210,7 @@ async function actionDelete({
       return json<ActionData>(
         {
           errors: [
-            "L’utilisateur ne peut être supprimé tant qu’il a des animaux gérés ou à sa charge.",
+            "L’utilisateur ne peut être supprimé tant qu’il a des animaux gérés ou à sa charge, ou des pré-visites à son nom.",
           ],
         },
         { status: 400 },

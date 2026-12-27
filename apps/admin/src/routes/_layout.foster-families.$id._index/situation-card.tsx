@@ -22,12 +22,15 @@ import {
   AvailabilityIcon,
 } from "#i/foster-families/availability.js"
 import { ICON_BY_HOUSING } from "#i/foster-families/housing.js"
+import { PRE_VISIT_TYPE_TRANSLATION } from "#i/foster-families/pre-visit.js"
 import { Icon } from "#i/generated/icon.js"
 
 import type { loader } from "./route.js"
 
 export function SituationCard() {
   const { fosterFamily } = useLoaderData<typeof loader>()
+  const preVisitAuthor =
+    fosterFamily.preVisitUser?.displayName ?? fosterFamily.preVisitExternalName
 
   return (
     <Card>
@@ -136,6 +139,37 @@ export function SituationCard() {
                 : "Accueil court terme et urgence : **Non**"}
             </Markdown>
           </SimpleItem>
+
+          {preVisitAuthor != null || fosterFamily.preVisitDate != null ? (
+            <SimpleItem icon={<Icon href="icon-badge-check-solid" />}>
+              Pré-visite faite
+              {fosterFamily.preVisitDate != null ? (
+                <>
+                  {" "}
+                  le{" "}
+                  <strong className="text-body-emphasis">
+                    {DateTime.fromISO(fosterFamily.preVisitDate).toLocaleString(
+                      DateTime.DATE_FULL,
+                    )}
+                  </strong>
+                </>
+              ) : null}
+              {preVisitAuthor != null ? (
+                <>
+                  {" "}
+                  par{" "}
+                  <strong className="text-body-emphasis">
+                    {preVisitAuthor}
+                  </strong>
+                </>
+              ) : null}
+              {fosterFamily.preVisitType != null
+                ? ` (${PRE_VISIT_TYPE_TRANSLATION[
+                    fosterFamily.preVisitType
+                  ].toLowerCase()})`
+                : null}
+            </SimpleItem>
+          ) : null}
         </ItemList>
       </Card.Content>
     </Card>

@@ -2,6 +2,7 @@ import type {
   FosterFamily,
   FosterFamilyGarden,
   FosterFamilyHousing,
+  FosterFamilyPreVisitType,
   Species,
 } from "@animeaux/prisma/server"
 import { FosterFamilyAvailability, Prisma } from "@animeaux/prisma/server"
@@ -171,6 +172,16 @@ export class FosterFamilyDbDelegate {
     if (availability === FosterFamilyAvailability.UNKNOWN) {
       data.availabilityExpirationDate = null
     }
+
+    // The type alone is meaningless. As radio inputs can't be cleared, clear it
+    // with the rest of the pre-visit.
+    if (
+      data.preVisitDate === null &&
+      data.preVisitExternalName === null &&
+      data.preVisitUserId === null
+    ) {
+      data.preVisitType = null
+    }
   }
 
   #validateUpdate(
@@ -235,6 +246,16 @@ export class FosterFamilyDbDelegate {
   #normalizeCreate(data: DataCreate) {
     if (data.availability === FosterFamilyAvailability.UNKNOWN) {
       data.availabilityExpirationDate = null
+    }
+
+    // The type alone is meaningless. As radio inputs can't be cleared, clear it
+    // with the rest of the pre-visit.
+    if (
+      data.preVisitDate === null &&
+      data.preVisitExternalName === null &&
+      data.preVisitUserId === null
+    ) {
+      data.preVisitType = null
     }
   }
 
@@ -399,6 +420,10 @@ type DataCreate = {
   garden: FosterFamilyGarden
   housing: FosterFamilyHousing
   phone: string
+  preVisitDate?: Date | null
+  preVisitExternalName?: string | null
+  preVisitType?: FosterFamilyPreVisitType | null
+  preVisitUserId?: string | null
   speciesAlreadyPresent: Species[]
   speciesToHost: Species[]
   zipCode: string
@@ -418,6 +443,10 @@ type DataUpdate = {
   isArchived?: boolean
   isBanned?: boolean
   phone?: string
+  preVisitDate?: Date | null
+  preVisitExternalName?: string | null
+  preVisitType?: FosterFamilyPreVisitType | null
+  preVisitUserId?: string | null
   speciesAlreadyPresent?: Species[]
   speciesToHost?: Species[]
   zipCode?: string
