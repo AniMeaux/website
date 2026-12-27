@@ -20,18 +20,10 @@ import {
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
-import { FosterFamilyBan } from "#i/foster-families/search-params.js"
+import { FosterFamilyVisibility } from "#i/foster-families/search-params.js"
 
 export class MissingSpeciesToHostError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
-
-const FOSTER_FAMILY_BAN_WHERE: Record<
-  FosterFamilyBan,
-  Prisma.FosterFamilyWhereInput
-> = {
-  [FosterFamilyBan.NO]: { isBanned: false },
-  [FosterFamilyBan.YES]: { isBanned: true },
-}
 
 export class FosterFamilyDbDelegate {
   async fuzzySearch<T extends Prisma.FosterFamilySelect>(
@@ -286,12 +278,24 @@ export class FosterFamilyDbDelegate {
       })
     }
 
-    if (searchParams.ban.size > 0) {
-      where.push({
-        OR: Array.from(searchParams.ban).map(
-          (ban) => FOSTER_FAMILY_BAN_WHERE[ban],
-        ),
-      })
+    // A foster family can be both banned and archived. When we only want one of
+    // them, don't hide those that are also the other.
+    if (searchParams.banned === FosterFamilyVisibility.ONLY) {
+      where.push({ isBanned: true })
+    } else if (
+      searchParams.banned == null &&
+      searchParams.archived !== FosterFamilyVisibility.ONLY
+    ) {
+      where.push({ isBanned: false })
+    }
+
+    if (searchParams.archived === FosterFamilyVisibility.ONLY) {
+      where.push({ isArchived: true })
+    } else if (
+      searchParams.archived == null &&
+      searchParams.banned !== FosterFamilyVisibility.ONLY
+    ) {
+      where.push({ isArchived: false })
     }
 
     if (searchParams.speciesToHost != null) {

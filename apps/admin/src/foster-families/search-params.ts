@@ -7,15 +7,20 @@ import {
 import { SearchParamsIO } from "@animeaux/search-params-io"
 import { zu } from "@animeaux/zod-utils"
 
-export enum FosterFamilyBan {
-  NO = "NO",
-  YES = "YES",
+/**
+ * Banned and archived foster families are hidden unless asked otherwise, hidden
+ * is therefore represented by the absence of value.
+ */
+export enum FosterFamilyVisibility {
+  ALL = "ALL",
+  ONLY = "ONLY",
 }
 
 export const FosterFamilySearchParams = SearchParamsIO.create({
   keys: {
+    archived: "archived",
     availability: "a",
-    ban: "ban",
+    banned: "banned",
     displayName: "q",
     garden: "garden",
     housing: "housing",
@@ -28,8 +33,9 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
 
   parseFunction: (searchParams, keys) => {
     return Schema.parse({
+      archived: SearchParamsIO.getValue(searchParams, keys.archived),
       availability: SearchParamsIO.getValues(searchParams, keys.availability),
-      ban: SearchParamsIO.getValues(searchParams, keys.ban),
+      banned: SearchParamsIO.getValue(searchParams, keys.banned),
       displayName: SearchParamsIO.getValue(searchParams, keys.displayName),
       garden: SearchParamsIO.getValues(searchParams, keys.garden),
       housing: SearchParamsIO.getValues(searchParams, keys.housing),
@@ -78,15 +84,18 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
 
     SearchParamsIO.setValue(searchParams, keys.zipCode, data.zipCode)
 
-    SearchParamsIO.setValues(searchParams, keys.ban, data.ban)
+    SearchParamsIO.setValue(searchParams, keys.archived, data.archived)
+
+    SearchParamsIO.setValue(searchParams, keys.banned, data.banned)
   },
 })
 
 const Schema = zu.object({
+  archived: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   availability: zu.searchParams.set(
     zu.searchParams.nativeEnum(FosterFamilyAvailability),
   ),
-  ban: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyBan)),
+  banned: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   displayName: zu.searchParams.string(),
   garden: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyGarden)),
   housing: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyHousing)),

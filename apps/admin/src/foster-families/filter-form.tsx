@@ -28,8 +28,8 @@ import {
   SORTED_HOUSING,
 } from "#i/foster-families/housing.js"
 import {
-  FosterFamilyBan,
   FosterFamilySearchParams,
+  FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
 import { Icon } from "#i/generated/icon.js"
 
@@ -96,7 +96,8 @@ export function FosterFamilyFilters({
           label="Disponibilités"
           count={
             fosterFamilySearchParams.availability.size +
-            fosterFamilySearchParams.ban.size
+            (fosterFamilySearchParams.banned == null ? 0 : 1) +
+            (fosterFamilySearchParams.archived == null ? 0 : 1)
           }
           hiddenContent={
             <>
@@ -111,14 +112,21 @@ export function FosterFamilyFilters({
                 ),
               )}
 
-              {Array.from(fosterFamilySearchParams.ban).map((ban) => (
+              {fosterFamilySearchParams.banned != null ? (
                 <input
-                  key={ban}
                   type="hidden"
-                  name={FosterFamilySearchParams.keys.ban}
-                  value={ban}
+                  name={FosterFamilySearchParams.keys.banned}
+                  value={fosterFamilySearchParams.banned}
                 />
-              ))}
+              ) : null}
+
+              {fosterFamilySearchParams.archived != null ? (
+                <input
+                  type="hidden"
+                  name={FosterFamilySearchParams.keys.archived}
+                  value={fosterFamilySearchParams.archived}
+                />
+              ) : null}
             </>
           }
         >
@@ -144,33 +152,17 @@ export function FosterFamilyFilters({
               </ToggleInputList>
             </Form.Field>
 
-            <Form.Field>
-              <Form.Label>Bannissement</Form.Label>
+            <VisibilityField
+              label="FA bannies"
+              name={FosterFamilySearchParams.keys.banned}
+              value={fosterFamilySearchParams.banned}
+            />
 
-              <ToggleInputList>
-                <ToggleInput
-                  type="checkbox"
-                  label="Oui"
-                  name={FosterFamilySearchParams.keys.ban}
-                  value={FosterFamilyBan.YES}
-                  icon={<Icon href="icon-ban-solid" />}
-                  checked={fosterFamilySearchParams.ban.has(
-                    FosterFamilyBan.YES,
-                  )}
-                  onChange={() => {}}
-                />
-
-                <ToggleInput
-                  type="checkbox"
-                  label="Non"
-                  name={FosterFamilySearchParams.keys.ban}
-                  value={FosterFamilyBan.NO}
-                  icon={<Icon href="icon-ban-solid" />}
-                  checked={fosterFamilySearchParams.ban.has(FosterFamilyBan.NO)}
-                  onChange={() => {}}
-                />
-              </ToggleInputList>
-            </Form.Field>
+            <VisibilityField
+              label="FA archivées"
+              name={FosterFamilySearchParams.keys.archived}
+              value={fosterFamilySearchParams.archived}
+            />
           </Form.Fields>
         </Filters.Filter>
 
@@ -425,5 +417,53 @@ function HousingFilter() {
         </Form.Field>
       </Form.Fields>
     </Filters.Filter>
+  )
+}
+
+function VisibilityField({
+  label,
+  name,
+  value,
+}: {
+  label: string
+  name: string
+  value: undefined | FosterFamilyVisibility
+}) {
+  return (
+    <Form.Field>
+      <Form.Label>{label}</Form.Label>
+
+      <ToggleInputList>
+        <ToggleInput
+          type="radio"
+          label="Masquées"
+          name={name}
+          value=""
+          icon={<Icon href="icon-eye-slash-solid" />}
+          checked={value == null}
+          onChange={() => {}}
+        />
+
+        <ToggleInput
+          type="radio"
+          label="Affichées avec les autres"
+          name={name}
+          value={FosterFamilyVisibility.ALL}
+          icon={<Icon href="icon-eye-solid" />}
+          checked={value === FosterFamilyVisibility.ALL}
+          onChange={() => {}}
+        />
+
+        <ToggleInput
+          type="radio"
+          label="Uniquement elles"
+          name={name}
+          value={FosterFamilyVisibility.ONLY}
+          icon={<Icon href="icon-filter-solid" />}
+          checked={value === FosterFamilyVisibility.ONLY}
+          onChange={() => {}}
+        />
+      </ToggleInputList>
+    </Form.Field>
   )
 }
