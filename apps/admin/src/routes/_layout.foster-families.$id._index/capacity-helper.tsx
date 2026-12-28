@@ -1,3 +1,4 @@
+import { FosterFamilyAnswer } from "@animeaux/prisma"
 import { useLoaderData } from "@remix-run/react"
 
 import { InlineHelper } from "#i/core/data-display/helper.js"
@@ -22,11 +23,14 @@ export function CapacityHelper() {
     .filter((part) => part != null)
     .join(" ")
 
-  const details = !isExact
-    ? ", sans compter les siens, encore inconnus"
-    : owned > 0
-      ? `, dont ${owned} à elle`
-      : ""
+  const details = [
+    owned > 0 ? `, dont ${owned} à elle` : "",
+    isExact
+      ? ""
+      : fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.UNKNOWN
+        ? ", sans compter les siens, encore inconnus"
+        : ", sans compter ses animaux pas encore détaillés",
+  ].join("")
 
   if (level === "available") {
     return (

@@ -26,12 +26,10 @@ export function ChildrenField({
 }) {
   const [answer, setAnswer] = useState(defaultAnswer)
   const [children, setChildren] = useState<Child[]>(() =>
-    defaultBirthYears.length === 0
-      ? [{ key: 0, birthYear: "" }]
-      : defaultBirthYears.map((birthYear, index) => ({
-          key: index,
-          birthYear: String(birthYear),
-        })),
+    defaultBirthYears.map((birthYear, index) => ({
+      key: index,
+      birthYear: String(birthYear),
+    })),
   )
   const youngChildCount = getYoungChildCount({
     childrenBirthYears: children.map((child) => Number(child.birthYear)),
@@ -89,7 +87,6 @@ export function ChildrenField({
                   isIconOnly
                   variant="soft"
                   aria-label={`Retirer l’enfant ${index + 1}`}
-                  disabled={children.length === 1}
                   onClick={() =>
                     setChildren((children) =>
                       children.filter((other) => other.key !== child.key),
@@ -108,7 +105,8 @@ export function ChildrenField({
                 setChildren((children) => [
                   ...children,
                   {
-                    key: Math.max(...children.map((child) => child.key)) + 1,
+                    key:
+                      Math.max(-1, ...children.map((child) => child.key)) + 1,
                     birthYear: "",
                   },
                 ])
@@ -124,7 +122,11 @@ export function ChildrenField({
               <Form.ErrorMessage>
                 {Array.from(new Set(errors)).join(". ")}
               </Form.ErrorMessage>
-            ) : null}
+            ) : (
+              <Form.HelperMessage>
+                Facultatif : à ajouter quand vous connaissez leur âge
+              </Form.HelperMessage>
+            )}
           </div>
 
           {youngChildCount > 0 ? (

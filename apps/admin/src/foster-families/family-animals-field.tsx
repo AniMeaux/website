@@ -31,6 +31,7 @@ import {
   ANSWER_TRANSLATION,
   SORTED_ANSWERS,
 } from "#i/foster-families/answer.js"
+import { MAX_CAT_AND_DOG_COUNT } from "#i/foster-families/capacity.js"
 import { AnswerField } from "#i/foster-families/form-fields.js"
 import { Icon } from "#i/generated/icon.js"
 
@@ -61,21 +62,24 @@ export function FamilyAnimalsField({
   defaultAnswer = FosterFamilyAnswer.UNKNOWN,
   defaultSpeciesAlreadyPresent = [],
   errors,
+  speciesErrors,
 }: {
   defaultAnimals?: DefaultFamilyAnimal[]
   defaultAnswer?: FosterFamilyAnswer
   defaultSpeciesAlreadyPresent?: Species[]
   errors?: string[]
+  speciesErrors?: string[]
 }) {
   const [answer, setAnswer] = useState(defaultAnswer)
   const [animals, setAnimals] = useState<FamilyAnimalState[]>(() =>
-    defaultAnimals.length === 0
-      ? [createAnimal(0)]
-      : defaultAnimals.map((animal, index) => ({
-          ...animal,
-          birthYear: animal.birthYear?.toString() ?? "",
-          key: index,
-        })),
+    defaultAnimals.map((animal, index) => ({
+      ...animal,
+      birthYear: animal.birthYear?.toString() ?? "",
+      key: index,
+    })),
+  )
+  const [checkedSpecies, setCheckedSpecies] = useState(
+    () => new Set(defaultSpeciesAlreadyPresent),
   )
 
   return (
@@ -94,9 +98,11 @@ export function FamilyAnimalsField({
         value={JSON.stringify(answer === FosterFamilyAnswer.YES ? animals : [])}
       />
 
-      {answer === FosterFamilyAnswer.UNKNOWN ? (
+      {answer === FosterFamilyAnswer.YES ? (
         <Form.Field>
-          <Form.Label>Espèces déjà présentes</Form.Label>
+          <Form.Label>
+            Espèces déjà présentes <RequiredStar />
+          </Form.Label>
 
           <CheckboxInputList>
             {SORTED_SPECIES.map((species) => (
@@ -106,21 +112,41 @@ export function FamilyAnimalsField({
                 label={SPECIES_TRANSLATION[species]}
                 name={ActionFormData.keys.speciesAlreadyPresent}
                 value={species}
-                defaultChecked={defaultSpeciesAlreadyPresent.includes(species)}
+                checked={
+                  checkedSpecies.has(species) ||
+                  // The species of an added animal is always present.
+                  animals.some((animal) => animal.species === species)
+                }
+                onChange={(event) => {
+                  const isChecked = event.target.checked
+
+                  setCheckedSpecies((checkedSpecies) => {
+                    const newCheckedSpecies = new Set(checkedSpecies)
+
+                    if (isChecked) {
+                      newCheckedSpecies.add(species)
+                    } else {
+                      newCheckedSpecies.delete(species)
+                    }
+
+                    return newCheckedSpecies
+                  })
+                }}
               />
             ))}
           </CheckboxInputList>
 
-          <Form.HelperMessage>
-            En attendant de connaître chaque animal : répondez « Oui » pour les
-            ajouter et les compter dans la capacité
-          </Form.HelperMessage>
+          {speciesErrors != null ? (
+            <Form.ErrorMessage id="speciesAlreadyPresent-error">
+              {speciesErrors}
+            </Form.ErrorMessage>
+          ) : null}
         </Form.Field>
       ) : null}
 
       {answer === FosterFamilyAnswer.YES ? (
         <Form.Field>
-          <Form.Label>Animaux de la famille</Form.Label>
+          <Form.Label>Détail de chaque animal</Form.Label>
 
           {errors != null ? (
             <Form.ErrorMessage id="familyAnimals-error">
@@ -128,31 +154,32 @@ export function FamilyAnimalsField({
             </Form.ErrorMessage>
           ) : null}
 
-          <ul className="flex flex-col gap-2">
-            {animals.map((animal, index) => (
-              <FamilyAnimalItem
-                key={animal.key}
-                animal={animal}
-                canRemove={animals.length > 1}
-                hasErrors={errors != null}
-                index={index}
-                onChange={(change) =>
-                  setAnimals((animals) =>
-                    animals.map((other) =>
-                      other.key === animal.key
-                        ? { ...other, ...change }
-                        : other,
-                    ),
-                  )
-                }
-                onRemove={() =>
-                  setAnimals((animals) =>
-                    animals.filter((other) => other.key !== animal.key),
-                  )
-                }
-              />
-            ))}
-          </ul>
+          {animals.length > 0 ? (
+            <ul className="flex flex-col gap-2">
+              {animals.map((animal, index) => (
+                <FamilyAnimalItem
+                  key={animal.key}
+                  animal={animal}
+                  hasErrors={errors != null}
+                  index={index}
+                  onChange={(change) =>
+                    setAnimals((animals) =>
+                      animals.map((other) =>
+                        other.key === animal.key
+                          ? { ...other, ...change }
+                          : other,
+                      ),
+                    )
+                  }
+                  onRemove={() =>
+                    setAnimals((animals) =>
+                      animals.filter((other) => other.key !== animal.key),
+                    )
+                  }
+                />
+              ))}
+            </ul>
+          ) : null}
 
           <Action
             type="button"
@@ -161,7 +188,7 @@ export function FamilyAnimalsField({
               setAnimals((animals) => [
                 ...animals,
                 createAnimal(
-                  Math.max(...animals.map((animal) => animal.key)) + 1,
+                  Math.max(-1, ...animals.map((animal) => animal.key)) + 1,
                 ),
               ])
             }
@@ -169,6 +196,11 @@ export function FamilyAnimalsField({
             <Action.Icon href="icon-plus-solid" />
             Ajouter un animal
           </Action>
+
+          <Form.HelperMessage>
+            Facultatif : seuls les chats et chiens ajoutés ici comptent dans les{" "}
+            {MAX_CAT_AND_DOG_COUNT} au maximum
+          </Form.HelperMessage>
         </Form.Field>
       ) : null}
     </>
@@ -190,14 +222,12 @@ function createAnimal(key: number): FamilyAnimalState {
 
 function FamilyAnimalItem({
   animal,
-  canRemove,
   hasErrors,
   index,
   onChange,
   onRemove,
 }: {
   animal: FamilyAnimalState
-  canRemove: boolean
   hasErrors: boolean
   index: number
   onChange: (change: Partial<FamilyAnimalState>) => void
@@ -215,7 +245,6 @@ function FamilyAnimalItem({
           variant="text"
           color="red"
           aria-label={`Retirer l’animal ${index + 1}`}
-          disabled={!canRemove}
           onClick={onRemove}
         >
           Retirer

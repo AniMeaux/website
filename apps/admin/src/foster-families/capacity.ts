@@ -1,4 +1,4 @@
-import type { FosterFamily } from "@animeaux/prisma"
+import type { FosterFamily, FosterFamilyAnimal } from "@animeaux/prisma"
 import { FosterFamilyAnswer, Species } from "@animeaux/prisma"
 
 /** Cats and dogs of the foster family count too. */
@@ -26,17 +26,35 @@ export type Capacity = {
   total: number
 }
 
+type HouseholdAnimals = Pick<
+  FosterFamily,
+  "hasFamilyAnimals" | "speciesAlreadyPresent"
+> & {
+  familyAnimals: Pick<FosterFamilyAnimal, "species">[]
+}
+
+/** Species the foster family has, but without knowing each animal. */
+export function getSpeciesWithoutDetails(
+  fosterFamily: Omit<HouseholdAnimals, "hasFamilyAnimals">,
+) {
+  return fosterFamily.speciesAlreadyPresent.filter((species) =>
+    fosterFamily.familyAnimals.every((animal) => animal.species !== species),
+  )
+}
+
 export function getCapacity(
-  fosterFamily: Pick<FosterFamily, "hasFamilyAnimals"> & {
-    catAndDogCount: CatAndDogCount
-  },
+  fosterFamily: HouseholdAnimals & { catAndDogCount: CatAndDogCount },
 ): Capacity {
   const total =
     fosterFamily.catAndDogCount.fostered + fosterFamily.catAndDogCount.owned
   const remaining = MAX_CAT_AND_DOG_COUNT - total
 
   return {
-    isExact: fosterFamily.hasFamilyAnimals !== FosterFamilyAnswer.UNKNOWN,
+    isExact:
+      fosterFamily.hasFamilyAnimals !== FosterFamilyAnswer.UNKNOWN &&
+      !getSpeciesWithoutDetails(fosterFamily).some((species) =>
+        CAPACITY_SPECIES.includes(species),
+      ),
     level:
       remaining < 0
         ? "exceeded"

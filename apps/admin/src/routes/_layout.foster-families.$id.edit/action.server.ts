@@ -11,8 +11,7 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { ActionFormDataForUpdate } from "#i/foster-families/action-form-data.js"
 import {
   InvalidAvailabilityDateError,
-  MissingChildError,
-  MissingFamilyAnimalError,
+  MissingSpeciesAlreadyPresentError,
   MissingSpeciesToHostError,
 } from "#i/foster-families/db.server.js"
 
@@ -125,27 +124,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
       )
     }
 
-    if (error instanceof MissingChildError) {
+    if (error instanceof MissingSpeciesAlreadyPresentError) {
       return json<ActionData>(
         {
           errors: {
             formErrors: [],
             fieldErrors: {
-              childrenBirthYears: ["Veuillez ajouter au moins un enfant"],
-            },
-          },
-        },
-        { status: 400 },
-      )
-    }
-
-    if (error instanceof MissingFamilyAnimalError) {
-      return json<ActionData>(
-        {
-          errors: {
-            formErrors: [],
-            fieldErrors: {
-              familyAnimals: ["Veuillez ajouter au moins un animal"],
+              speciesAlreadyPresent: ["Veuillez choisir au moins une espèce"],
             },
           },
         },
