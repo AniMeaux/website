@@ -30,7 +30,7 @@ import {
 import { createFosterFamilyTabSearchParams } from "#i/foster-families/tab.js"
 
 const FOSTER_FAMILY_COUNT_PER_PAGE = 20
-const FOSTER_ANIMAL_AVATAR_COUNT = 2
+const FOSTER_ANIMAL_AVATAR_COUNT = 3
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
