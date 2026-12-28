@@ -139,11 +139,11 @@ export function PressArticleForm({
   }, [scrapUrlFetcherData, initialState])
 
   return (
-    <Form asChild className="gap-4 md:max-w-190">
+    <Form asChild className="gap-3! md:max-w-190 md:gap-5!">
       <fetcher.Form method="POST" noValidate>
         <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 
-        <div className="flex w-full flex-col gap-3 md:gap-4">
+        <div className="flex w-full flex-col gap-3 md:gap-5">
           <Card>
             <Card.Content>
               <Form.Fields className="gap-3">
@@ -369,7 +369,7 @@ export function PressArticleForm({
           </Card>
         </div>
 
-        <Form.Actions>
+        <Form.Actions className="px-4 md:px-0">
           <Form.CancelAction fallbackTo={cancelFallbackTo} />
 
           <Action type="submit">

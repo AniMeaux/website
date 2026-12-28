@@ -74,11 +74,11 @@ export function UserForm({
   }, [fetcher.data?.errors])
 
   return (
-    <Form asChild className="gap-4 md:max-w-190">
+    <Form asChild className="gap-3! md:max-w-190 md:gap-5!">
       <fetcher.Form method="POST" noValidate>
         <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 
-        <div className="flex w-full flex-col gap-3 md:gap-4">
+        <div className="flex w-full flex-col gap-3 md:gap-5">
           <Card>
             <Card.Header>
               <Card.Title>Compte</Card.Title>
@@ -146,7 +146,7 @@ export function UserForm({
             <Card.Content>
               <Form.Field role="group" aria-labelledby="groups-label">
                 {/* Columns are never narrower than the longest word. */}
-                <InputsChoices className="grid grid-cols-1 min-[370px]:grid-cols-[repeat(2,minmax(min-content,1fr))] md:grid-cols-[repeat(3,minmax(min-content,1fr))]">
+                <InputsChoices className="[--choice-min-width:10rem]">
                   {SORTED_GROUPS.map((group, index) => (
                     <InputChoice.Root key={group}>
                       <InputChoice.Checkbox
@@ -227,7 +227,7 @@ export function UserForm({
           </Card>
         </div>
 
-        <Form.Actions>
+        <Form.Actions className="px-4 md:px-0">
           <Form.CancelAction fallbackTo={cancelFallbackTo} />
 
           <Action type="submit">

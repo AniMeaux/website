@@ -306,8 +306,8 @@ export default function Route() {
         </PageLayout.Header.BackLink>
       </PageLayout.Header.Root>
 
-      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-4">
-        <div className="flex flex-col gap-3 md:col-span-full md:gap-4">
+      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <div className="flex flex-col gap-3 md:col-span-full md:gap-5">
           {user.isDisabled ? (
             <BlockHelper variant="warning" icon="icon-ban-solid">
               L’accès de {user.displayName} est bloqué.
@@ -317,12 +317,12 @@ export default function Route() {
           <TitleCard />
         </div>
 
-        <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex flex-col gap-3 md:gap-5">
           <ManagedAnimalsCard />
           <NonActiveManagedAnimalsCard />
         </div>
 
-        <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex flex-col gap-3 md:gap-5">
           <GroupsCard />
           <ActivitiesCard />
         </div>

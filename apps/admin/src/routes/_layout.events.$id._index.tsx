@@ -120,7 +120,7 @@ export default function Route() {
     <PageLayout.Root>
       <Header />
 
-      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-4">
+      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
         <TitleCard />
         <DetailsCard />
         <ImageCard />

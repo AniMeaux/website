@@ -46,19 +46,19 @@ export default function Route() {
       <Header />
 
       <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
-        <div className="grid grid-cols-1 gap-2 md:col-start-2 md:row-start-1 md:gap-5">
+        <div className="grid grid-cols-1 gap-3 md:col-start-2 md:row-start-1 md:gap-5">
           <CardSituation />
           <CardSituationRefusalMessage />
           <CardContact />
         </div>
 
-        <div className="grid grid-cols-1 gap-2 md:gap-5">
+        <div className="grid grid-cols-1 gap-3 md:gap-5">
           <CardStructure />
           <CardActivityDescription />
           <CardParticipation />
           <CardComments />
 
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-5">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5">
             <CardSponsorship />
             <CardDiscoverySource />
           </div>

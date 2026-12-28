@@ -109,17 +109,17 @@ export default function Route() {
       <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <section className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
           <aside className="flex flex-col gap-2 md:hidden">
             <GroupCard />
           </aside>
 
-          <section className="flex flex-col gap-2 md:gap-5">
+          <section className="flex flex-col gap-3 md:gap-5">
             <ManagedAnimalsCard />
             <NonActiveManagedAnimalsCard />
           </section>
 
-          <aside className="flex flex-col gap-2 md:gap-5">
+          <aside className="flex flex-col gap-3 md:gap-5">
             <div className="hidden md:flex md:flex-col">
               <GroupCard />
             </div>
