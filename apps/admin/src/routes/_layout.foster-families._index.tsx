@@ -220,14 +220,14 @@ function FosterFamilyItem({
     >
       <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
 
-      <span className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
+      <span className="flex flex-col md:grid md:grid-cols-2 md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>
 
-        <span className="flex flex-wrap gap-x-3 md:contents">
-          <FosterFamilyStatus fosterFamily={fosterFamily} />
+        <span className="flex flex-wrap gap-x-3">
           <span className="text-texte-secondaire">
             {getShortLocation(fosterFamily)}
           </span>
+          <FosterFamilyStatus fosterFamily={fosterFamily} />
         </span>
       </span>
 

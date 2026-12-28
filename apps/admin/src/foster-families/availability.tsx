@@ -27,11 +27,15 @@ export function AvailabilityIcon({
   return <StatusDot color={AVAILABILITY_COLOR[availability]} />
 }
 
+/**
+ * Only for banned and archived foster families: the availability is already told
+ * by the colour of `FosterFamilyAvatar`.
+ */
 export function FosterFamilyStatus({
   fosterFamily,
   className,
 }: {
-  fosterFamily: Pick<FosterFamily, "availability" | "isArchived" | "isBanned">
+  fosterFamily: Pick<FosterFamily, "isArchived" | "isBanned">
   className?: string
 }) {
   if (fosterFamily.isBanned) {
@@ -50,29 +54,7 @@ export function FosterFamilyStatus({
     )
   }
 
-  return (
-    <AvailabilityStatus
-      availability={fosterFamily.availability}
-      className={className}
-    />
-  )
-}
-
-/** Prefer `FosterFamilyStatus` when banned and archived can be displayed. */
-export function AvailabilityStatus({
-  availability,
-  className,
-}: {
-  availability: FosterFamilyAvailability
-  className?: string
-}) {
-  return (
-    <Status color={AVAILABILITY_COLOR[availability]} className={className}>
-      {availability === FosterFamilyAvailability.UNKNOWN
-        ? "Disponibilité inconnue"
-        : AVAILABILITY_TRANSLATION[availability]}
-    </Status>
-  )
+  return null
 }
 
 const AVAILABILITY_COLOR: Record<FosterFamilyAvailability, StatusColor> = {

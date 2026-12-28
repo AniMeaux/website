@@ -33,7 +33,6 @@ import {
 import { Card } from "#i/core/layout/card.js"
 import { Routes } from "#i/core/navigation.js"
 import { DropdownSheet } from "#i/core/popovers/dropdown-sheet.js"
-import { AvailabilityStatus } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 import { Icon } from "#i/generated/icon.js"
 import { Spacing } from "#i/generated/theme.js"
@@ -198,9 +197,6 @@ export function SituationCard() {
                     />
                     <div className="flex flex-col">
                       <span>{animal.fosterFamily.displayName}</span>
-                      <AvailabilityStatus
-                        availability={animal.fosterFamily.availability}
-                      />
                     </div>
                   </div>
 
