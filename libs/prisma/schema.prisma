@@ -101,7 +101,7 @@ model FosterFamily {
   hasSupplyAccess            FosterFamilyAnswer        @default(UNKNOWN)
   hasVehicle                 FosterFamilyAnswer        @default(UNKNOWN)
   hasVetAccess               FosterFamilyAnswer        @default(UNKNOWN)
-  hasYoungChildren           FosterFamilyAnswer        @default(UNKNOWN)
+  hasChildren                FosterFamilyAnswer        @default(UNKNOWN)
   housing                    FosterFamilyHousing       @default(UNKNOWN)
   isArchived                 Boolean                   @default(false)
   isBanned                   Boolean                   @default(false)
@@ -117,7 +117,7 @@ model FosterFamily {
   surface                    Int?
   temperamentsToHost         FosterFamilyTemperament[] @default([])
   type                       FosterFamilyType          @default(UNKNOWN)
-  youngChildrenBirthYears    Int[]                     @default([])
+  childrenBirthYears         Int[]                     @default([])
 
   address String @db.VarChar(255)
   city    String @db.VarChar(255)

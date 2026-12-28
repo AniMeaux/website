@@ -254,7 +254,7 @@ async function seedFosterFamilies() {
 
 function createHousehold() {
   const answers = Object.values(FosterFamilyAnswer)
-  const hasYoungChildren = faker.helpers.arrayElement(answers)
+  const hasChildren = faker.helpers.arrayElement(answers)
   const currentYear = DateTime.now().year
 
   return {
@@ -269,16 +269,16 @@ function createHousehold() {
     hasSupplyAccess: faker.helpers.arrayElement(answers),
     hasVehicle: faker.helpers.arrayElement(answers),
     hasVetAccess: faker.helpers.arrayElement(answers),
-    hasYoungChildren,
+    hasChildren,
     surface: faker.helpers.maybe(() => faker.number.int({ min: 20, max: 200 })),
     temperamentsToHost: faker.helpers.arrayElements(
       Object.values(FosterFamilyTemperament),
     ),
     type: faker.helpers.arrayElement(Object.values(FosterFamilyType)),
-    youngChildrenBirthYears:
-      hasYoungChildren === FosterFamilyAnswer.YES
+    childrenBirthYears:
+      hasChildren === FosterFamilyAnswer.YES
         ? repeate({ min: 1, max: 3 }, () =>
-            faker.number.int({ min: currentYear - 6, max: currentYear }),
+            faker.number.int({ min: currentYear - 17, max: currentYear }),
           ).sort((a, b) => a - b)
         : [],
   }

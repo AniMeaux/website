@@ -27,11 +27,11 @@ ADD COLUMN     "hasSecuredWindows" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOW
 ADD COLUMN     "hasSupplyAccess" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOWN',
 ADD COLUMN     "hasVehicle" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOWN',
 ADD COLUMN     "hasVetAccess" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOWN',
-ADD COLUMN     "hasYoungChildren" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOWN',
+ADD COLUMN     "hasChildren" "FosterFamilyAnswer" NOT NULL DEFAULT 'UNKNOWN',
 ADD COLUMN     "surface" INTEGER,
 ADD COLUMN     "temperamentsToHost" "FosterFamilyTemperament"[] DEFAULT ARRAY[]::"FosterFamilyTemperament"[],
 ADD COLUMN     "type" "FosterFamilyType" NOT NULL DEFAULT 'UNKNOWN',
-ADD COLUMN     "youngChildrenBirthYears" INTEGER[] DEFAULT ARRAY[]::INTEGER[];
+ADD COLUMN     "childrenBirthYears" INTEGER[] DEFAULT ARRAY[]::INTEGER[];
 
 -- CreateTable
 CREATE TABLE "FosterFamilyAnimal" (
