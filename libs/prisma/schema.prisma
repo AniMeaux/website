@@ -184,7 +184,10 @@ enum FosterFamilyTemperament {
   DESTRUCTIVE
   FEARFUL
   FERAL
+  NOISY
+  NOT_HOUSE_TRAINED
   RUNAWAY
+  SEPARATION_ANXIETY
 }
 
 enum FosterFamilyType {
