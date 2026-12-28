@@ -6,13 +6,19 @@ import type {
   ActionFunctionArgs,
   LoaderFunctionArgs,
   MetaFunction,
+  SerializeFrom,
 } from "@remix-run/node"
 import { json, redirect } from "@remix-run/node"
 import { useFetcher, useLoaderData } from "@remix-run/react"
-import { useEffect, useState } from "react"
+import { DateTime } from "luxon"
+import { useEffect, useRef, useState } from "react"
 import { promiseHash } from "remix-utils/promise"
 
+import { ActivityAction } from "#i/activity/action.js"
+import { ActivityResource } from "#i/activity/resource.js"
+import { ActivitySearchParams } from "#i/activity/search-params.js"
 import { AnimalItem } from "#i/animals/item.js"
+import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { AnimalSearchParams } from "#i/animals/search-params.js"
 import {
   ACTIVE_ANIMAL_STATUS,
@@ -23,30 +29,37 @@ import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { ErrorsInlineHelper } from "#i/core/data-display/errors.js"
-import { BlockHelper, InlineHelper } from "#i/core/data-display/helper.js"
-import { inferInstanceColor } from "#i/core/data-display/instance-color.js"
-import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
+import { BlockHelper, PollenHelper } from "#i/core/data-display/helper.js"
 import { toRoundedRelative } from "#i/core/dates.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError, ReferencedError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
-import { AvatarCard } from "#i/core/layout/avatar-card.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { Icon } from "#i/generated/icon.js"
 import { UserAvatar } from "#i/users/avatar.js"
 import { DeleteMyselfError, DisableMyselfError } from "#i/users/db.server.js"
-import { GROUP_ICON, GROUP_TRANSLATION, hasGroups } from "#i/users/groups.js"
+import {
+  GROUP_DESCRIPTION,
+  GROUP_ICON,
+  GROUP_TRANSLATION,
+  hasGroups,
+} from "#i/users/groups.js"
+import { UserTab, UserTabSearchParams } from "#i/users/search-params.js"
 
 const ParamsSchema = zu.object({
   id: zu.string().uuid(),
 })
+
+const ANIMAL_COUNT = 4
+const ACTIVITY_COUNT = 5
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -71,12 +84,27 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   }
 
   const {
+    activities,
     user,
     managedAnimalCount,
     managedAnimals,
     nonActiveManagedAnimalCount,
     nonActiveManagedAnimals,
   } = await promiseHash({
+    activities: prisma.activity.findMany({
+      where: { actorId: paramsResult.data.id },
+      take: ACTIVITY_COUNT,
+      orderBy: { createdAt: "desc" },
+      select: {
+        action: true,
+        animal: { select: { alias: true, name: true } },
+        createdAt: true,
+        fosterFamily: { select: { displayName: true } },
+        id: true,
+        resource: true,
+      },
+    }),
+
     user: prisma.user.findUnique({
       where: { id: paramsResult.data.id },
       select: {
@@ -93,7 +121,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
     managedAnimals: prisma.animal.findMany({
       where: managedAnimalsWhere,
-      take: 5,
+      take: ANIMAL_COUNT,
       orderBy: { pickUpDate: "desc" },
       select: {
         alias: true,
@@ -116,7 +144,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
     nonActiveManagedAnimals: prisma.animal.findMany({
       where: nonActiveManagedAnimalsWhere,
-      take: 5,
+      take: ANIMAL_COUNT,
       orderBy: { pickUpDate: "desc" },
       select: {
         alias: true,
@@ -137,6 +165,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   assertIsDefined(user)
 
   return json({
+    activities,
     currentUser,
     user,
     managedAnimalCount,
@@ -264,95 +293,79 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
-        {user.isDisabled ? (
-          <BlockHelper variant="warning" icon="icon-ban-solid">
-            {user.displayName} est actuellement bloqué.
-          </BlockHelper>
-        ) : null}
+      <PageLayout.Header.Root className="flex flex-col">
+        <PageLayout.Header.BackLink
+          to={{
+            pathname: Routes.users.toString(),
+            search: UserTabSearchParams.format({
+              tab: user.isDisabled ? UserTab.BLOCKED : UserTab.ACTIVE,
+            }),
+          }}
+        >
+          Utilisateurs
+        </PageLayout.Header.BackLink>
+      </PageLayout.Header.Root>
 
-        <HeaderCard />
+      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-4">
+        <div className="flex flex-col gap-3 md:col-span-full md:gap-4">
+          {user.isDisabled ? (
+            <BlockHelper variant="warning" icon="icon-ban-solid">
+              L’accès de {user.displayName} est bloqué.
+            </BlockHelper>
+          ) : null}
 
-        <section className="grid grid-cols-1 gap-3 md:hidden">
-          <ActivityCard />
-          <GroupsCard />
+          <TitleCard />
+        </div>
+
+        <div className="flex flex-col gap-3 md:gap-4">
           <ManagedAnimalsCard />
           <NonActiveManagedAnimalsCard />
-          <ActionsCard />
-        </section>
+        </div>
 
-        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
-          <section className="md:flex md:flex-col md:gap-5">
-            <ManagedAnimalsCard />
-            <NonActiveManagedAnimalsCard />
-          </section>
-
-          <section className="md:flex md:flex-col md:gap-5">
-            <ActivityCard />
-            <GroupsCard />
-            <ActionsCard />
-          </section>
-        </section>
+        <div className="flex flex-col gap-3 md:gap-4">
+          <GroupsCard />
+          <ActivitiesCard />
+        </div>
       </PageLayout.Content>
     </PageLayout.Root>
   )
 }
 
-function HeaderCard() {
-  const { user } = useLoaderData<typeof loader>()
-
-  return (
-    <AvatarCard>
-      <AvatarCard.BackgroundColor color={inferInstanceColor(user.id)} />
-
-      <AvatarCard.Content>
-        <AvatarCard.Avatar>
-          <UserAvatar user={user} size="lg" />
-        </AvatarCard.Avatar>
-
-        <AvatarCard.Lines>
-          <AvatarCard.FirstLine>
-            <h1>{user.displayName}</h1>
-          </AvatarCard.FirstLine>
-          <AvatarCard.SecondLine>
-            <p>{user.email}</p>
-          </AvatarCard.SecondLine>
-        </AvatarCard.Lines>
-
-        <Action asChild variant="text">
-          <BaseLink to={Routes.users.id(user.id).edit.toString()}>
-            Modifier
-          </BaseLink>
-        </Action>
-      </AvatarCard.Content>
-    </AvatarCard>
-  )
-}
-
-function ActivityCard() {
-  const { user } = useLoaderData<typeof loader>()
+function TitleCard() {
+  const { currentUser, user } = useLoaderData<typeof loader>()
 
   return (
     <Card>
-      <Card.Header>
-        <Card.Title>Activité</Card.Title>
-      </Card.Header>
+      <Card.Content className="gap-4 md:flex-row md:items-center">
+        <div className="grid min-w-0 flex-1 grid-cols-auto-fr items-center gap-4">
+          <UserAvatar isRound user={user} size="lg" />
 
-      <Card.Content>
-        <ItemList>
-          <SimpleItem icon={<Icon href="icon-wave-pulse-solid" />}>
-            {user.lastActivityAt == null ? (
-              "Aucune activité"
-            ) : (
-              <>
-                Actif{" "}
-                <strong className="text-body-emphasis">
-                  {toRoundedRelative(user.lastActivityAt)}
-                </strong>
-              </>
-            )}
-          </SimpleItem>
-        </ItemList>
+          <div className="flex min-w-0 flex-col">
+            <h1 className="text-title-hero-small wrap-anywhere md:text-title-hero-large">
+              {user.displayName}
+            </h1>
+
+            <p className="wrap-anywhere">{user.email}</p>
+
+            <p className="text-caption-default text-texte-secondaire">
+              {user.lastActivityAt == null
+                ? "Aucune activité"
+                : `Actif ${toRoundedRelative(user.lastActivityAt)}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Action asChild variant="secondary">
+            <BaseLink to={Routes.users.id(user.id).edit.toString()}>
+              <Action.Icon href="icon-pen-solid" />
+              Modifier
+            </BaseLink>
+          </Action>
+
+          {/* Nobody can block nor delete themselves. */}
+          {user.id !== currentUser.id ? <ActionsMenu /> : null}
+        </div>
       </Card.Content>
     </Card>
   )
@@ -365,19 +378,145 @@ function GroupsCard() {
     <Card>
       <Card.Header>
         <Card.Title>Groupes</Card.Title>
+
+        <Action asChild variant="text">
+          <BaseLink to={Routes.users.id(user.id).edit.toString()}>
+            Modifier
+          </BaseLink>
+        </Action>
       </Card.Header>
 
       <Card.Content>
-        <ItemList>
+        <ul className="flex flex-col">
           {user.groups.map((group) => (
-            <SimpleItem key={group} icon={<Icon href={GROUP_ICON[group]} />}>
-              {GROUP_TRANSLATION[group]}
-            </SimpleItem>
+            <li
+              key={group}
+              className="grid grid-cols-auto-fr items-center gap-3 border-t border-bordure-ligne py-2"
+            >
+              <Icon href={GROUP_ICON[group]} className="icon-5" />
+
+              <div className="flex flex-col">
+                <p className="text-body-emphasis">{GROUP_TRANSLATION[group]}</p>
+
+                <p className="text-caption-default text-texte-secondaire">
+                  {GROUP_DESCRIPTION[group]}
+                </p>
+              </div>
+            </li>
           ))}
-        </ItemList>
+        </ul>
       </Card.Content>
     </Card>
   )
+}
+
+function ActivitiesCard() {
+  const { activities, user } = useLoaderData<typeof loader>()
+
+  return (
+    <Card>
+      <Card.Header>
+        <Card.Title>Dernières actions</Card.Title>
+
+        {activities.length > 0 ? (
+          <Action asChild variant="text">
+            <BaseLink
+              to={{
+                pathname: Routes.activity.toString(),
+                search: ActivitySearchParams.io.format({
+                  usersId: new Set([user.id]),
+                }),
+              }}
+            >
+              Tout voir
+            </BaseLink>
+          </Action>
+        ) : null}
+      </Card.Header>
+
+      <Card.Content hasListItems={activities.length > 0}>
+        {activities.length === 0 ? (
+          <SimpleEmpty
+            isCompact
+            title="Aucune action"
+            titleElementType="h3"
+            message="Les changements faits par cette personne s’afficheront ici."
+          />
+        ) : (
+          <ul className="flex flex-col">
+            {activities.map((activity) => (
+              <li
+                key={activity.id}
+                className="flex border-t border-bordure-ligne"
+              >
+                <ActivityItem activity={activity} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card.Content>
+    </Card>
+  )
+}
+
+function ActivityItem({
+  activity,
+}: {
+  activity: SerializeFrom<typeof loader>["activities"][number]
+}) {
+  const name =
+    activity.animal != null
+      ? getAnimalDisplayName(activity.animal)
+      : activity.fosterFamily?.displayName
+
+  return (
+    <BaseLink
+      to={Routes.activity.id(activity.id).toString()}
+      className="flex w-full flex-col px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-2"
+    >
+      <span className="wrap-anywhere">
+        {ACTIVITY_ACTION_LABEL[activity.action]}{" "}
+        {name != null ? (
+          <strong className="text-body-emphasis">{name}</strong>
+        ) : (
+          // It has been deleted since.
+          ACTIVITY_RESOURCE_LABEL[activity.resource]
+        )}
+      </span>
+
+      <span className="text-caption-default text-texte-secondaire">
+        {formatActivityDate(activity.createdAt)}
+      </span>
+    </BaseLink>
+  )
+}
+
+const ACTIVITY_ACTION_LABEL: Record<ActivityAction.Enum, string> = {
+  [ActivityAction.Enum.CREATE]: "A ajouté",
+  [ActivityAction.Enum.DELETE]: "A supprimé",
+  [ActivityAction.Enum.UPDATE]: "A modifié",
+}
+
+const ACTIVITY_RESOURCE_LABEL: Record<ActivityResource.Enum, string> = {
+  [ActivityResource.Enum.ANIMAL]: "un animal",
+  [ActivityResource.Enum.FOSTER_FAMILY]: "une famille d’accueil",
+}
+
+/**
+ * @example "Aujourd’hui, 17 h 34"
+ * @example "3 décembre 2026, 9 h 05"
+ */
+function formatActivityDate(isoDate: string) {
+  const date = DateTime.fromISO(isoDate)
+  const now = DateTime.now()
+
+  const day = date.hasSame(now, "day")
+    ? "Aujourd’hui"
+    : date.hasSame(now.minus({ days: 1 }), "day")
+      ? "Hier"
+      : date.toFormat(date.hasSame(now, "year") ? "d MMMM" : "d MMMM yyyy")
+
+  return `${day}, ${date.toFormat("H 'h' mm")}`
 }
 
 function ManagedAnimalsCard() {
@@ -413,7 +552,7 @@ function ManagedAnimalsCard() {
         ) : null}
       </Card.Header>
 
-      <Card.Content hasHorizontalScroll={managedAnimalCount > 0}>
+      <Card.Content hasListItems={managedAnimalCount > 0}>
         {managedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
@@ -443,16 +582,12 @@ function ManagedAnimalsCard() {
             }
           />
         ) : (
-          <ul className="flex">
+          <ul className="grid grid-cols-2 gap-1 md:grid-cols-4">
             {managedAnimals.map((animal) => (
-              <li
-                key={animal.id}
-                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
-              >
+              <li key={animal.id} className="flex flex-col">
                 <AnimalItem
                   animal={animal}
-                  imageSizeMapping={{ default: "150px" }}
-                  className="w-40 md:w-42.5"
+                  imageSizeMapping={{ default: "50vw", md: "150px" }}
                 />
               </li>
             ))}
@@ -496,7 +631,7 @@ function NonActiveManagedAnimalsCard() {
         ) : null}
       </Card.Header>
 
-      <Card.Content hasHorizontalScroll={nonActiveManagedAnimalCount > 0}>
+      <Card.Content hasListItems={nonActiveManagedAnimalCount > 0}>
         {nonActiveManagedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
@@ -517,16 +652,12 @@ function NonActiveManagedAnimalsCard() {
             }
           />
         ) : (
-          <ul className="flex">
+          <ul className="grid grid-cols-2 gap-1 md:grid-cols-4">
             {nonActiveManagedAnimals.map((animal) => (
-              <li
-                key={animal.id}
-                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
-              >
+              <li key={animal.id} className="flex flex-col">
                 <AnimalItem
                   animal={animal}
-                  imageSizeMapping={{ default: "150px" }}
-                  className="w-40 md:w-42.5"
+                  imageSizeMapping={{ default: "50vw", md: "150px" }}
                 />
               </li>
             ))}
@@ -537,198 +668,207 @@ function NonActiveManagedAnimalsCard() {
   )
 }
 
-function ActionsCard() {
-  const [isDisableDialogOpened, setIsDisableDialogOpened] = useState(false)
-
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>Actions</Card.Title>
-      </Card.Header>
-
-      <Card.Content>
-        <div className="flex flex-col gap-2">
-          <ActionDisable
-            isDialogOpened={isDisableDialogOpened}
-            setIsDialogOpened={setIsDisableDialogOpened}
-          />
-          <ActionDelete onDisable={() => setIsDisableDialogOpened(true)} />
-        </div>
-      </Card.Content>
-    </Card>
+function ActionsMenu() {
+  const { user } = useLoaderData<typeof loader>()
+  const [openedDialog, setOpenedDialog] = useState<null | "delete" | "disable">(
+    null,
   )
-}
-
-function ActionDisable({
-  isDialogOpened,
-  setIsDialogOpened,
-}: {
-  isDialogOpened: boolean
-  setIsDialogOpened: React.Dispatch<boolean>
-}) {
-  const { currentUser, user } = useLoaderData<typeof loader>()
-  const fetcher = useFetcher<typeof action>()
-
-  const done = fetcher.state === "idle" && fetcher.data != null
-  useEffect(() => {
-    if (done) {
-      setIsDialogOpened(false)
-    }
-  }, [done, setIsDialogOpened])
-
-  const [isHelperVisible, setIsHelperVisible] = useState(false)
-  const canDisable = user.id !== currentUser.id
 
   return (
     <>
-      {isHelperVisible ? (
-        <InlineHelper
-          variant="info"
-          action={
-            <button onClick={() => setIsHelperVisible(false)}>Fermer</button>
-          }
+      <MoreMenu>
+        <MoreMenu.ActionItem
+          icon="icon-ban-solid"
+          onSelect={() => setOpenedDialog("disable")}
         >
-          Vous ne pouvez pas vous bloquer.
-        </InlineHelper>
-      ) : null}
+          {user.isDisabled ? "Débloquer" : "Bloquer"}
+        </MoreMenu.ActionItem>
 
-      <Dialog open={isDialogOpened} onOpenChange={setIsDialogOpened}>
-        <Dialog.Trigger
-          asChild
-          onClick={
-            canDisable
-              ? undefined
-              : (event) => {
-                  // Don't open de dialog.
-                  event.preventDefault()
+        <MoreMenu.Separator />
 
-                  setIsHelperVisible(true)
-                }
-          }
+        <MoreMenu.ActionItem
+          isDanger
+          icon="icon-trash-solid"
+          onSelect={() => setOpenedDialog("delete")}
         >
-          <Action variant="secondary">
-            <Action.Icon href="icon-ban-solid" />
-            {user.isDisabled ? "Débloquer" : "Bloquer"}
-          </Action>
-        </Dialog.Trigger>
+          Supprimer
+        </MoreMenu.ActionItem>
+      </MoreMenu>
 
-        <Dialog.Content variant={user.isDisabled ? "warning" : "alert"}>
-          <Dialog.Header>
-            {user.isDisabled ? "Débloquer" : "Bloquer"} {user.displayName}
-          </Dialog.Header>
+      <DisableDialog
+        isOpened={openedDialog === "disable"}
+        onClose={() => setOpenedDialog(null)}
+      />
 
-          <Dialog.Message>
-            Êtes-vous sûr de vouloir {user.isDisabled ? "débloquer" : "bloquer"}{" "}
-            <strong className="text-body-emphasis">{user.displayName}</strong>
-            {" "}?
-          </Dialog.Message>
-
-          <Dialog.Actions>
-            <Dialog.CloseAction>Annuler</Dialog.CloseAction>
-
-            <fetcher.Form method="POST" className="flex">
-              {!user.isDisabled ? (
-                <input
-                  type="hidden"
-                  name={DisableActionFormData.keys.isDisabled}
-                  value="on"
-                />
-              ) : null}
-
-              <Dialog.ConfirmAction type="submit">
-                Oui, {user.isDisabled ? "débloquer" : "bloquer"}
-              </Dialog.ConfirmAction>
-            </fetcher.Form>
-          </Dialog.Actions>
-        </Dialog.Content>
-      </Dialog>
+      <DeleteDialog
+        isOpened={openedDialog === "delete"}
+        onClose={() => setOpenedDialog(null)}
+        onDisable={() => setOpenedDialog("disable")}
+      />
     </>
   )
 }
 
-function ActionDelete({ onDisable }: { onDisable: () => void }) {
-  const { currentUser, user, managedAnimalCount, nonActiveManagedAnimalCount } =
-    useLoaderData<typeof loader>()
+function DisableDialog({
+  isOpened,
+  onClose,
+}: {
+  isOpened: boolean
+  onClose: () => void
+}) {
+  const { managedAnimalCount, user } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
-  const [isHelperVisible, setIsHelperVisible] = useState(false)
-  const isCurrentUser = user.id === currentUser.id
-  const hasManagedAnimals =
-    managedAnimalCount > 0 || nonActiveManagedAnimalCount > 0
-  const canDelete = !isCurrentUser && !hasManagedAnimals
+
+  const done = fetcher.state === "idle" && fetcher.data != null
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  useEffect(() => {
+    if (done) {
+      onCloseRef.current()
+    }
+  }, [done])
 
   return (
-    <>
-      {isHelperVisible ? (
-        <InlineHelper
-          variant="info"
-          action={
-            <button onClick={() => setIsHelperVisible(false)}>Fermer</button>
-          }
-        >
-          {isCurrentUser
-            ? "Vous ne pouvez pas vous supprimer."
-            : hasManagedAnimals
-              ? "L’utilisateur ne peut être supprimé tant qu’il a des animaux gérés ou à sa charge."
-              : null}
-        </InlineHelper>
-      ) : null}
+    <Dialog
+      open={isOpened}
+      onOpenChange={(isOpened) => {
+        if (!isOpened) {
+          onClose()
+        }
+      }}
+    >
+      <Dialog.Content variant={user.isDisabled ? "warning" : "alert"}>
+        <Dialog.Header>
+          {user.isDisabled ? "Débloquer" : "Bloquer"} l’accès de{" "}
+          {user.displayName} ?
+        </Dialog.Header>
 
-      <Dialog>
-        <Dialog.Trigger
-          asChild
-          onClick={
-            canDelete
-              ? undefined
-              : (event) => {
-                  // Don't open de dialog.
-                  event.preventDefault()
+        <Dialog.Message>
+          {user.isDisabled
+            ? "Cette personne pourra de nouveau se connecter, avec les mêmes groupes."
+            : "Cette personne ne pourra plus se connecter, mais son compte et son historique restent. Vous pourrez la débloquer quand vous voulez."}
+        </Dialog.Message>
 
-                  setIsHelperVisible(true)
-                }
-          }
-        >
-          <Action variant="danger">
-            <Action.Icon href="icon-trash-solid" />
-            Supprimer
-          </Action>
-        </Dialog.Trigger>
+        {!user.isDisabled && managedAnimalCount > 0 ? (
+          <PollenHelper
+            title={`Cette personne gère encore ${managedAnimalCount} ${
+              managedAnimalCount > 1 ? "animaux" : "animal"
+            }`}
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink
+                  to={{
+                    pathname: Routes.animals.toString(),
+                    search: AnimalSearchParams.format({
+                      statuses: new Set(ACTIVE_ANIMAL_STATUS),
+                      managersId: new Set([user.id]),
+                    }),
+                  }}
+                >
+                  {managedAnimalCount > 1 ? "Les voir" : "Le voir"}
+                </BaseLink>
+              </Action>
+            }
+          >
+            Pensez à {managedAnimalCount > 1 ? "les" : "le"} confier à quelqu’un
+            d’autre.
+          </PollenHelper>
+        ) : null}
 
-        <Dialog.Content variant="alert">
-          <Dialog.Header>
-            Supprimer le compte de {user.displayName} ?
-          </Dialog.Header>
+        <Dialog.Actions>
+          <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
-          <Dialog.Message>C’est définitif.</Dialog.Message>
+          <fetcher.Form method="POST" className="flex">
+            {!user.isDisabled ? (
+              <input
+                type="hidden"
+                name={DisableActionFormData.keys.isDisabled}
+                value="on"
+              />
+            ) : null}
 
-          {!user.isDisabled ? (
-            <Dialog.Alternative
-              action={
-                <Dialog.CloseAction onClick={onDisable}>
-                  Bloquer plutôt
-                </Dialog.CloseAction>
-              }
-            >
-              <strong className="text-body-emphasis">
-                Un simple départ de l’équipe ?
-              </strong>
-              <br />
-              Mieux vaut bloquer son accès.
-            </Dialog.Alternative>
-          ) : null}
+            <Dialog.ConfirmAction type="submit">
+              {user.isDisabled ? "Débloquer" : "Bloquer"}
+            </Dialog.ConfirmAction>
+          </fetcher.Form>
+        </Dialog.Actions>
+      </Dialog.Content>
+    </Dialog>
+  )
+}
 
-          <ErrorsInlineHelper errors={fetcher.data?.errors} />
+function DeleteDialog({
+  isOpened,
+  onClose,
+  onDisable,
+}: {
+  isOpened: boolean
+  onClose: () => void
+  onDisable: () => void
+}) {
+  const { managedAnimalCount, nonActiveManagedAnimalCount, user } =
+    useLoaderData<typeof loader>()
+  const fetcher = useFetcher<typeof action>()
+  const canDelete =
+    managedAnimalCount === 0 && nonActiveManagedAnimalCount === 0
 
-          <Dialog.Actions>
-            <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+  return (
+    <Dialog
+      open={isOpened}
+      onOpenChange={(isOpened) => {
+        if (!isOpened) {
+          onClose()
+        }
+      }}
+    >
+      <Dialog.Content variant="alert">
+        <Dialog.Header>
+          {canDelete
+            ? `Supprimer le compte de ${user.displayName} ?`
+            : `Le compte de ${user.displayName} ne peut pas être supprimé`}
+        </Dialog.Header>
 
+        <Dialog.Message>
+          {canDelete
+            ? "C’est définitif."
+            : "Des animaux, présents ou sortis, sont encore gérés par cette personne."}
+        </Dialog.Message>
+
+        {!user.isDisabled ? (
+          <Dialog.Alternative
+            action={
+              <Action type="button" variant="secondary" onClick={onDisable}>
+                Bloquer plutôt
+              </Action>
+            }
+          >
+            <strong className="text-body-emphasis">
+              Un simple départ de l’équipe ?
+            </strong>
+            <br />
+            Mieux vaut bloquer son accès.
+          </Dialog.Alternative>
+        ) : null}
+
+        <ErrorsInlineHelper errors={fetcher.data?.errors} />
+
+        <Dialog.Actions>
+          <Dialog.CloseAction>
+            {canDelete ? "Annuler" : "Fermer"}
+          </Dialog.CloseAction>
+
+          {canDelete ? (
             <fetcher.Form method="DELETE" className="flex">
               <Dialog.ConfirmAction type="submit">
                 Oui, supprimer
               </Dialog.ConfirmAction>
             </fetcher.Form>
-          </Dialog.Actions>
-        </Dialog.Content>
-      </Dialog>
-    </>
+          ) : null}
+        </Dialog.Actions>
+      </Dialog.Content>
+    </Dialog>
   )
 }

@@ -117,20 +117,26 @@ export function DenseHelper({
  * A message from Pollen. Never use it for a deceased animal.
  */
 export function PollenHelper({
+  action,
   children,
   title,
 }: {
+  action?: React.ReactNode
   children?: React.ReactNode
   title: React.ReactNode
 }) {
   return (
-    <section className="grid grid-cols-auto-fr items-center gap-3 rounded-3 bg-doux-jaune px-3 py-2">
-      <Pollen className="h-11" />
+    <section className="flex flex-wrap items-center gap-3 rounded-3 bg-doux-jaune px-3 py-2">
+      <div className="grid flex-1 basis-50 grid-cols-auto-fr items-center gap-3">
+        <Pollen className="h-11" />
 
-      <div className="flex flex-col">
-        <p className="text-body-emphasis">{title}</p>
-        {children != null ? <p>{children}</p> : null}
+        <div className="flex flex-col">
+          <p className="text-body-emphasis">{title}</p>
+          {children != null ? <p>{children}</p> : null}
+        </div>
       </div>
+
+      {action}
     </section>
   )
 }

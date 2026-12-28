@@ -230,9 +230,7 @@ export class UserDbDelegate {
     }
 
     if (searchParams.displayName != null) {
-      const hits = await this.getHits(searchParams.displayName)
-
-      where.push({ id: { in: hits.map((hit) => hit.id) } })
+      where.push(await this.createNameOrEmailWhere(searchParams.displayName))
     }
 
     const orderBy = USER_ORDER_BY[searchParams.sort]
@@ -241,6 +239,26 @@ export class UserDbDelegate {
       orderBy,
       where: { AND: where },
     } satisfies Prisma.UserFindManyArgs
+  }
+
+  private async createNameOrEmailWhere(
+    nameOrEmail: string,
+  ): Promise<Prisma.UserWhereInput> {
+    // Most emails share the same domain, a fuzzy search would match too many of
+    // them.
+    const emailWhere: Prisma.UserWhereInput = {
+      email: { contains: nameOrEmail.trim(), mode: "insensitive" },
+    }
+
+    // An email is similar to the name of its owner, but also to the ones of
+    // their namesakes.
+    if (nameOrEmail.includes("@")) {
+      return emailWhere
+    }
+
+    const hits = await this.getHits(nameOrEmail)
+
+    return { OR: [{ id: { in: hits.map((hit) => hit.id) } }, emailWhere] }
   }
 
   private async getHits(

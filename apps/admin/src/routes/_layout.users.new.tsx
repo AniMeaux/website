@@ -11,7 +11,6 @@ import { useFetcher } from "@remix-run/react"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
 import { EmailAlreadyUsedError } from "#i/core/errors.server.js"
-import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -81,7 +80,7 @@ export async function action({ request }: ActionFunctionArgs) {
         {
           errors: {
             formErrors: [],
-            fieldErrors: { email: ["L’email est déjà utilisé"] },
+            fieldErrors: { email: ["Ce mail est déjà utilisé"] },
           },
         },
         { status: 400 },
@@ -101,19 +100,19 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-150">
-          <Card.Header>
-            <Card.Title>Nouvel utilisateur</Card.Title>
-          </Card.Header>
+      <PageLayout.Header.Root className="flex flex-col gap-2">
+        <PageLayout.Header.BackLink to={Routes.users.toString()}>
+          Utilisateurs
+        </PageLayout.Header.BackLink>
 
-          <Card.Content>
-            <UserForm
-              cancelFallbackTo={Routes.users.toString()}
-              fetcher={fetcher}
-            />
-          </Card.Content>
-        </Card>
+        <PageLayout.Header.Title>Nouvel utilisateur</PageLayout.Header.Title>
+      </PageLayout.Header.Root>
+
+      <PageLayout.Content>
+        <UserForm
+          cancelFallbackTo={Routes.users.toString()}
+          fetcher={fetcher}
+        />
       </PageLayout.Content>
     </PageLayout.Root>
   )

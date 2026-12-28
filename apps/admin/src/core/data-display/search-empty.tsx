@@ -5,6 +5,7 @@ import { SimpleEmpty } from "#i/core/data-display/empty.js"
 /** Empty state of a list that can be filtered. */
 export function SearchEmpty({
   action,
+  clearSearch = "",
   isFiltered,
   isPollenHidden,
   message,
@@ -12,6 +13,8 @@ export function SearchEmpty({
 }: {
   /** Displayed when there are no filters to clear. */
   action?: React.ReactNode
+  /** Search parameters to keep when the filters are cleared. */
+  clearSearch?: string
   isFiltered: boolean
   isPollenHidden?: boolean
   /** Displayed when there are no filters to clear. */
@@ -29,7 +32,7 @@ export function SearchEmpty({
       action={
         isFiltered ? (
           <Action asChild>
-            <BaseLink to={{ search: "" }}>Tout effacer</BaseLink>
+            <BaseLink to={{ search: clearSearch }}>Tout effacer</BaseLink>
           </Action>
         ) : (
           action

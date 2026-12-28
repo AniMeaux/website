@@ -89,6 +89,33 @@ MoreMenu.LinkItem = function MoreMenuLinkItem({
   )
 }
 
+/** Use it to open a dialog rendered outside of the menu. */
+MoreMenu.ActionItem = function MoreMenuActionItem({
+  icon,
+  isDanger = false,
+  onSelect,
+  children,
+}: {
+  icon: IconName
+  isDanger?: boolean
+  onSelect: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <DropdownMenu.Item asChild onSelect={onSelect}>
+      <button
+        type="button"
+        className={cn(
+          ITEM_CLASS_NAME,
+          isDanger ? "text-texte-danger" : "text-texte-secondaire",
+        )}
+      >
+        <ItemContent icon={icon}>{children}</ItemContent>
+      </button>
+    </DropdownMenu.Item>
+  )
+}
+
 MoreMenu.Separator = function MoreMenuSeparator() {
   return <hr className="border-t border-bordure-ligne" />
 }
