@@ -101,6 +101,12 @@ Form.Fields = function FormFields({
   )
 }
 
+/**
+ * On desktop, fields share the same rows for their label, input and message, so
+ * inputs stay aligned when a label takes more than one line.
+ *
+ * Spaces are margins instead of gaps because the row of messages can be empty.
+ */
 Form.Row = function FormRow({
   className,
   ...rest
@@ -108,7 +114,12 @@ Form.Row = function FormRow({
   return (
     <Primitive.div
       {...rest}
-      className={cn("grid auto-cols-fr gap-5 md:grid-flow-col", className)}
+      className={cn(
+        "grid auto-cols-fr gap-5 md:grid-flow-col md:grid-rows-[repeat(3,auto)] md:gap-y-0",
+        "md:*:row-span-3 md:*:grid md:*:grid-cols-1 md:*:grid-rows-subgrid md:*:gap-y-0",
+        "md:[&>*>:first-child]:self-end md:[&>*>:not(:first-child)]:mt-1",
+        className,
+      )}
     />
   )
 }
