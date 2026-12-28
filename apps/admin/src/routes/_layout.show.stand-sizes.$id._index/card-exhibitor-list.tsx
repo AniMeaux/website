@@ -49,11 +49,16 @@ export function CardExhibitorList() {
         ) : (
           <SimpleEmpty
             isCompact
-            icon="🛍️"
-            iconAlt="Sacs de course"
-            title="Aucun exposant"
-            message="Pour l’instant ;)"
             titleElementType="h3"
+            title="Aucun exposant"
+            message="Les exposants avec cette taille de stand s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.exhibitors.toString()}>
+                  Voir les exposants
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>

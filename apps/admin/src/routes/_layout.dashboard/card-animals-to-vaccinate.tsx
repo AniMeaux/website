@@ -73,12 +73,10 @@ export function CardAnimalsToVaccinate() {
         {animal.toVaccinateCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="💉"
-            iconAlt="Seringue"
-            title="Aucun animal à vacciner"
-            message="Dans les 15 jours à venir."
-            titleElementType="h3"
             className="h-full"
+            titleElementType="h3"
+            title="Aucun animal à vacciner"
+            message="Rien de prévu dans les 15 prochains jours."
           />
         ) : (
           <ul className="grid grid-cols-1">

@@ -107,17 +107,24 @@ export function AnimalItem({
           className="w-full flex-none rounded-3"
         />
 
-        <span className="absolute bottom-0 left-0 flex gap-1 p-1">
-          {vaccinationChip}
+        <span className="absolute bottom-0 left-0 flex w-full items-end p-1">
+          <span className="mr-auto flex gap-1">
+            {vaccinationChip}
 
-          {hasUpCommingSterilisation(animal) ? (
-            <Chip
-              variant="primary"
-              color="orange"
-              icon="icon-scissors-solid"
-              title="Stérilisation à prévoir"
-            />
-          ) : null}
+            {hasUpCommingSterilisation(animal) ? (
+              <Chip
+                variant="primary"
+                color="orange"
+                icon="icon-scissors-solid"
+                title="Stérilisation à prévoir"
+              />
+            ) : null}
+          </span>
+
+          <StatusBadge
+            status={animal.status}
+            className="rounded-full bg-fond-blanc px-2"
+          />
         </span>
       </span>
 
@@ -139,8 +146,6 @@ export function AnimalItem({
             {getAnimalDisplayName(animal)}
           </span>
         </p>
-
-        <StatusBadge status={animal.status} />
 
         {animal.manager != null ? (
           <p className="flex text-caption-default text-texte-secondaire">

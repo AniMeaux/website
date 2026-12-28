@@ -58,11 +58,16 @@ export function CardUntreatedApplications() {
         {show.untreatedApplications.totalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📝"
-            iconAlt="Memo"
-            title="Aucune candidature non traitée"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune candidature non traitée"
+            message="Tout est à jour."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.applications.toString()}>
+                  Voir les candidatures
+                </BaseLink>
+              </Action>
+            }
           />
         ) : (
           <ul className="grid grid-cols-1">

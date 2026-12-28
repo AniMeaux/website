@@ -2,6 +2,7 @@ import { cn } from "@animeaux/core"
 
 import type { ActionColor } from "#i/core/actions.js"
 import { Action } from "#i/core/actions.js"
+import { Pollen } from "#i/core/illustrations/pollen.js"
 import type { IconName } from "#i/generated/icon.js"
 import { Icon } from "#i/generated/icon.js"
 
@@ -108,6 +109,28 @@ export function DenseHelper({
       </span>
 
       <p className="text-caption-emphasis">{children}</p>
+    </section>
+  )
+}
+
+/**
+ * A message from Pollen. Never use it for a deceased animal.
+ */
+export function PollenHelper({
+  children,
+  title,
+}: {
+  children?: React.ReactNode
+  title: React.ReactNode
+}) {
+  return (
+    <section className="grid grid-cols-auto-fr items-center gap-3 rounded-3 bg-doux-jaune px-3 py-2">
+      <Pollen className="h-11" />
+
+      <div className="flex flex-col">
+        <p className="text-body-emphasis">{title}</p>
+        {children != null ? <p>{children}</p> : null}
+      </div>
     </section>
   )
 }

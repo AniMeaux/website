@@ -114,12 +114,16 @@ export default function Route() {
               </ul>
             ) : (
               <SimpleEmpty
-                isCompact
-                icon="🛋️"
-                iconAlt="Canapé et lampe"
-                title="Aucun évènement à venir"
-                message="Pour l’instant ;)"
                 titleElementType="h3"
+                title="Aucun événement à venir"
+                message="Les prochains événements s’afficheront ici."
+                action={
+                  <Action asChild variant="secondary">
+                    <BaseLink to={Routes.events.new.toString()}>
+                      Créer un événement
+                    </BaseLink>
+                  </Action>
+                }
               />
             )}
           </Card.Content>

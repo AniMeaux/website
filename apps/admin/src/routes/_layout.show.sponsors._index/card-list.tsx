@@ -1,10 +1,8 @@
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import { useLoaderData } from "@remix-run/react"
 
-import { Action } from "#i/core/actions.js"
-import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { Card } from "#i/core/layout/card.js"
 import { SponsorSearchParams } from "#i/show/sponsors/search-params.js"
 
@@ -31,20 +29,10 @@ export function CardList() {
             ))}
           </div>
         ) : (
-          <SimpleEmpty
-            isCompact
-            icon="🏅"
-            iconAlt="Médaille"
+          <SearchEmpty
+            isFiltered={!SponsorSearchParams.isEmpty(searchParams)}
             title="Aucun sponsor trouvé"
-            message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-            titleElementType="h3"
-            action={
-              !SponsorSearchParams.isEmpty(searchParams) ? (
-                <Action asChild variant="secondary">
-                  <BaseLink to={{ search: "" }}>Effacer les filtres</BaseLink>
-                </Action>
-              ) : null
-            }
+            message="Les sponsors s’afficheront ici."
           />
         )}
       </Card.Content>

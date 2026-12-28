@@ -16,7 +16,7 @@ import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
 import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Avatar } from "#i/core/data-display/avatar.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -25,7 +25,10 @@ import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
-import { FosterFamilyStatus } from "#i/foster-families/availability.js"
+import {
+  AVAILABILITY_TRANSLATION,
+  FosterFamilyStatus,
+} from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 import { FosterFamilyFilters } from "#i/foster-families/filter-form.js"
 import { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
@@ -136,21 +139,16 @@ export default function Route() {
                     ))}
                   </ul>
                 ) : (
-                  <SimpleEmpty
-                    isCompact
-                    icon="🏡"
-                    iconAlt="Maison avec jardin"
+                  <SearchEmpty
+                    isFiltered={!FosterFamilySearchParams.isEmpty(searchParams)}
                     title="Aucune famille d’accueil trouvée"
-                    message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                    titleElementType="h3"
+                    message="Les familles d’accueil s’afficheront ici."
                     action={
-                      !FosterFamilySearchParams.isEmpty(searchParams) ? (
-                        <Action asChild variant="secondary">
-                          <BaseLink to={{ search: "" }}>
-                            Effacer les filtres
-                          </BaseLink>
-                        </Action>
-                      ) : null
+                      <Action asChild variant="secondary">
+                        <BaseLink to={Routes.fosterFamilies.new.toString()}>
+                          Créer une famille d’accueil
+                        </BaseLink>
+                      </Action>
                     }
                   />
                 )}
@@ -220,23 +218,29 @@ function FosterFamilyItem({
       to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
       className={cn(
         className,
-        "grid grid-cols-[auto_minmax(0px,1fr)_auto] items-center gap-x-3 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:grid-cols-[auto_minmax(0px,3fr)_minmax(0px,3fr)_minmax(0px,2fr)_--spacing(25)] md:px-3",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
       )}
     >
-      <FosterFamilyAvatar size="md" availability={fosterFamily.availability} />
+      <FosterFamilyAvatar
+        size="sm"
+        availability={fosterFamily.availability}
+        title={`Disponibilité : ${AVAILABILITY_TRANSLATION[fosterFamily.availability]}`}
+      />
 
-      <span className="flex flex-col md:contents">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>
-
-        <FosterFamilyStatus fosterFamily={fosterFamily} />
-
-        <span className="text-caption-default text-texte-secondaire">
+        <span className="text-texte-secondaire">
           {getShortLocation(fosterFamily)}
         </span>
       </span>
 
+      {/* The colour of the avatar already tells the availability. */}
+      {fosterFamily.isBanned || fosterFamily.isArchived ? (
+        <FosterFamilyStatus fosterFamily={fosterFamily} />
+      ) : null}
+
       {fosterAnimalsAvatars.length > 0 ? (
-        <span className="flex justify-self-end">{fosterAnimalsAvatars}</span>
+        <span className="flex self-center">{fosterAnimalsAvatars}</span>
       ) : null}
     </BaseLink>
   )

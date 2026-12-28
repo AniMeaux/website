@@ -1,5 +1,5 @@
 import { cn, formatAge } from "@animeaux/core"
-import { Gender, UserGroup } from "@animeaux/prisma"
+import { Gender, Status, UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type {
   ActionFunctionArgs,
@@ -464,6 +464,7 @@ function ActionCard() {
 
 function DescriptionCard() {
   const { canEdit, animal } = useLoaderData<typeof loader>()
+  const isDeceased = animal.status === Status.DECEASED
 
   const editLink: BaseLinkProps["to"] = {
     pathname: Routes.animals.id(animal.id).edit.profile.toString(),
@@ -486,11 +487,14 @@ function DescriptionCard() {
         {animal.description == null ? (
           <SimpleEmpty
             isCompact
+            isPollenHidden={isDeceased}
             titleElementType="h3"
-            icon="📝"
-            iconAlt="Memo"
             title="Aucune description"
-            message="Ajoutez une description pour faciliter l’adoption de l’animal."
+            message={
+              isDeceased
+                ? "Cette fiche n’a pas de description."
+                : "Ajoute une description pour faciliter son adoption."
+            }
             action={
               canEdit ? (
                 <Action asChild variant="secondary">

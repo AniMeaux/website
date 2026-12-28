@@ -37,12 +37,16 @@ export function CardList() {
           </div>
         ) : (
           <SimpleEmpty
-            isCompact
-            icon="🚧"
-            iconAlt="Panneau de construction"
-            title="Aucun type de cloison trouvé"
-            message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
             titleElementType="h3"
+            title="Aucun type de cloison"
+            message="Les types de cloison s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.dividerTypes.new.toString()}>
+                  Créer un type de cloison
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>
