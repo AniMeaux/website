@@ -23,6 +23,7 @@ import { prisma } from "#i/core/prisma.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
 import {
   FosterFamilyEmergencies,
+  FosterFamilyTab,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
 
@@ -276,8 +277,13 @@ export class FosterFamilyDbDelegate {
 
   async createFindManyParams(
     searchParams: SearchParamsIO.Infer<typeof FosterFamilySearchParams>,
+    { tab = FosterFamilyTab.ALL }: { tab?: FosterFamilyTab } = {},
   ) {
     const where: Prisma.FosterFamilyWhereInput[] = []
+
+    if (tab === FosterFamilyTab.AVAILABLE) {
+      where.push({ availability: FosterFamilyAvailability.AVAILABLE })
+    }
 
     if (searchParams.zipCode != null) {
       where.push({ zipCode: { startsWith: searchParams.zipCode } })

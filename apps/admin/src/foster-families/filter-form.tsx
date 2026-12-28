@@ -5,8 +5,6 @@ import {
   SPECIES_ICON,
   SPECIES_TRANSLATION,
 } from "#i/animals/species.js"
-import { Action } from "#i/core/actions.js"
-import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
 import { ControlledInput } from "#i/core/form-elements/controlled-input.js"
 import { Form } from "#i/core/form-elements/form.js"
@@ -30,6 +28,8 @@ import {
 import {
   FosterFamilyEmergencies,
   FosterFamilySearchParams,
+  FosterFamilyTab,
+  FosterFamilyTabSearchParams,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
 import { Icon } from "#i/generated/icon.js"
@@ -41,16 +41,17 @@ export function FosterFamilyFilters({
 }) {
   const [searchParams, setSearchParams] = useOptimisticSearchParams()
   const fosterFamilySearchParams = FosterFamilySearchParams.parse(searchParams)
+  const { tab } = FosterFamilyTabSearchParams.parse(searchParams)
 
   return (
     <Filters>
-      <Filters.Actions>
-        <Action asChild variant="secondary">
-          <BaseLink replace to={{ search: "" }}>
-            Tout effacer
-          </BaseLink>
-        </Action>
-      </Filters.Actions>
+      {tab !== FosterFamilyTab.ALL ? (
+        <input
+          type="hidden"
+          name={FosterFamilyTabSearchParams.keys.tab}
+          value={tab}
+        />
+      ) : null}
 
       <Filters.Content>
         <Filters.Filter
@@ -132,26 +133,28 @@ export function FosterFamilyFilters({
           }
         >
           <Form.Fields>
-            <Form.Field>
-              <Form.Label>Statut</Form.Label>
+            {tab === FosterFamilyTab.ALL ? (
+              <Form.Field>
+                <Form.Label>Statut</Form.Label>
 
-              <ToggleInputList>
-                {SORTED_AVAILABILITIES.map((availability) => (
-                  <ToggleInput
-                    key={availability}
-                    type="checkbox"
-                    label={AVAILABILITY_TRANSLATION[availability]}
-                    name={FosterFamilySearchParams.keys.availability}
-                    value={availability}
-                    icon={<AvailabilityIcon availability={availability} />}
-                    checked={fosterFamilySearchParams.availability.has(
-                      availability,
-                    )}
-                    onChange={() => {}}
-                  />
-                ))}
-              </ToggleInputList>
-            </Form.Field>
+                <ToggleInputList>
+                  {SORTED_AVAILABILITIES.map((availability) => (
+                    <ToggleInput
+                      key={availability}
+                      type="checkbox"
+                      label={AVAILABILITY_TRANSLATION[availability]}
+                      name={FosterFamilySearchParams.keys.availability}
+                      value={availability}
+                      icon={<AvailabilityIcon availability={availability} />}
+                      checked={fosterFamilySearchParams.availability.has(
+                        availability,
+                      )}
+                      onChange={() => {}}
+                    />
+                  ))}
+                </ToggleInputList>
+              </Form.Field>
+            ) : null}
 
             <VisibilityField
               label="FA bannies"
