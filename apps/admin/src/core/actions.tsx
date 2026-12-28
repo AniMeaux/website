@@ -137,7 +137,9 @@ export const ProseInlineAction = forwardRef<
       {...rest}
       ref={ref}
       className={cn(
-        "relative focus-ring-spaced after:absolute after:bottom-0 after:left-0 after:w-full after:border-b after:border-texte-lien focus-visible:focus-ring",
+        // Use a text decoration instead of a border so every line of a long text
+        // is underlined.
+        "text-left decoration-texte-lien underline-offset-4 focus-ring-spaced focus-visible:focus-ring",
         CLASS_NAME_BY_VARIANT[variant],
         className,
       )}
@@ -148,6 +150,6 @@ export const ProseInlineAction = forwardRef<
 type ProseInlineActionVariant = "subtle" | "normal"
 
 const CLASS_NAME_BY_VARIANT: Record<ProseInlineActionVariant, string> = {
-  normal: cn("text-body-emphasis hover:after:border-b-2"),
-  subtle: cn("text-body-default after:opacity-0 hover:after:opacity-100"),
+  normal: cn("text-body-emphasis underline decoration-1 hover:decoration-2"),
+  subtle: cn("text-body-default decoration-1 hover:underline"),
 }

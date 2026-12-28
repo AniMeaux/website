@@ -1,3 +1,4 @@
+import { cn } from "@animeaux/core"
 import type { Animal } from "@animeaux/prisma"
 import type { Except } from "type-fest"
 
@@ -9,6 +10,7 @@ import { DynamicImage } from "#i/core/data-display/image.js"
 export function AnimalAvatar({
   animal,
   size = "sm",
+  className,
   ...props
 }: Except<
   DynamicImageProps,
@@ -21,6 +23,9 @@ export function AnimalAvatar({
     <Avatar asChild size={size}>
       <DynamicImage
         {...props}
+        // The avatar sets the font size of its icon, which is too big for the
+        // alternative text displayed when the picture can't be loaded.
+        className={cn("text-caption-default!", className)}
         imageId={animal.avatar}
         alt={animal.name}
         fallbackSize="256"
