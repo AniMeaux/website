@@ -11,9 +11,7 @@ export function AnimalCreationSteps({
 }) {
   return (
     <Steps activeIndex={STEPS.indexOf(activeStep)}>
-      <Steps.Step to={Routes.animals.new.profile.toString()}>
-        Profile
-      </Steps.Step>
+      <Steps.Step to={Routes.animals.new.profile.toString()}>Profil</Steps.Step>
       <Steps.Step to={Routes.animals.new.situation.toString()}>
         Situation
       </Steps.Step>

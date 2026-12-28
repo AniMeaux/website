@@ -124,8 +124,10 @@ export const InputChoice = {
 }
 
 // The input is the background of the choice so its native states can be used.
+// Safari on iOS gives choices a fixed size, so `inset-0` is not enough to stretch
+// them: the size must be explicit.
 const INPUT_CLASS_NAME = cn(
-  "peer absolute inset-0 -z-10 appearance-none rounded-3 border-2 border-bordure-choix bg-fond-blanc transition-colors ease-in-out checked:border-charte-marine checked:bg-doux-bleu focus-visible:focus-ring enabled:cursor-pointer enabled:hover:border-charte-marine",
+  "peer absolute inset-0 -z-10 size-full appearance-none rounded-3 border-2 border-bordure-choix bg-fond-blanc transition-colors ease-in-out checked:border-charte-marine checked:bg-doux-bleu focus-visible:focus-ring enabled:cursor-pointer enabled:hover:border-charte-marine",
 )
 
 /** @deprecated */
