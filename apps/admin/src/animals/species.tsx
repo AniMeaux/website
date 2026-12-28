@@ -13,6 +13,14 @@ export const SPECIES_TRANSLATION: Record<Species, string> = {
   [Species.RODENT]: "PAC",
 }
 
+export const SPECIES_PLURAL_TRANSLATION: Record<Species, string> = {
+  [Species.BIRD]: "Oiseaux",
+  [Species.CAT]: "Chats",
+  [Species.DOG]: "Chiens",
+  [Species.REPTILE]: "Reptiles",
+  [Species.RODENT]: "PAC",
+}
+
 export const SPECIES_ICON: Record<Species, IconName> = {
   [Species.BIRD]: "icon-bird-solid",
   [Species.CAT]: "icon-cat-solid",
