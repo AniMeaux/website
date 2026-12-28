@@ -121,3 +121,33 @@ const Schema = zu.object({
     .string()
     .pipe(zu.string().regex(/^\d+$/).optional().catch(undefined)),
 })
+
+export enum FosterFamilyTab {
+  ALL = "ALL",
+  AVAILABLE = "A",
+}
+
+/** Not a filter: it's kept when the filters are cleared. */
+export const FosterFamilyTabSearchParams = SearchParamsIO.create({
+  keys: { tab: "tab" },
+
+  parseFunction: (searchParams, keys) => {
+    const { tab } = FosterFamilyTabSearchParamsSchema.parse({
+      tab: SearchParamsIO.getValue(searchParams, keys.tab),
+    })
+
+    return { tab: tab ?? FosterFamilyTab.ALL }
+  },
+
+  setFunction: (searchParams, data, keys) => {
+    SearchParamsIO.setValue(
+      searchParams,
+      keys.tab,
+      data.tab === FosterFamilyTab.ALL ? undefined : data.tab,
+    )
+  },
+})
+
+const FosterFamilyTabSearchParamsSchema = zu.object({
+  tab: zu.searchParams.nativeEnum(FosterFamilyTab),
+})
