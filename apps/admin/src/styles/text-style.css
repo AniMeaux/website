@@ -69,3 +69,10 @@
   font-weight: var(--font-weight-normal);
   line-height: var(--title-line-height);
 }
+
+@utility text-title-subsection {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--title-line-height);
+}

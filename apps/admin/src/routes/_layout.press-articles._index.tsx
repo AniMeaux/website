@@ -206,7 +206,7 @@ function PressArticleItem({
           <span
             role="presentation"
             onClick={(event) => event.preventDefault()}
-            className="absolute right-1.25 bottom-1.25 flex"
+            className="absolute right-1 bottom-1 flex"
           >
             <Dialog.Trigger asChild>
               <Action

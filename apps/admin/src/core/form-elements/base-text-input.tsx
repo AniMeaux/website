@@ -36,14 +36,15 @@ export const BaseTextInput = Object.assign(
             ? "focus-visible:outline-hidden"
             : "focus-visible:focus-ring",
           INPUT_VARIANT_CLASS_NAMES[variant],
+          // Reserve 30px per adornment, with a spacing of 4px on each side.
           {
             "pl-3": leftAdornmentCount === 0,
-            "pl-10": leftAdornmentCount === 1,
+            "pl-[calc(--spacing(2)+30px)]": leftAdornmentCount === 1,
           },
           {
             "pr-3": rightAdornmentCount === 0,
-            "pr-10": rightAdornmentCount === 1,
-            "pr-17.5": rightAdornmentCount === 2,
+            "pr-[calc(--spacing(2)+30px)]": rightAdornmentCount === 1,
+            "pr-[calc(--spacing(2)+60px)]": rightAdornmentCount === 2,
           },
           className,
         )}

@@ -11,16 +11,14 @@ export const AuthPage = {
           style={{ backgroundImage: `url(${backgroundPattern})` }}
         />
 
-        <section className="flex w-full max-w-125 flex-col justify-start py-safe-5 px-safe-4 md:py-safe-8 md:pr-safe-10 md:pl-10">
+        <section className="flex w-full max-w-125 flex-col justify-start py-safe-5 px-safe-4 md:py-safe-8 md:pr-safe-8 md:pl-8">
           <img
             src={nameAndLogo}
             alt={getPageTitle()}
             className="h-7.5 self-start md:h-10"
           />
 
-          <section className="mt-8 flex flex-col gap-5 md:mt-[10vh]">
-            {children}
-          </section>
+          <section className="mt-8 flex flex-col gap-5">{children}</section>
         </section>
       </main>
     )

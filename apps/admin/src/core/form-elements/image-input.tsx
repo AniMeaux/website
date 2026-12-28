@@ -98,7 +98,7 @@ function ImageInputPreviewOverSizeHelper({
   return (
     <DenseHelper
       variant="error"
-      className="absolute top-1.25 left-1.25 w-[calc(100%-10px)] peer-data-[is-over-size=false]:hidden"
+      className="absolute top-1 left-1 w-[calc(100%-8px)] peer-data-[is-over-size=false]:hidden"
     >
       {children}
     </DenseHelper>
@@ -115,7 +115,7 @@ function ImageInputPreviewAction({
       type="button"
       variant="translucid"
       color="black"
-      className={cn(className, "absolute right-1.25 bottom-1.25")}
+      className={cn(className, "absolute right-1 bottom-1")}
     />
   )
 }

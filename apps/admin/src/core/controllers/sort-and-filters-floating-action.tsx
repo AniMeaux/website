@@ -16,7 +16,7 @@ export function SortAndFiltersFloatingAction({
 }) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="fixed right-safe-3.75 bottom-safe-16.25 z-20 flex size-12.5 items-center justify-center rounded-full bg-charte-marine shadow-popover-sm transition-[background-color,scale] ease-in-out focus-ring-spaced hover:bg-charte-marine focus-visible:focus-ring active:scale-95 md:hidden">
+      <Dialog.Trigger className="fixed right-safe-4 bottom-safe-16.25 z-20 flex size-12.5 items-center justify-center rounded-full bg-charte-marine shadow-popover-sm transition-[background-color,scale] ease-in-out focus-ring-spaced hover:bg-charte-marine focus-visible:focus-ring active:scale-95 md:hidden">
         <Icon href="icon-filter-solid" className="icon-6.25 text-fond-blanc" />
       </Dialog.Trigger>
 
