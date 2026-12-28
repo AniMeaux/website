@@ -290,7 +290,12 @@ export default function Route() {
                   {animals.map((animal, index) => (
                     <li key={animal.id} className="flex">
                       <AnimalItem
-                        animal={animal}
+                        // Every animal of this tab has the same manager.
+                        animal={
+                          tab === AnimalTab.MINE
+                            ? { ...animal, manager: null }
+                            : animal
+                        }
                         imageSizeMapping={{ default: "300px" }}
                         hasImagePlaceholder
                         listSearch={searchParams.toString()}

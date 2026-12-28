@@ -145,17 +145,22 @@ export function AnimalItem({
           </span>
         </p>
 
-        {animal.fosterFamily != null ? (
-          <p className="text-caption-default text-texte-secondaire">
-            {animal.fosterFamily.displayName}, {animal.fosterFamily.city}
-          </p>
-        ) : null}
+        <div className="flex flex-col">
+          {animal.fosterFamily != null ? (
+            <p
+              title={`${animal.fosterFamily.displayName}, ${animal.fosterFamily.city}`}
+              className="truncate text-caption-default text-texte-secondaire"
+            >
+              {animal.fosterFamily.displayName}
+            </p>
+          ) : null}
 
-        {animal.manager != null ? (
-          <p className="flex text-caption-default text-texte-secondaire">
-            {animal.manager.displayName}
-          </p>
-        ) : null}
+          {animal.manager != null ? (
+            <p className="truncate text-caption-default text-texte-secondaire">
+              {animal.manager.displayName}
+            </p>
+          ) : null}
+        </div>
       </div>
     </BaseLink>
   )
