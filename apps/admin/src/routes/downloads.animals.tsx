@@ -16,6 +16,7 @@ import {
   AnimalSearchParams,
   AnimalSortSearchParams,
 } from "#i/animals/search-params.js"
+import { getAnimalTab } from "#i/animals/tab.js"
 import { Action } from "#i/core/actions.js"
 import { BlockHelper } from "#i/core/data-display/helper.js"
 import type {
@@ -57,6 +58,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { where, orderBy } = await db.animal.createFindManyParams(
     animalSearchParams,
     animalSortSearchParams.sort,
+    { tab: getAnimalTab(url.searchParams, currentUser), currentUser },
   )
 
   const totalCount = prisma.animal.count({ where })

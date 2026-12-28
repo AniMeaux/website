@@ -17,10 +17,13 @@ import {
   AnimalIdentification,
   AnimalSort,
   AnimalSterilization,
+  AnimalTab,
   AnimalVaccination,
 } from "#i/animals/search-params.js"
 import { AnimalSituationDbDelegate } from "#i/animals/situation/db.server.js"
+import { createUpCommingSterilisationWhere } from "#i/animals/situation/health.server.js"
 import { SORTED_SPECIES } from "#i/animals/species.js"
+import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { deleteImage } from "#i/core/cloudinary.server.js"
 import { NotFoundError, PrismaErrorCodes } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
@@ -158,8 +161,17 @@ export class AnimalDbDelegate {
   async createFindManyParams(
     searchParams: SearchParamsIO.Infer<typeof AnimalSearchParams>,
     sort: AnimalSort,
+    { tab, currentUser }: { tab: AnimalTab; currentUser: { id: string } },
   ) {
     const where: Prisma.AnimalWhereInput[] = []
+
+    if (tab !== AnimalTab.ALL) {
+      where.push({ status: { in: ACTIVE_ANIMAL_STATUS } })
+    }
+
+    if (tab === AnimalTab.MINE) {
+      where.push({ managerId: currentUser.id })
+    }
 
     if (searchParams.species.size > 0) {
       where.push({ species: { in: Array.from(searchParams.species) } })
@@ -330,8 +342,8 @@ export class AnimalDbDelegate {
 
     if (searchParams.sterilizations.size > 0) {
       where.push({
-        OR: Array.from(searchParams.sterilizations).map(
-          (sterilization) => ANIMAL_STERILIZATION_WHERE[sterilization],
+        OR: Array.from(searchParams.sterilizations).map((sterilization) =>
+          ANIMAL_STERILIZATION_WHERE[sterilization](),
         ),
       })
     }
@@ -457,20 +469,22 @@ const ANIMAL_ORDER_BY: Record<
 
 const ANIMAL_STERILIZATION_WHERE: Record<
   AnimalSterilization,
-  Prisma.AnimalWhereInput
+  () => Prisma.AnimalWhereInput
 > = {
-  [AnimalSterilization.NO]: {
+  [AnimalSterilization.NO]: () => ({
     isSterilized: false,
     isSterilizationMandatory: true,
-  },
-  [AnimalSterilization.NOT_MANDATORY]: {
+  }),
+  [AnimalSterilization.NOT_MANDATORY]: () => ({
     isSterilized: false,
     isSterilizationMandatory: false,
-  },
-  [AnimalSterilization.YES]: {
+  }),
+  // It depends on the current date.
+  [AnimalSterilization.TO_PLAN]: createUpCommingSterilisationWhere,
+  [AnimalSterilization.YES]: () => ({
     isSterilized: true,
     isSterilizationMandatory: true,
-  },
+  }),
 }
 
 const ANIMAL_VACCINATION_WHERE: Record<

@@ -20,6 +20,9 @@ export function isImageOverSize(image: ImageFileOrId) {
 const IMAGE_SIZES = ["2048", "1536", "1024", "512", "256", "128"] as const
 export type ImageSize = (typeof IMAGE_SIZES)[number]
 
+// So small that it looks blurry once stretched.
+const PLACEHOLDER_SIZE = "32"
+
 // Larger to smaller.
 const BREAKPOINT_NAMES = [...Breakpoint.names, "default"] as const
 
@@ -49,6 +52,8 @@ export type DynamicImageProps = React.ComponentPropsWithoutRef<
   typeof BaseImage
 > & {
   fallbackSize: ImageSize
+  /** Displays a tiny and blurry version while the image is loading. */
+  hasPlaceholder?: boolean
   imageId: string
   sizeMapping: Partial<Record<Breakpoint, string>> & {
     // `default` is mandatory.
@@ -61,6 +66,8 @@ export function DynamicImage({
   sizeMapping,
   aspectRatio = "4:3",
   fallbackSize,
+  hasPlaceholder = false,
+  style,
   ...rest
 }: DynamicImageProps) {
   const srcSet = IMAGE_SIZES.map((size) => {
@@ -96,6 +103,19 @@ export function DynamicImage({
       })}
       srcSet={srcSet}
       sizes={sizes}
+      style={
+        hasPlaceholder
+          ? {
+              ...style,
+              backgroundImage: `url("${createCloudinaryUrl(
+                CLIENT_ENV.CLOUDINARY_CLOUD_NAME,
+                imageId,
+                { size: PLACEHOLDER_SIZE, aspectRatio },
+              )}")`,
+              backgroundSize: "cover",
+            }
+          : style
+      }
     />
   )
 }
@@ -110,7 +130,7 @@ export function createCloudinaryUrl(
   }: {
     aspectRatio: AspectRatio
     format?: "auto" | "jpg"
-    size?: ImageSize
+    size?: ImageSize | typeof PLACEHOLDER_SIZE
   },
 ) {
   const transformations = [

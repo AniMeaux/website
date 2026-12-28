@@ -1,6 +1,5 @@
 import { formatAge } from "@animeaux/core"
 import { useLoaderData } from "@remix-run/react"
-import { DateTime } from "luxon"
 
 import { AnimalSmallItem } from "#i/animals/item.js"
 import {
@@ -8,8 +7,9 @@ import {
   AnimalSort,
   AnimalSortSearchParams,
   AnimalSterilization,
+  AnimalTab,
+  AnimalTabSearchParams,
 } from "#i/animals/search-params.js"
-import { HAS_UP_COMMING_STERILISATION_CONDITIONS } from "#i/animals/situation/health.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
@@ -43,19 +43,11 @@ export function CardAnimalsToSterilize() {
                 pathname: Routes.animals.toString(),
                 search: (() => {
                   const searchParams = AnimalSearchParams.create({
-                    species: new Set(
-                      HAS_UP_COMMING_STERILISATION_CONDITIONS.species,
-                    ),
-                    sterilizations: new Set([AnimalSterilization.NO]),
-                    birthdateEnd: DateTime.now()
-                      .minus({
-                        months:
-                          HAS_UP_COMMING_STERILISATION_CONDITIONS.ageInMonths,
-                      })
-                      .toJSDate(),
-                    statuses: new Set(
-                      HAS_UP_COMMING_STERILISATION_CONDITIONS.status,
-                    ),
+                    sterilizations: new Set([AnimalSterilization.TO_PLAN]),
+                  })
+
+                  AnimalTabSearchParams.set(searchParams, {
+                    tab: AnimalTab.ALL,
                   })
 
                   AnimalSortSearchParams.set(searchParams, {
@@ -79,7 +71,7 @@ export function CardAnimalsToSterilize() {
             className="h-full"
             titleElementType="h3"
             title="Aucun animal à stériliser"
-            message="Chiens et chats doivent être stérilisés à 6 mois."
+            message="Les chats doivent être stérilisés à 6 mois, les chiens à 1 an."
           />
         ) : (
           <ul className="grid grid-cols-1">

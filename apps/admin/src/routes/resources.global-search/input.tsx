@@ -12,7 +12,11 @@ import { useEffect, useState } from "react"
 
 import { AnimalSuggestionItem } from "#i/animals/item.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
-import { AnimalSearchParams } from "#i/animals/search-params.js"
+import {
+  AnimalSearchParams,
+  AnimalTab,
+  AnimalTabSearchParams,
+} from "#i/animals/search-params.js"
 import { BaseTextInput } from "#i/core/form-elements/base-text-input.js"
 import { Input } from "#i/core/form-elements/input.js"
 import {
@@ -188,9 +192,10 @@ export function GlobalSearch({
                     return navigate(
                       createPath({
                         pathname: Routes.animals.toString(),
-                        search: AnimalSearchParams.format({
-                          nameOrAlias: search,
-                        }),
+                        search: AnimalTabSearchParams.set(
+                          AnimalSearchParams.create({ nameOrAlias: search }),
+                          { tab: AnimalTab.ALL },
+                        ).toString(),
                       }),
                     )
                   }
