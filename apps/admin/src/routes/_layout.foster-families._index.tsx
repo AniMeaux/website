@@ -218,7 +218,7 @@ function FosterFamilyItem({
         "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:grid-cols-[auto_minmax(0px,1fr)_84px] md:gap-5 md:px-3",
       )}
     >
-      <FosterFamilyAvatar size="sm" />
+      <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
 
       <span className="flex flex-col md:grid md:grid-cols-3 md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>

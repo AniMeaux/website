@@ -29,14 +29,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         select: { id: true, name: true, alias: true, avatar: true },
       },
       fosterFamily: {
-        select: { id: true, displayName: true },
+        select: {
+          id: true,
+          availability: true,
+          displayName: true,
+          isArchived: true,
+          isBanned: true,
+        },
       },
 
       actorType: true,
       actorId: true,
 
       user: {
-        select: { id: true, displayName: true },
+        select: { id: true, displayName: true, groups: true },
       },
 
       before: true,

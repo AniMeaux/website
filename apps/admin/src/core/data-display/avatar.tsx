@@ -5,8 +5,7 @@ import type { Merge } from "type-fest"
 
 export type AvatarSize = "sm" | "base" | "md" | "lg"
 
-/** Decorative colours only: they must never carry a meaning. */
-export type AvatarColor = "blue" | "gray" | "green" | "pink" | "yellow"
+export type AvatarColor = "blue" | "gray" | "green" | "red" | "yellow"
 
 export const Avatar = forwardRef<
   React.ComponentRef<typeof Primitive.span>,
@@ -50,8 +49,8 @@ const RADIUS_CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
 
 const CLASS_NAME_BY_COLOR: Record<AvatarColor, string> = {
   blue: cn("bg-doux-bleu text-charte-marine"),
-  gray: cn("bg-charte-creme text-charte-marine"),
-  green: cn("bg-doux-vert text-charte-marine"),
-  pink: cn("bg-doux-rose text-charte-marine"),
+  gray: cn("bg-doux-gris text-charte-marine"),
+  green: cn("bg-doux-vert text-texte-succes"),
+  red: cn("bg-doux-rouge text-texte-danger"),
   yellow: cn("bg-doux-jaune text-charte-marine"),
 }

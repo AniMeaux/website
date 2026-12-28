@@ -14,7 +14,6 @@ import {
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
-import { inferInstanceColor } from "#i/core/data-display/instance-color.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { db } from "#i/core/db.server.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
@@ -24,7 +23,7 @@ import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { Icon } from "#i/generated/icon.js"
-import { UserAvatar } from "#i/users/avatar.js"
+import { getUserAvatarColor, UserAvatar } from "#i/users/avatar.js"
 import { GROUP_ICON, GROUP_TRANSLATION, hasGroups } from "#i/users/groups.js"
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -138,7 +137,7 @@ function HeaderCard() {
 
   return (
     <AvatarCard>
-      <AvatarCard.BackgroundColor color={inferInstanceColor(currentUser.id)} />
+      <AvatarCard.BackgroundColor color={getUserAvatarColor(currentUser)} />
 
       <AvatarCard.Content>
         <AvatarCard.Avatar>

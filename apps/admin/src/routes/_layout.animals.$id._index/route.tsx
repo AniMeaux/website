@@ -96,7 +96,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       isOkCats: true,
       isOkChildren: true,
       isOkDogs: true,
-      manager: { select: { id: true, displayName: true } },
+      manager: { select: { id: true, displayName: true, groups: true } },
       name: true,
       pickUpDate: true,
       pickUpLocation: true,

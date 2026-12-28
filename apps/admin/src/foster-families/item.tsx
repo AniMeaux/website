@@ -27,7 +27,9 @@ export const FosterFamilySuggestionItem = forwardRef<
     <SuggestionItem
       {...rest}
       ref={ref}
-      leftAdornment={<FosterFamilyAvatar size="sm" />}
+      leftAdornment={
+        <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
+      }
       label={fosterFamily.displayName}
       secondaryLabel={
         <>

@@ -36,8 +36,8 @@ import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { FosterFamilyStatus } from "#i/foster-families/availability.js"
 import {
-  FOSTER_FAMILY_AVATAR_COLOR,
   FosterFamilyAvatar,
+  getFosterFamilyAvatarColor,
 } from "#i/foster-families/avatar.js"
 import { ArchiveBannedFosterFamilyError } from "#i/foster-families/db.server.js"
 import { ActionFormData } from "#i/foster-families/form.js"
@@ -356,11 +356,13 @@ function HeaderCard() {
 
   return (
     <AvatarCard>
-      <AvatarCard.BackgroundColor color={FOSTER_FAMILY_AVATAR_COLOR} />
+      <AvatarCard.BackgroundColor
+        color={getFosterFamilyAvatarColor(fosterFamily)}
+      />
 
       <AvatarCard.Content>
         <AvatarCard.Avatar>
-          <FosterFamilyAvatar size="lg" />
+          <FosterFamilyAvatar fosterFamily={fosterFamily} size="lg" />
         </AvatarCard.Avatar>
 
         <AvatarCard.Lines>

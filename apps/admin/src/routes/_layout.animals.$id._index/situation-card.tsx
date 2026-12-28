@@ -169,7 +169,14 @@ export function SituationCard() {
 
           {animal.fosterFamily != null ? (
             <DropdownSheet>
-              <SimpleItem icon={<FosterFamilyAvatar size="sm" />}>
+              <SimpleItem
+                icon={
+                  <FosterFamilyAvatar
+                    fosterFamily={animal.fosterFamily}
+                    size="sm"
+                  />
+                }
+              >
                 En FA chez{" "}
                 <DropdownSheet.Trigger asChild>
                   <ProseInlineAction>
@@ -185,7 +192,10 @@ export function SituationCard() {
                   collisionPadding={Spacing.unitPx * 2}
                 >
                   <div className="grid grid-cols-auto-fr items-center gap-2">
-                    <FosterFamilyAvatar size="md" />
+                    <FosterFamilyAvatar
+                      fosterFamily={animal.fosterFamily}
+                      size="md"
+                    />
                     <div className="flex flex-col">
                       <span>{animal.fosterFamily.displayName}</span>
                       <AvailabilityStatus

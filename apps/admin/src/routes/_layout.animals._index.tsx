@@ -93,7 +93,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         isDisabled: false,
         groups: { has: UserGroup.ANIMAL_MANAGER },
       },
-      select: { id: true, displayName: true },
+      select: { id: true, displayName: true, groups: true },
       orderBy: { displayName: "asc" },
     }),
 
@@ -107,8 +107,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
             },
           },
           select: {
+            availability: true,
             displayName: true,
             id: true,
+            isArchived: true,
+            isBanned: true,
           },
           orderBy: { displayName: "asc" },
         })
