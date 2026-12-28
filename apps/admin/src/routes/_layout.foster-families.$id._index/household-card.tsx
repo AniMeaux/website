@@ -105,7 +105,9 @@ export function HouseholdCard() {
       label: "Enfants au foyer",
       value:
         fosterFamily.hasChildren === FosterFamilyAnswer.YES
-          ? `${fosterFamily.childrenBirthYears.length} (${fosterFamily.childrenBirthYears.length > 1 ? "nés" : "né"} en ${fosterFamily.childrenBirthYears.join(", ")})`
+          ? fosterFamily.childrenBirthYears.length === 0
+            ? "Oui, âge inconnu"
+            : `${fosterFamily.childrenBirthYears.length} (${fosterFamily.childrenBirthYears.length > 1 ? "nés" : "né"} en ${fosterFamily.childrenBirthYears.join(", ")})`
           : getAnswer(fosterFamily.hasChildren),
     },
     ...(fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.YES &&

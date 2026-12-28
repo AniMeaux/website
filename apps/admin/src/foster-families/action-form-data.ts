@@ -19,7 +19,8 @@ import { DateTime } from "luxon"
 
 const SURFACE_ERROR = "Veuillez entrer une surface valide"
 const BIRTH_YEAR_ERROR = "Veuillez entrer une année de naissance valide"
-const CHILD_ERROR = "Veuillez choisir une année de naissance"
+const CHILD_ERROR =
+  "Veuillez choisir une année de naissance ou retirer l’enfant"
 const MIN_BIRTH_YEAR = 1950
 
 const familyAnimalSchema = zu.object({

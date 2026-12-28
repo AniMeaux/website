@@ -46,7 +46,6 @@ import {
 export class ArchiveBannedFosterFamilyError extends Error {}
 export class MissingSpeciesAlreadyPresentError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
-export class MissingChildError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
 
 const FAMILY_ANIMAL_SELECT = {
@@ -315,13 +314,6 @@ export class FosterFamilyDbDelegate {
   }
 
   #validateHousehold(data: DataCreate | DataUpdate) {
-    if (
-      data.hasChildren === FosterFamilyAnswer.YES &&
-      data.childrenBirthYears?.length === 0
-    ) {
-      throw new MissingChildError()
-    }
-
     if (
       data.hasFamilyAnimals === FosterFamilyAnswer.YES &&
       data.speciesAlreadyPresent?.length === 0
@@ -635,13 +627,25 @@ function createYoungChildrenWhere(
 
     case FosterFamilyAnswer.NO: {
       return {
-        hasChildren: { not: FosterFamilyAnswer.UNKNOWN },
-        NOT: isYoung,
+        OR: [
+          { hasChildren: FosterFamilyAnswer.NO },
+          { childrenBirthYears: { isEmpty: false }, NOT: isYoung },
+        ],
       }
     }
 
     case FosterFamilyAnswer.UNKNOWN: {
-      return { hasChildren: FosterFamilyAnswer.UNKNOWN }
+      return {
+        OR: [
+          { hasChildren: FosterFamilyAnswer.UNKNOWN },
+
+          // There are children, but their age is unknown.
+          {
+            hasChildren: FosterFamilyAnswer.YES,
+            childrenBirthYears: { isEmpty: true },
+          },
+        ],
+      }
     }
 
     default: {

@@ -176,7 +176,10 @@ export function FosterFamilyForm({
         surfaceRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.childrenBirthYears != null) {
         childrenRef.current?.scrollIntoView()
-      } else if (fetcher.data.errors.fieldErrors.familyAnimals != null) {
+      } else if (
+        fetcher.data.errors.fieldErrors.familyAnimals != null ||
+        fetcher.data.errors.fieldErrors.speciesAlreadyPresent != null
+      ) {
         familyAnimalsRef.current?.scrollIntoView()
       } else if (
         fetcher.data.errors.fieldErrors.availabilityExpirationDate != null
