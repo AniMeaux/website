@@ -14,8 +14,8 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
 import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
-import { Chip } from "#i/core/data-display/chip.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { Status } from "#i/core/data-display/status.js"
 import { toRoundedRelative } from "#i/core/dates.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
@@ -28,7 +28,7 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { Icon } from "#i/generated/icon.js"
 import { UserAvatar } from "#i/users/avatar.js"
 import { UserFilterForm } from "#i/users/filter-form.js"
-import { GROUP_ICON } from "#i/users/groups.js"
+import { GROUP_ICON, GROUP_TRANSLATION } from "#i/users/groups.js"
 import { UserSearchParams } from "#i/users/search-params.js"
 
 const USER_COUNT_PER_PAGE = 20
@@ -80,7 +80,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <SortAndFiltersAction hasSort totalCount={userCount}>
           <UserFilterForm />
         </SortAndFiltersAction>
@@ -105,7 +105,10 @@ export default function Route() {
                 {users.length > 0 ? (
                   <ul className="grid grid-cols-1">
                     {users.map((user) => (
-                      <li key={user.id} className="flex">
+                      <li
+                        key={user.id}
+                        className="flex border-t border-bordure-ligne first:border-t-0"
+                      >
                         <UserItem user={user} className="w-full" />
                       </li>
                     ))}
@@ -168,36 +171,34 @@ function UserItem({
       to={Routes.users.id(user.id).toString()}
       className={cn(
         className,
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
+        "grid grid-cols-auto-fr items-center gap-x-3 gap-y-1 px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:grid-cols-[auto_minmax(0px,1fr)_minmax(0px,2fr)] md:px-3",
       )}
     >
-      <UserAvatar user={user} size="sm" />
+      <UserAvatar isRound user={user} size="md" />
 
-      <span className="flex flex-col md:flex-row md:gap-5">
-        <span className="text-body-emphasis">{user.displayName}</span>
+      <span className="flex flex-col">
+        <span className="flex flex-wrap items-start gap-x-2">
+          <span className="text-body-emphasis">{user.displayName}</span>
 
-        <span className="text-texte-secondaire">
+          {user.isDisabled ? <Status color="red">Bloqué</Status> : null}
+        </span>
+
+        <span className="text-caption-default text-texte-secondaire">
           {user.lastActivityAt == null
             ? "Aucune activité"
             : `Actif ${toRoundedRelative(user.lastActivityAt)}`}
         </span>
       </span>
 
-      {user.isDisabled ? (
-        <Chip
-          variant="primary"
-          color="orange"
-          icon="icon-ban-solid"
-          title="Bloqué"
-        />
-      ) : null}
-
-      <span
-        className="flex h-5.5 items-center gap-1 icon-5 text-texte-secondaire"
-        title="Groupes"
-      >
+      <span className="col-start-2 flex flex-wrap gap-x-3 gap-y-1 md:col-start-auto">
         {user.groups.map((group) => (
-          <Icon key={group} href={GROUP_ICON[group]} />
+          <span
+            key={group}
+            className="inline-flex items-center gap-1 text-caption-default"
+          >
+            <Icon href={GROUP_ICON[group]} className="text-texte-secondaire" />
+            {GROUP_TRANSLATION[group]}
+          </span>
         ))}
       </span>
     </BaseLink>

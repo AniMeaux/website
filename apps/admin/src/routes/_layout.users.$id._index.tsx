@@ -264,7 +264,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         {user.isDisabled ? (
           <BlockHelper variant="warning" icon="icon-ban-solid">
             {user.displayName} est actuellement bloqué.
@@ -273,7 +273,7 @@ export default function Route() {
 
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-2 md:hidden">
+        <section className="grid grid-cols-1 gap-3 md:hidden">
           <ActivityCard />
           <GroupsCard />
           <ManagedAnimalsCard />
@@ -533,6 +533,8 @@ function NonActiveManagedAnimalsCard() {
 }
 
 function ActionsCard() {
+  const [isDisableDialogOpened, setIsDisableDialogOpened] = useState(false)
+
   return (
     <Card>
       <Card.Header>
@@ -541,25 +543,33 @@ function ActionsCard() {
 
       <Card.Content>
         <div className="flex flex-col gap-2">
-          <ActionDisable />
-          <ActionDelete />
+          <ActionDisable
+            isDialogOpened={isDisableDialogOpened}
+            setIsDialogOpened={setIsDisableDialogOpened}
+          />
+          <ActionDelete onDisable={() => setIsDisableDialogOpened(true)} />
         </div>
       </Card.Content>
     </Card>
   )
 }
 
-function ActionDisable() {
+function ActionDisable({
+  isDialogOpened,
+  setIsDialogOpened,
+}: {
+  isDialogOpened: boolean
+  setIsDialogOpened: React.Dispatch<boolean>
+}) {
   const { currentUser, user } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
-  const [isDialogOpened, setIsDialogOpened] = useState(false)
 
   const done = fetcher.state === "idle" && fetcher.data != null
   useEffect(() => {
     if (done) {
       setIsDialogOpened(false)
     }
-  }, [done])
+  }, [done, setIsDialogOpened])
 
   const [isHelperVisible, setIsHelperVisible] = useState(false)
   const canDisable = user.id !== currentUser.id
@@ -631,7 +641,7 @@ function ActionDisable() {
   )
 }
 
-function ActionDelete() {
+function ActionDelete({ onDisable }: { onDisable: () => void }) {
   const { currentUser, user, managedAnimalCount, nonActiveManagedAnimalCount } =
     useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
@@ -679,15 +689,27 @@ function ActionDelete() {
         </Dialog.Trigger>
 
         <Dialog.Content variant="alert">
-          <Dialog.Header>Supprimer {user.displayName}</Dialog.Header>
+          <Dialog.Header>
+            Supprimer le compte de {user.displayName} ?
+          </Dialog.Header>
 
-          <Dialog.Message>
-            Êtes-vous sûr de vouloir supprimer{" "}
-            <strong className="text-body-emphasis">{user.displayName}</strong>
-            {" "}?
-            <br />
-            L’action est irréversible.
-          </Dialog.Message>
+          <Dialog.Message>C’est définitif.</Dialog.Message>
+
+          {!user.isDisabled ? (
+            <Dialog.Alternative
+              action={
+                <Dialog.CloseAction onClick={onDisable}>
+                  Bloquer plutôt
+                </Dialog.CloseAction>
+              }
+            >
+              <strong className="text-body-emphasis">
+                Un simple départ de l’équipe ?
+              </strong>
+              <br />
+              Mieux vaut bloquer son accès.
+            </Dialog.Alternative>
+          ) : null}
 
           <ErrorsInlineHelper errors={fetcher.data?.errors} />
 

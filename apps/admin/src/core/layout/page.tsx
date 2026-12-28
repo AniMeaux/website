@@ -74,6 +74,11 @@ export const PageLayout = {
     className,
     ...props
   }: React.PropsWithChildren<{ className?: string }>) {
-    return <main {...props} className={cn("my-2 md:my-5 md:px-5", className)} />
+    return (
+      <main
+        {...props}
+        className={cn("my-3 px-safe-3 md:my-5 md:px-5", className)}
+      />
+    )
   },
 }

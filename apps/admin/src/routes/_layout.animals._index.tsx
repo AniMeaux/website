@@ -190,7 +190,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
         <SortAndFiltersAction hasSort totalCount={totalCount}>
           <SortAndFilters />
         </SortAndFiltersAction>

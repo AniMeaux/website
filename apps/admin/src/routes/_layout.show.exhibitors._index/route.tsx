@@ -21,7 +21,7 @@ export default function Route() {
     useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Content className="grid grid-cols-1 gap-2">
+    <PageLayout.Content className="grid grid-cols-1 gap-3">
       <SortAndFiltersAction hasSort totalCount={totalCount}>
         <ExhibitorFilters dividerTypes={dividerTypes} standSizes={standSizes} />
       </SortAndFiltersAction>

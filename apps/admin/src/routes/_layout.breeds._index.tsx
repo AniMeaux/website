@@ -28,6 +28,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
@@ -125,7 +126,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
         <SortAndFiltersAction hasSort totalCount={totalCount}>
           <BreedFilterForm />
         </SortAndFiltersAction>
@@ -149,7 +150,10 @@ export default function Route() {
               {breeds.length > 0 ? (
                 <ul className="grid grid-cols-1">
                   {breeds.map((breed) => (
-                    <li key={breed.id} className="flex">
+                    <li
+                      key={breed.id}
+                      className="flex border-t border-bordure-ligne first:border-t-0"
+                    >
                       <BreedItem breed={breed} className="w-full" />
                     </li>
                   ))}
@@ -211,7 +215,7 @@ export function BreedItem({
   return (
     <span
       className={cn(
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 px-1 py-2 md:gap-5 md:px-3",
+        "grid grid-cols-[auto_minmax(0px,1fr)_auto_auto] items-center gap-3 py-1 pl-1 md:pl-3",
         className,
       )}
     >
@@ -220,72 +224,52 @@ export function BreedItem({
         className="icon-5 text-texte-secondaire"
       />
 
-      <span className="flex flex-col md:flex-row md:gap-5">
-        <span className="text-body-emphasis">{breed.name}</span>
+      <span className="text-body-emphasis">{breed.name}</span>
 
-        <span className="text-texte-secondaire">
-          {breed._count.animals}{" "}
-          {breed._count.animals > 1 ? "animaux" : "animal"}
-        </span>
+      <span className="text-caption-default text-texte-secondaire">
+        {breed._count.animals} {breed._count.animals > 1 ? "animaux" : "animal"}
       </span>
 
-      <span className="-my-3 -mr-3 flex items-center">
-        <Action
-          asChild
-          variant="ghost"
-          color="gray"
-          isIconOnly
-          title="Modifier"
-        >
-          <BaseLink to={Routes.breeds.id(breed.id).edit.toString()}>
-            <Action.Icon href="icon-pen-solid" />
-          </BaseLink>
-        </Action>
+      <MoreMenu variant="ghost" label={`Actions pour ${breed.name}`}>
+        <MoreMenu.EditItem to={Routes.breeds.id(breed.id).edit.toString()} />
 
-        <Dialog>
-          <Dialog.Trigger asChild>
-            <Action
-              variant="ghost"
-              color="red"
-              isIconOnly
-              title={
-                breed._count.animals > 0
-                  ? "La race ne peut être supprimée tant que des animaux sont de cette race."
-                  : "Supprimer"
-              }
-              disabled={breed._count.animals > 0}
-            >
-              <Action.Icon href="icon-trash-solid" />
-            </Action>
-          </Dialog.Trigger>
+        <MoreMenu.DeleteItem>
+          {breed._count.animals > 0 ? (
+            <Dialog.Content variant="info">
+              <Dialog.Header>Supprimer {breed.name}</Dialog.Header>
 
-          <Dialog.Content variant="alert">
-            <Dialog.Header>Supprimer {breed.name}</Dialog.Header>
+              <Dialog.Message>
+                La race ne peut être supprimée tant que des animaux sont de
+                cette race.
+              </Dialog.Message>
 
-            <Dialog.Message>
-              Êtes-vous sûr de vouloir supprimer{" "}
-              <strong className="text-body-emphasis">{breed.name}</strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
-            </Dialog.Message>
+              <Dialog.Actions>
+                <Dialog.CloseAction>Fermer</Dialog.CloseAction>
+              </Dialog.Actions>
+            </Dialog.Content>
+          ) : (
+            <Dialog.Content variant="alert">
+              <Dialog.Header>Supprimer {breed.name} ?</Dialog.Header>
 
-            <Dialog.Actions>
-              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+              <Dialog.Message>C’est définitif.</Dialog.Message>
 
-              <fetcher.Form method="DELETE" className="flex">
-                <Dialog.ConfirmAction
-                  type="submit"
-                  name={DeleteActionFormData.keys.id}
-                  value={breed.id}
-                >
-                  Oui, supprimer
-                </Dialog.ConfirmAction>
-              </fetcher.Form>
-            </Dialog.Actions>
-          </Dialog.Content>
-        </Dialog>
-      </span>
+              <Dialog.Actions>
+                <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+
+                <fetcher.Form method="DELETE" className="flex">
+                  <Dialog.ConfirmAction
+                    type="submit"
+                    name={DeleteActionFormData.keys.id}
+                    value={breed.id}
+                  >
+                    Oui, supprimer
+                  </Dialog.ConfirmAction>
+                </fetcher.Form>
+              </Dialog.Actions>
+            </Dialog.Content>
+          )}
+        </MoreMenu.DeleteItem>
+      </MoreMenu>
     </span>
   )
 }

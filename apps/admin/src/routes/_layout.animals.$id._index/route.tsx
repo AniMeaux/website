@@ -21,6 +21,7 @@ import { StatusBadge } from "#i/animals/status.js"
 import { Action } from "#i/core/actions.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
+import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { DynamicImage } from "#i/core/data-display/image.js"
@@ -206,10 +207,10 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-2 md:hidden">
+        <section className="grid grid-cols-1 gap-3 md:hidden">
           <ProfileCard />
           <AgreementsCard />
           <SituationCard />
@@ -263,7 +264,7 @@ function HeaderCard() {
 
         <AvatarCard.Lines>
           <AvatarCard.FirstLine>
-            <div className="grid grid-cols-[auto_minmax(0px,auto)_auto] items-start justify-start gap-1">
+            <div className="grid grid-cols-[auto_minmax(0px,auto)] items-start justify-start gap-1">
               <div
                 className={cn(
                   "flex h-5.5 items-center",
@@ -276,8 +277,6 @@ function HeaderCard() {
               </div>
 
               <h1>{animal.name}</h1>
-
-              <StatusBadge status={animal.status} className="ml-1" />
             </div>
           </AvatarCard.FirstLine>
 
@@ -286,6 +285,8 @@ function HeaderCard() {
               <p>{animal.alias}</p>
             </AvatarCard.SecondLine>
           ) : null}
+
+          <StatusBadge status={animal.status} />
         </AvatarCard.Lines>
       </AvatarCard.Content>
     </AvatarCard>
@@ -390,7 +391,7 @@ function CommentsCard() {
       </Card.Header>
 
       <Card.Content>
-        <Markdown components={ARTICLE_COMPONENTS}>{animal.comments}</Markdown>
+        <Comment>{animal.comments}</Comment>
       </Card.Content>
     </Card>
   )
@@ -417,18 +418,33 @@ function ActionCard() {
 
           <Dialog.Content variant="alert">
             <Dialog.Header>
-              Supprimer {getAnimalDisplayName(animal)}
+              Supprimer la fiche de {getAnimalDisplayName(animal)} ?
             </Dialog.Header>
 
             <Dialog.Message>
-              Êtes-vous sûr de vouloir supprimer{" "}
-              <strong className="text-body-emphasis">
-                {getAnimalDisplayName(animal)}
-              </strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
+              À utiliser pour une fiche créée par erreur. Toutes les
+              informations et les photos seront supprimées, c’est définitif.
             </Dialog.Message>
+
+            <Dialog.Alternative
+              action={
+                <Action asChild variant="secondary">
+                  <BaseLink
+                    to={Routes.animals.id(animal.id).edit.situation.toString()}
+                  >
+                    Changer la situation
+                  </BaseLink>
+                </Action>
+              }
+            >
+              <strong className="text-body-emphasis">
+                {animal.gender === Gender.FEMALE
+                  ? "Elle a quitté l’association ?"
+                  : "Il a quitté l’association ?"}
+              </strong>
+              <br />
+              Mieux vaut changer sa situation.
+            </Dialog.Alternative>
 
             <Dialog.Actions>
               <Dialog.CloseAction>Annuler</Dialog.CloseAction>

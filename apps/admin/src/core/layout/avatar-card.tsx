@@ -6,7 +6,7 @@ import { createCloudinaryUrl } from "#i/core/data-display/image.js"
 import { Card } from "#i/core/layout/card.js"
 
 export function AvatarCard({ children }: { children?: React.ReactNode }) {
-  return <Card>{children}</Card>
+  return <Card className="overflow-clip">{children}</Card>
 }
 
 AvatarCard.BackgroundImage = function AvatarCardBackgroundImage({

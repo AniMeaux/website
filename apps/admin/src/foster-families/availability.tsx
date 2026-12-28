@@ -1,8 +1,8 @@
-import { cn } from "@animeaux/core"
+import type { FosterFamily } from "@animeaux/prisma"
 import { FosterFamilyAvailability } from "@animeaux/prisma"
-import type { Except } from "type-fest"
 
-import { Icon } from "#i/generated/icon.js"
+import type { StatusColor } from "#i/core/data-display/status.js"
+import { Status, StatusDot } from "#i/core/data-display/status.js"
 
 export const AVAILABILITY_TRANSLATION: Record<
   FosterFamilyAvailability,
@@ -21,25 +21,49 @@ export const SORTED_AVAILABILITIES = [
 
 export function AvailabilityIcon({
   availability,
-  className,
-  ...props
-}: Except<React.ComponentPropsWithoutRef<typeof Icon>, "href"> & {
+}: {
   availability: FosterFamilyAvailability
 }) {
+  return <StatusDot color={AVAILABILITY_COLOR[availability]} />
+}
+
+export function FosterFamilyStatus({
+  fosterFamily,
+  className,
+}: {
+  fosterFamily: Pick<FosterFamily, "availability" | "isArchived" | "isBanned">
+  className?: string
+}) {
+  if (fosterFamily.isBanned) {
+    return (
+      <Status color="red" className={className}>
+        Bannie
+      </Status>
+    )
+  }
+
+  if (fosterFamily.isArchived) {
+    return (
+      <Status color="grey" className={className}>
+        Archivée
+      </Status>
+    )
+  }
+
   return (
-    <Icon
-      {...props}
-      href="icon-status-solid"
-      className={cn(ICON_CLASS_NAMES_BY_AVAILABILITY[availability], className)}
-    />
+    <Status
+      color={AVAILABILITY_COLOR[fosterFamily.availability]}
+      className={className}
+    >
+      {fosterFamily.availability === FosterFamilyAvailability.UNKNOWN
+        ? "Disponibilité inconnue"
+        : AVAILABILITY_TRANSLATION[fosterFamily.availability]}
+    </Status>
   )
 }
 
-const ICON_CLASS_NAMES_BY_AVAILABILITY: Record<
-  FosterFamilyAvailability,
-  string
-> = {
-  [FosterFamilyAvailability.AVAILABLE]: cn("text-texte-succes"),
-  [FosterFamilyAvailability.UNAVAILABLE]: cn("text-texte-danger"),
-  [FosterFamilyAvailability.UNKNOWN]: cn("text-charte-marine"),
+const AVAILABILITY_COLOR: Record<FosterFamilyAvailability, StatusColor> = {
+  [FosterFamilyAvailability.AVAILABLE]: "green",
+  [FosterFamilyAvailability.UNAVAILABLE]: "red",
+  [FosterFamilyAvailability.UNKNOWN]: "grey",
 }

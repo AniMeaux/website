@@ -141,7 +141,7 @@ function SmallComboboxLayout({
         )}
       </header>
 
-      <Card>
+      <Card className="mx-3 mb-3">
         <Card.Content>{list}</Card.Content>
       </Card>
     </div>

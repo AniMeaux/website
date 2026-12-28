@@ -14,7 +14,7 @@ export function ApplicationItem({ application }: { application: Application }) {
   return (
     <BaseLink
       to={Routes.show.applications.id(application.id).toString()}
-      className="col-span-full grid min-h-10 grid-cols-subgrid items-center rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
+      className="col-span-full grid min-h-10 grid-cols-subgrid items-center border-t border-bordure-ligne px-1 py-2 first:border-t-0 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <ApplicationStatusIcon status={application.status} className="icon-5" />
 

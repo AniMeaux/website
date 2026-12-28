@@ -21,7 +21,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <SortAndFiltersAction totalCount={totalCount}>
           <ActivityFilters users={users} />
         </SortAndFiltersAction>

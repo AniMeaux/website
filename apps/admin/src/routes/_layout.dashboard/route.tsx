@@ -20,7 +20,7 @@ export const meta: MetaFunction = () => {
 export default function Route() {
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <section className="grid grid-cols-1 gap-2 empty:hidden md:grid-cols-3 md:gap-5">
           <CardAnimalsToVaccinate />
           <CardAnimalsToSterilize />

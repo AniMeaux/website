@@ -1,4 +1,3 @@
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import type { MetaFunction } from "@remix-run/react"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 
@@ -10,8 +9,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
-import { Icon } from "#i/generated/icon.js"
-import { Spacing } from "#i/generated/theme.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 
 import type { action } from "./action.server.js"
 import { CardApplicationList } from "./card-application-list.js"
@@ -41,7 +39,7 @@ export default function Route() {
     <>
       <Header />
 
-      <PageLayout.Content className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
         <div className="grid grid-cols-1 gap-2 md:col-start-2 md:row-start-1 md:gap-5">
           <CardSituation />
           <CardDetails />
@@ -73,33 +71,11 @@ function Header() {
           </BaseLink>
         </Action>
 
-        <MoreMenu />
+        <MoreMenu>
+          <MenuItemDelete />
+        </MoreMenu>
       </div>
     </PageLayout.Header.Root>
-  )
-}
-
-function MoreMenu() {
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <Action isIconOnly variant="soft">
-          <Action.Icon href="icon-ellipsis-solid" />
-        </Action>
-      </DropdownMenu.Trigger>
-
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          side="bottom"
-          align="end"
-          sideOffset={Spacing.unitPx * 2}
-          collisionPadding={Spacing.unitPx * 2}
-          className="z-20 grid w-50 grid-cols-1 gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-sm -out-translate-y-5 out-opacity-0 data-opened:animate-enter data-closed:animate-exit"
-        >
-          <MenuItemDelete />
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
   )
 }
 
@@ -110,19 +86,9 @@ function MenuItemDelete() {
   const canDeleted = applicationTotalCount === 0 && exhibitorTotalCount === 0
 
   return (
-    <Dialog>
-      <DropdownMenu.Item onSelect={(event) => event.preventDefault()} asChild>
-        <Dialog.Trigger className="grid grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-danger transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme">
-          <span className="flex size-10 items-center justify-center icon-5">
-            <Icon href="icon-trash-solid" />
-          </span>
-
-          <span className="text-body-emphasis">Supprimer</span>
-        </Dialog.Trigger>
-      </DropdownMenu.Item>
-
+    <MoreMenu.DeleteItem>
       {canDeleted ? <DialogContentDelete /> : <DialogContentCannotDelete />}
-    </Dialog>
+    </MoreMenu.DeleteItem>
   )
 }
 

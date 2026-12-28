@@ -1,5 +1,4 @@
 import { getCompleteLocation, joinReactNodes } from "@animeaux/core"
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import type { SerializeFrom } from "@remix-run/node"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 import { DateTime } from "luxon"
@@ -13,8 +12,8 @@ import { Card } from "#i/core/layout/card.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Routes } from "#i/core/navigation.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { Icon } from "#i/generated/icon.js"
-import { Spacing } from "#i/generated/theme.js"
 import { InvoiceIcon } from "#i/show/invoice/icon.js"
 import { InvoiceStatus } from "#i/show/invoice/status.js"
 
@@ -114,89 +113,46 @@ function InvoiceListItem({
         </ItemList>
       </div>
 
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild>
-          <Action isIconOnly variant="soft">
-            <Action.Icon href="icon-ellipsis-solid" />
-          </Action>
-        </DropdownMenu.Trigger>
+      <MoreMenu>
+        <MoreMenu.EditItem
+          to={Routes.show.exhibitors
+            .id(exhibitorId)
+            .invoice.id(invoice.id)
+            .edit.toString()}
+        />
+        <MoreMenu.DeleteItem>
+          <Dialog.Content variant="alert">
+            <Dialog.Header>Supprimer {invoice.number}</Dialog.Header>
 
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content
-            side="bottom"
-            align="end"
-            sideOffset={Spacing.unitPx * 2}
-            collisionPadding={Spacing.unitPx * 2}
-            className="z-20 grid w-50 grid-cols-1 gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-sm -out-translate-y-5 out-opacity-0 data-opened:animate-enter data-closed:animate-exit"
-          >
-            <DropdownMenu.Item asChild>
-              <BaseLink
-                to={Routes.show.exhibitors
-                  .id(exhibitorId)
-                  .invoice.id(invoice.id)
-                  .edit.toString()}
-                className="grid grid-cols-auto-fr items-center rounded-2 pr-3 text-texte-secondaire transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme"
-              >
-                <span className="flex size-10 items-center justify-center icon-5">
-                  <Icon href="icon-pen-solid" />
-                </span>
+            <Dialog.Message>
+              Êtes-vous sûr de vouloir supprimer{" "}
+              <strong className="text-body-emphasis">{invoice.number}</strong>
+              {" "}?
+              <br />
+              L’action est irréversible.
+            </Dialog.Message>
 
-                <span className="text-body-emphasis">Modifier</span>
-              </BaseLink>
-            </DropdownMenu.Item>
+            <Dialog.Actions>
+              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
-            <hr className="border-t border-bordure-ligne" />
+              <fetcher.Form method="DELETE" className="flex">
+                <input
+                  type="hidden"
+                  name="intent"
+                  value={ActionIntent.deleteInvoice}
+                />
 
-            <Dialog>
-              <DropdownMenu.Item
-                onSelect={(event) => event.preventDefault()}
-                asChild
-              >
-                <Dialog.Trigger className="grid grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-danger transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme">
-                  <span className="flex size-10 items-center justify-center icon-5">
-                    <Icon href="icon-trash-solid" />
-                  </span>
+                <input type="hidden" name="invoiceId" value={invoice.id} />
 
-                  <span className="text-body-emphasis">Supprimer</span>
-                </Dialog.Trigger>
-              </DropdownMenu.Item>
-
-              <Dialog.Content variant="alert">
-                <Dialog.Header>Supprimer {invoice.number}</Dialog.Header>
-
-                <Dialog.Message>
-                  Êtes-vous sûr de vouloir supprimer{" "}
-                  <strong className="text-body-emphasis">
-                    {invoice.number}
-                  </strong>
-                  {" "}?
-                  <br />
-                  L’action est irréversible.
-                </Dialog.Message>
-
-                <Dialog.Actions>
-                  <Dialog.CloseAction>Annuler</Dialog.CloseAction>
-
-                  <fetcher.Form method="DELETE" className="flex">
-                    <input
-                      type="hidden"
-                      name="intent"
-                      value={ActionIntent.deleteInvoice}
-                    />
-
-                    <input type="hidden" name="invoiceId" value={invoice.id} />
-
-                    <Dialog.ConfirmAction type="submit">
-                      Oui, supprimer
-                      <Action.Loader isLoading={fetcher.state !== "idle"} />
-                    </Dialog.ConfirmAction>
-                  </fetcher.Form>
-                </Dialog.Actions>
-              </Dialog.Content>
-            </Dialog>
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
+                <Dialog.ConfirmAction type="submit">
+                  Oui, supprimer
+                  <Action.Loader isLoading={fetcher.state !== "idle"} />
+                </Dialog.ConfirmAction>
+              </fetcher.Form>
+            </Dialog.Actions>
+          </Dialog.Content>
+        </MoreMenu.DeleteItem>
+      </MoreMenu>
     </div>
   )
 }

@@ -17,7 +17,7 @@ export function SortAndFiltersAction({
 
   return (
     <Dialog.Root>
-      <div className="flex flex-col px-safe-4 md:hidden">
+      <div className="flex flex-col md:hidden">
         <Dialog.Trigger asChild>
           <Action variant="secondary">
             <Action.Icon href="icon-filter-solid" />
@@ -32,7 +32,7 @@ export function SortAndFiltersAction({
             // Use absolute instead of fixed to avoid performances issues when
             // mobile browser's height change due to scroll.
             "absolute",
-            "inset-0 z-30 overscroll-none bg-charte-marine/20",
+            "inset-0 z-30 overscroll-none bg-charte-marine/45",
           )}
         />
 
@@ -49,7 +49,7 @@ export function SortAndFiltersAction({
             </Dialog.Close>
           </header>
 
-          <Card>
+          <Card className="mx-3">
             <Card.Content>{children}</Card.Content>
           </Card>
 

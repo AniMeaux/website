@@ -28,6 +28,7 @@ import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { EventAvatar } from "#i/events/avatar.js"
+import { ActionFormData } from "#i/events/form.js"
 import { Icon } from "#i/generated/icon.js"
 
 const ParamsSchema = zu.object({
@@ -116,7 +117,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         {!event.isVisible ? (
           <BlockHelper variant="warning" icon="icon-eye-slash-solid">
             L’évènement n’est pas visible.
@@ -262,15 +263,36 @@ function ActionCard() {
           </Dialog.Trigger>
 
           <Dialog.Content variant="alert">
-            <Dialog.Header>Supprimer {event.title}</Dialog.Header>
+            <Dialog.Header>Supprimer cet évènement ?</Dialog.Header>
 
             <Dialog.Message>
-              Êtes-vous sûr de vouloir supprimer{" "}
-              <strong className="text-body-emphasis">{event.title}</strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
+              « <strong className="text-body-emphasis">{event.title}</strong> »
+              disparaîtra de l’application
+              {event.isVisible ? " et du site" : null}, c’est définitif.
             </Dialog.Message>
+
+            {event.isVisible ? (
+              <Dialog.Alternative
+                action={
+                  <Action asChild variant="secondary">
+                    <BaseLink
+                      to={{
+                        pathname: Routes.events.id(event.id).edit.toString(),
+                        hash: ActionFormData.keys.isDraft,
+                      }}
+                    >
+                      Le modifier
+                    </BaseLink>
+                  </Action>
+                }
+              >
+                <strong className="text-body-emphasis">
+                  Pour le cacher seulement ?
+                </strong>
+                <br />
+                Mieux vaut le passer en brouillon.
+              </Dialog.Alternative>
+            ) : null}
 
             <Dialog.Actions>
               <Dialog.CloseAction>Annuler</Dialog.CloseAction>

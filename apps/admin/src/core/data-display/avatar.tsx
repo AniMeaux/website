@@ -23,10 +23,11 @@ export const Avatar = forwardRef<
     React.ComponentPropsWithoutRef<typeof Primitive.span>,
     {
       color?: AvatarColor
+      isRound?: boolean
       size: AvatarSize
     }
   >
->(function Avatar({ color, size, className, ...props }, ref) {
+>(function Avatar({ color, isRound = false, size, className, ...props }, ref) {
   return (
     <Primitive.span
       {...props}
@@ -34,6 +35,7 @@ export const Avatar = forwardRef<
       className={cn(
         "inline-flex items-center justify-center leading-none font-semibold",
         CLASS_NAME_BY_SIZE[size],
+        isRound ? "rounded-full" : RADIUS_CLASS_NAME_BY_SIZE[size],
         color != null ? CLASS_NAME_BY_COLOR[color] : undefined,
         className,
       )}
@@ -42,9 +44,15 @@ export const Avatar = forwardRef<
 })
 
 const CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
-  sm: cn("size-5 rounded-2 icon-3.5"),
-  md: cn("size-10 rounded-2 icon-7"),
-  lg: cn("size-20 rounded-3 icon-14"),
+  sm: cn("size-5 icon-3.5"),
+  md: cn("size-10 icon-7"),
+  lg: cn("size-20 icon-14"),
+}
+
+const RADIUS_CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
+  sm: cn("rounded-2"),
+  md: cn("rounded-2"),
+  lg: cn("rounded-3"),
 }
 
 const CLASS_NAME_BY_COLOR: Record<AvatarColor, string> = {

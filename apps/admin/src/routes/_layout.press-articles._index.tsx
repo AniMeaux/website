@@ -25,6 +25,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
@@ -176,15 +177,12 @@ function PressArticleItem({
   const fetcher = useFetcher<typeof action>()
 
   return (
-    <BaseLink
-      shouldOpenInNewTarget
-      to={pressArticle.url}
-      className={cn(
-        "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
-        className,
-      )}
-    >
-      <span className="relative flex flex-col">
+    <div className={cn("relative flex flex-col", className)}>
+      <BaseLink
+        shouldOpenInNewTarget
+        to={pressArticle.url}
+        className="flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3"
+      >
         {pressArticle.image === null ? (
           <DynamicImage
             loading={imageLoading}
@@ -203,60 +201,50 @@ function PressArticleItem({
           />
         )}
 
-        <Dialog>
-          <span
-            role="presentation"
-            onClick={(event) => event.preventDefault()}
-            className="absolute right-1 bottom-1 flex"
-          >
-            <Dialog.Trigger asChild>
-              <Action isIconOnly type="button" variant="floating">
-                <Action.Icon href="icon-trash-solid" />
-              </Action>
-            </Dialog.Trigger>
-          </span>
+        <div className="flex flex-col">
+          <p className="text-caption-default text-texte-secondaire">
+            {DateTime.fromISO(pressArticle.publicationDate).toLocaleString(
+              DateTime.DATE_MED,
+            )}
+            {" • "}
+            {pressArticle.publisherName}
+          </p>
 
-          <Dialog.Content variant="alert">
-            <Dialog.Header>Retirer l’article de presse</Dialog.Header>
+          <p className="text-body-default">{pressArticle.title}</p>
+        </div>
+      </BaseLink>
 
-            <Dialog.Message>
-              Êtes-vous sûr de vouloir retirer{" "}
-              <strong className="text-body-emphasis">
-                {pressArticle.title}
-              </strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
-            </Dialog.Message>
+      <div className="absolute top-2 right-2 flex md:top-4 md:right-4">
+        <MoreMenu label={`Actions pour ${pressArticle.title}`}>
+          <MoreMenu.DeleteItem label="Retirer">
+            <Dialog.Content variant="alert">
+              <Dialog.Header>Retirer cet article de presse ?</Dialog.Header>
 
-            <Dialog.Actions>
-              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+              <Dialog.Message>
+                «{" "}
+                <strong className="text-body-emphasis">
+                  {pressArticle.title}
+                </strong>{" "}
+                » ne sera plus listé, c’est définitif.
+              </Dialog.Message>
 
-              <fetcher.Form method="DELETE" className="flex">
-                <Dialog.ConfirmAction
-                  type="submit"
-                  name={DeleteActionFormData.keys.id}
-                  value={pressArticle.id}
-                >
-                  Oui, retirer
-                </Dialog.ConfirmAction>
-              </fetcher.Form>
-            </Dialog.Actions>
-          </Dialog.Content>
-        </Dialog>
-      </span>
+              <Dialog.Actions>
+                <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
-      <div className="flex flex-col">
-        <p className="text-caption-default text-texte-secondaire">
-          {DateTime.fromISO(pressArticle.publicationDate).toLocaleString(
-            DateTime.DATE_MED,
-          )}
-          {" • "}
-          {pressArticle.publisherName}
-        </p>
-
-        <p className="text-body-default">{pressArticle.title}</p>
+                <fetcher.Form method="DELETE" className="flex">
+                  <Dialog.ConfirmAction
+                    type="submit"
+                    name={DeleteActionFormData.keys.id}
+                    value={pressArticle.id}
+                  >
+                    Oui, retirer
+                  </Dialog.ConfirmAction>
+                </fetcher.Form>
+              </Dialog.Actions>
+            </Dialog.Content>
+          </MoreMenu.DeleteItem>
+        </MoreMenu>
       </div>
-    </BaseLink>
+    </div>
   )
 }

@@ -8,7 +8,7 @@ export function Card({
   className?: string
 }) {
   return (
-    <section className={cn(className, "flex flex-col bg-fond-blanc")}>
+    <section className={cn(className, "flex flex-col rounded-4 bg-fond-blanc")}>
       {children}
     </section>
   )
@@ -27,7 +27,7 @@ Card.Header = function CardHeader({
     <header
       className={cn(
         className,
-        "flex flex-none bg-fond-blanc px-4 py-5 md:px-5",
+        "flex flex-none px-4 py-5 md:px-5",
         isVertical ? "flex-col gap-2" : "items-center gap-2 md:gap-5",
       )}
     >
@@ -84,7 +84,7 @@ Card.Footer = function CardFooter({
     <footer
       className={cn(
         className,
-        "flex flex-none gap-2 bg-fond-blanc px-4 py-5 md:gap-5 md:px-5",
+        "flex flex-none gap-2 px-4 py-5 md:gap-5 md:px-5",
       )}
     >
       {children}

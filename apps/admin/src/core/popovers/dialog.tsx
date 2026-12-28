@@ -47,7 +47,7 @@ Dialog.Content = function DialogContent({
             // Explained just above.
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
-            className="flex w-full flex-col gap-5 rounded-3 bg-fond-blanc p-5 shadow-popover-md focus-visible:focus-ring"
+            className="flex w-full flex-col gap-4 rounded-4 bg-fond-blanc p-6 shadow-popover-md focus-visible:focus-ring"
           >
             {children}
           </div>
@@ -98,6 +98,22 @@ Dialog.Message = function DialogMessage({
   return <p>{children}</p>
 }
 
+/** Suggests something less definitive than the action being confirmed. */
+Dialog.Alternative = function DialogAlternative({
+  action,
+  children,
+}: {
+  action: React.ReactNode
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-3 bg-doux-jaune px-3 py-2">
+      <p className="flex-1 basis-50">{children}</p>
+      {action}
+    </div>
+  )
+}
+
 Dialog.Actions = function DialogActions({
   children,
 }: {
@@ -112,12 +128,14 @@ Dialog.Actions = function DialogActions({
 
 Dialog.CloseAction = function DialogCloseAction({
   children,
+  onClick,
 }: {
   children?: React.ReactNode
+  onClick?: React.MouseEventHandler<HTMLButtonElement>
 }) {
   return (
     <RadixDialog.Close asChild>
-      <Action type="button" variant="secondary">
+      <Action type="button" variant="secondary" onClick={onClick}>
         {children}
       </Action>
     </RadixDialog.Close>

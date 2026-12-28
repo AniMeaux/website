@@ -80,7 +80,7 @@ export default function Route() {
   const { totalCount, standSizes } = useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Content className="grid grid-cols-1 gap-2">
+    <PageLayout.Content className="grid grid-cols-1 gap-3">
       <SortAndFiltersAction hasSort totalCount={totalCount}>
         <ApplicationFilters standSizes={standSizes} />
       </SortAndFiltersAction>

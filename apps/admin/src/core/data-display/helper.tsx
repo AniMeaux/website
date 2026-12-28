@@ -17,7 +17,7 @@ export function BlockHelper({ children, icon, variant }: BlockHelperProps) {
   return (
     <section
       className={cn(
-        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-2 border p-5",
+        "grid grid-flow-col grid-cols-[auto_1fr] items-start gap-2 rounded-4 border p-5",
         VARIANT_CLASS_NAME[variant],
         BLOCK_VARIANT_CLASS_NAME[variant],
       )}

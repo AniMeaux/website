@@ -17,11 +17,11 @@ import { AnimalItem } from "#i/animals/item.js"
 import { AnimalSearchParams } from "#i/animals/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
+import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { ErrorsInlineHelper } from "#i/core/data-display/errors.js"
 import { BlockHelper, InlineHelper } from "#i/core/data-display/helper.js"
-import { ARTICLE_COMPONENTS, Markdown } from "#i/core/data-display/markdown.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError, ReferencedError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
@@ -34,6 +34,7 @@ import { Dialog } from "#i/core/popovers/dialog.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { FosterFamilyStatus } from "#i/foster-families/availability.js"
 import {
   AVATAR_COLOR_BY_AVAILABILITY,
   FosterFamilyAvatar,
@@ -312,7 +313,7 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         {fosterFamily.isBanned ? (
           <BlockHelper variant="warning" icon="icon-ban-solid">
             {fosterFamily.displayName} est actuellement banni.
@@ -325,7 +326,7 @@ export default function Route() {
         ) : null}
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-2 md:hidden">
+        <section className="grid grid-cols-1 gap-3 md:hidden">
           <ContactCard />
           <SituationCard />
           <CommentsCard />
@@ -371,6 +372,8 @@ function HeaderCard() {
           <AvatarCard.FirstLine>
             <h1>{fosterFamily.displayName}</h1>
           </AvatarCard.FirstLine>
+
+          <FosterFamilyStatus fosterFamily={fosterFamily} />
         </AvatarCard.Lines>
 
         <Action asChild variant="text">
@@ -412,9 +415,7 @@ function CommentsCard() {
       </Card.Header>
 
       <Card.Content>
-        <Markdown components={ARTICLE_COMPONENTS}>
-          {fosterFamily.comments}
-        </Markdown>
+        <Comment>{fosterFamily.comments}</Comment>
       </Card.Content>
     </Card>
   )
@@ -499,6 +500,7 @@ function FosterAnimalsCard() {
 
 function ActionsCard() {
   const { fosterFamily } = useLoaderData<typeof loader>()
+  const [isArchiveDialogOpened, setIsArchiveDialogOpened] = useState(false)
 
   return (
     <Card>
@@ -509,8 +511,13 @@ function ActionsCard() {
       <Card.Content>
         <div className="flex flex-col gap-2">
           <ActionBan />
-          {!fosterFamily.isBanned ? <ActionArchive /> : null}
-          <ActionDelete />
+          {!fosterFamily.isBanned ? (
+            <ActionArchive
+              isDialogOpened={isArchiveDialogOpened}
+              setIsDialogOpened={setIsArchiveDialogOpened}
+            />
+          ) : null}
+          <ActionDelete onArchive={() => setIsArchiveDialogOpened(true)} />
         </div>
       </Card.Content>
     </Card>
@@ -579,17 +586,22 @@ function ActionBan() {
   )
 }
 
-function ActionArchive() {
+function ActionArchive({
+  isDialogOpened,
+  setIsDialogOpened,
+}: {
+  isDialogOpened: boolean
+  setIsDialogOpened: React.Dispatch<boolean>
+}) {
   const { fosterFamily } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
-  const [isDialogOpened, setIsDialogOpened] = useState(false)
 
   const done = fetcher.state === "idle" && fetcher.data != null
   useEffect(() => {
     if (done) {
       setIsDialogOpened(false)
     }
-  }, [done])
+  }, [done, setIsDialogOpened])
 
   return (
     <Dialog open={isDialogOpened} onOpenChange={setIsDialogOpened}>
@@ -641,9 +653,10 @@ function ActionArchive() {
   )
 }
 
-function ActionDelete() {
+function ActionDelete({ onArchive }: { onArchive: () => void }) {
   const { fosterFamily, fosterAnimalCount } = useLoaderData<typeof loader>()
   const canDelete = fosterAnimalCount === 0
+  const canArchive = !fosterFamily.isBanned && !fosterFamily.isArchived
   const fetcher = useFetcher<typeof action>()
   const [isHelperVisible, setIsHelperVisible] = useState(false)
 
@@ -682,17 +695,27 @@ function ActionDelete() {
         </Dialog.Trigger>
 
         <Dialog.Content variant="alert">
-          <Dialog.Header>Supprimer {fosterFamily.displayName}</Dialog.Header>
+          <Dialog.Header>Supprimer {fosterFamily.displayName} ?</Dialog.Header>
 
           <Dialog.Message>
-            Êtes-vous sûr de vouloir supprimer{" "}
-            <strong className="text-body-emphasis">
-              {fosterFamily.displayName}
-            </strong>
-            {" "}?
-            <br />
-            L’action est irréversible.
+            À utiliser pour une fiche créée par erreur, c’est définitif.
           </Dialog.Message>
+
+          {canArchive ? (
+            <Dialog.Alternative
+              action={
+                <Dialog.CloseAction onClick={onArchive}>
+                  Archiver plutôt
+                </Dialog.CloseAction>
+              }
+            >
+              <strong className="text-body-emphasis">
+                Elle arrête d’accueillir ?
+              </strong>
+              <br />
+              Mieux vaut archiver sa fiche.
+            </Dialog.Alternative>
+          ) : null}
 
           <ErrorsInlineHelper errors={fetcher.data?.errors} />
 
