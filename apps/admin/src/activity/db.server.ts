@@ -225,7 +225,14 @@ export namespace Activity {
 
   type DiffableObject = Record<string, DiffableValue>
 
-  type DiffableValue = string | number | boolean | Date | DiffableArray | null
+  type DiffableValue =
+    | string
+    | number
+    | boolean
+    | Date
+    | DiffableArray
+    | { [key: string]: DiffableValue }
+    | null
 
   type DiffableArray = DiffableValue[]
 }

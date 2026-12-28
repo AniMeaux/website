@@ -1,11 +1,23 @@
 import type {
   FosterFamily,
+  FosterFamilyAge,
+  FosterFamilyAnimal,
+  FosterFamilyCare,
+  FosterFamilyDuration,
   FosterFamilyGarden,
   FosterFamilyHousing,
   FosterFamilyPreVisitType,
+  FosterFamilyTemperament,
+  FosterFamilyType,
+  Gender,
+} from "@animeaux/prisma/server"
+import {
+  FosterFamilyAnswer,
+  FosterFamilyAvailability,
+  Prisma,
+  ScreeningResult,
   Species,
 } from "@animeaux/prisma/server"
-import { FosterFamilyAvailability, Prisma } from "@animeaux/prisma/server"
 import type { SearchParamsIO } from "@animeaux/search-params-io"
 import { DateTime } from "luxon"
 
@@ -20,16 +32,49 @@ import {
 } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
+import type { CatAndDogCount } from "#i/foster-families/capacity.js"
+import { CAPACITY_SPECIES } from "#i/foster-families/capacity.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
 import {
   FosterFamilyEmergencies,
   FosterFamilyTab,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
+import { isYoungChildBirthYear } from "#i/foster-families/young-children.js"
 
 export class ArchiveBannedFosterFamilyError extends Error {}
+export class MissingFamilyAnimalError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
+export class MissingYoungChildError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
+
+const FAMILY_ANIMAL_SELECT = {
+  birthYear: true,
+  gender: true,
+  isSterilized: true,
+  isVaccinated: true,
+  screeningFelv: true,
+  screeningFiv: true,
+  species: true,
+} satisfies Prisma.FosterFamilyAnimalSelect
+
+/** Always the same order, so unchanged animals are not seen as changed. */
+export const FAMILY_ANIMALS_ARGS = {
+  orderBy: [
+    { species: "asc" },
+    { birthYear: "asc" },
+    { gender: "asc" },
+    { isSterilized: "asc" },
+    { isVaccinated: "asc" },
+    { screeningFiv: "asc" },
+    { screeningFelv: "asc" },
+  ],
+  select: FAMILY_ANIMAL_SELECT,
+} satisfies Prisma.FosterFamily$familyAnimalsArgs
+
+const INCLUDE_FAMILY_ANIMALS = {
+  familyAnimals: FAMILY_ANIMALS_ARGS,
+} satisfies Prisma.FosterFamilyInclude
 
 export class FosterFamilyDbDelegate {
   async fuzzySearch<T extends Prisma.FosterFamilySelect>(
@@ -71,6 +116,39 @@ export class FosterFamilyDbDelegate {
     }>[]
   }
 
+  async getCatAndDogCounts(
+    fosterFamilyIds: FosterFamily["id"][],
+  ): Promise<Map<FosterFamily["id"], CatAndDogCount>> {
+    const where = {
+      fosterFamilyId: { in: fosterFamilyIds },
+      species: { in: CAPACITY_SPECIES },
+    }
+
+    const [fostered, owned] = await Promise.all([
+      prisma.animal.groupBy({
+        by: ["fosterFamilyId"],
+        where,
+        _count: { _all: true },
+      }),
+
+      prisma.fosterFamilyAnimal.groupBy({
+        by: ["fosterFamilyId"],
+        where,
+        _count: { _all: true },
+      }),
+    ])
+
+    const getCount = (groups: typeof fostered | typeof owned, id: string) =>
+      groups.find((group) => group.fosterFamilyId === id)?._count._all ?? 0
+
+    return new Map(
+      fosterFamilyIds.map((id) => [
+        id,
+        { fostered: getCount(fostered, id), owned: getCount(owned, id) },
+      ]),
+    )
+  }
+
   async delete(
     fosterFamilyId: FosterFamily["id"],
     currentUser: { id: string },
@@ -78,6 +156,7 @@ export class FosterFamilyDbDelegate {
     try {
       const fosterFamily = await prisma.fosterFamily.delete({
         where: { id: fosterFamilyId },
+        include: INCLUDE_FAMILY_ANIMALS,
       })
 
       await Activity.create({
@@ -112,6 +191,7 @@ export class FosterFamilyDbDelegate {
     await prisma.$transaction(async (prisma) => {
       const currentFosterFamily = await prisma.fosterFamily.findUnique({
         where: { id },
+        include: INCLUDE_FAMILY_ANIMALS,
       })
 
       if (currentFosterFamily == null) {
@@ -121,10 +201,19 @@ export class FosterFamilyDbDelegate {
       this.#normalizeUpdate(data, currentFosterFamily)
       this.#validateUpdate(data, currentFosterFamily)
 
+      const { familyAnimals, ...fosterFamilyData } = data
+
       try {
         const newFosterFamily = await prisma.fosterFamily.update({
           where: { id },
-          data,
+          data: {
+            ...fosterFamilyData,
+            familyAnimals:
+              familyAnimals == null
+                ? undefined
+                : { deleteMany: {}, create: familyAnimals },
+          },
+          include: INCLUDE_FAMILY_ANIMALS,
         })
 
         await Activity.create({
@@ -183,6 +272,57 @@ export class FosterFamilyDbDelegate {
     ) {
       data.preVisitType = null
     }
+
+    this.#normalizeHousehold(data)
+  }
+
+  #normalizeHousehold(data: DataCreate | DataUpdate) {
+    if (data.hasYoungChildren != null) {
+      data.youngChildrenBirthYears =
+        data.hasYoungChildren === FosterFamilyAnswer.YES
+          ? (data.youngChildrenBirthYears ?? [])
+              .filter(isYoungChildBirthYear)
+              .sort((a, b) => a - b)
+          : []
+    }
+
+    if (data.hasFamilyAnimals != null) {
+      data.familyAnimals =
+        data.hasFamilyAnimals === FosterFamilyAnswer.YES
+          ? (data.familyAnimals ?? []).map((animal) =>
+              animal.species === Species.CAT
+                ? animal
+                : {
+                    ...animal,
+                    screeningFelv: ScreeningResult.UNKNOWN,
+                    screeningFiv: ScreeningResult.UNKNOWN,
+                  },
+            )
+          : []
+
+      // The species are only chosen by hand while the animals are unknown.
+      if (data.hasFamilyAnimals !== FosterFamilyAnswer.UNKNOWN) {
+        data.speciesAlreadyPresent = Array.from(
+          new Set(data.familyAnimals.map((animal) => animal.species)),
+        )
+      }
+    }
+  }
+
+  #validateHousehold(data: DataCreate | DataUpdate) {
+    if (
+      data.hasYoungChildren === FosterFamilyAnswer.YES &&
+      data.youngChildrenBirthYears?.length === 0
+    ) {
+      throw new MissingYoungChildError()
+    }
+
+    if (
+      data.hasFamilyAnimals === FosterFamilyAnswer.YES &&
+      data.familyAnimals?.length === 0
+    ) {
+      throw new MissingFamilyAnimalError()
+    }
   }
 
   #validateUpdate(
@@ -215,6 +355,8 @@ export class FosterFamilyDbDelegate {
         throw new InvalidAvailabilityDateError()
       }
     }
+
+    this.#validateHousehold(newData)
   }
 
   async create(data: DataCreate, currentUser: { id: string }) {
@@ -222,7 +364,10 @@ export class FosterFamilyDbDelegate {
     this.#validateCreate(data)
 
     try {
-      const fosterFamily = await prisma.fosterFamily.create({ data })
+      const fosterFamily = await prisma.fosterFamily.create({
+        data: { ...data, familyAnimals: { create: data.familyAnimals } },
+        include: INCLUDE_FAMILY_ANIMALS,
+      })
 
       await Activity.create({
         currentUser,
@@ -258,6 +403,8 @@ export class FosterFamilyDbDelegate {
     ) {
       data.preVisitType = null
     }
+
+    this.#normalizeHousehold(data)
   }
 
   #validateCreate(data: DataCreate) {
@@ -273,6 +420,8 @@ export class FosterFamilyDbDelegate {
         throw new InvalidAvailabilityDateError()
       }
     }
+
+    this.#validateHousehold(data)
   }
 
   async createFindManyParams(
@@ -315,6 +464,57 @@ export class FosterFamilyDbDelegate {
         OR: Array.from(searchParams.emergencies).map(
           (emergencies) => FOSTER_FAMILY_EMERGENCIES_WHERE[emergencies],
         ),
+      })
+    }
+
+    // The foster family must accept everything that is searched.
+    if (searchParams.agesToHost.size > 0) {
+      where.push({
+        agesToHost: { hasEvery: Array.from(searchParams.agesToHost) },
+      })
+    }
+
+    if (searchParams.gendersToHost.size > 0) {
+      where.push({
+        gendersToHost: { hasEvery: Array.from(searchParams.gendersToHost) },
+      })
+    }
+
+    if (searchParams.temperamentsToHost.size > 0) {
+      where.push({
+        temperamentsToHost: {
+          hasEvery: Array.from(searchParams.temperamentsToHost),
+        },
+      })
+    }
+
+    if (searchParams.careToProvide.size > 0) {
+      where.push({
+        careToProvide: { hasEvery: Array.from(searchParams.careToProvide) },
+      })
+    }
+
+    if (searchParams.durationsToHost.size > 0) {
+      where.push({
+        durationsToHost: {
+          hasEvery: Array.from(searchParams.durationsToHost),
+        },
+      })
+    }
+
+    if (searchParams.type.size > 0) {
+      where.push({ type: { in: Array.from(searchParams.type) } })
+    }
+
+    if (searchParams.hasYoungChildren.size > 0) {
+      where.push({
+        hasYoungChildren: { in: Array.from(searchParams.hasYoungChildren) },
+      })
+    }
+
+    if (searchParams.hasVehicle.size > 0) {
+      where.push({
+        hasVehicle: { in: Array.from(searchParams.hasVehicle) },
       })
     }
 
@@ -414,7 +614,31 @@ export class FosterFamilyDbDelegate {
   }
 }
 
-type DataCreate = {
+type FamilyAnimalData = Pick<
+  FosterFamilyAnimal,
+  keyof typeof FAMILY_ANIMAL_SELECT
+>
+
+type HouseholdData = {
+  agesToHost: FosterFamilyAge[]
+  careToProvide: FosterFamilyCare[]
+  durationsToHost: FosterFamilyDuration[]
+  familyAnimals: FamilyAnimalData[]
+  gendersToHost: Gender[]
+  hasBalcony: FosterFamilyAnswer
+  hasFamilyAnimals: FosterFamilyAnswer
+  hasSecuredWindows: FosterFamilyAnswer
+  hasSupplyAccess: FosterFamilyAnswer
+  hasVehicle: FosterFamilyAnswer
+  hasVetAccess: FosterFamilyAnswer
+  hasYoungChildren: FosterFamilyAnswer
+  surface: number | null
+  temperamentsToHost: FosterFamilyTemperament[]
+  type: FosterFamilyType
+  youngChildrenBirthYears: number[]
+}
+
+type DataCreate = HouseholdData & {
   address: string
   availability: FosterFamilyAvailability
   availabilityExpirationDate: Date | null
@@ -435,7 +659,7 @@ type DataCreate = {
   zipCode: string
 }
 
-type DataUpdate = {
+type DataUpdate = Partial<HouseholdData> & {
   address?: string
   availability?: FosterFamilyAvailability
   availabilityExpirationDate?: Date | null

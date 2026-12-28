@@ -8,11 +8,13 @@ import { EmailAlreadyUsedError, NotFoundError } from "#i/core/errors.server.js"
 import { Routes } from "#i/core/navigation.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { ActionFormDataForUpdate } from "#i/foster-families/action-form-data.js"
 import {
   InvalidAvailabilityDateError,
+  MissingFamilyAnimalError,
   MissingSpeciesToHostError,
+  MissingYoungChildError,
 } from "#i/foster-families/db.server.js"
-import { ActionFormDataForUpdate } from "#i/foster-families/form.js"
 
 import { routeParamsSchema } from "./route-params.js"
 
@@ -45,6 +47,22 @@ export async function action({ request, params }: ActionFunctionArgs) {
       paramsResult.data.id,
       {
         address: formData.data.address,
+        agesToHost: formData.data.agesToHost,
+        careToProvide: formData.data.careToProvide,
+        durationsToHost: formData.data.durationsToHost,
+        familyAnimals: formData.data.familyAnimals,
+        gendersToHost: formData.data.gendersToHost,
+        hasBalcony: formData.data.hasBalcony,
+        hasFamilyAnimals: formData.data.hasFamilyAnimals,
+        hasSecuredWindows: formData.data.hasSecuredWindows,
+        hasSupplyAccess: formData.data.hasSupplyAccess,
+        hasVehicle: formData.data.hasVehicle,
+        hasVetAccess: formData.data.hasVetAccess,
+        hasYoungChildren: formData.data.hasYoungChildren,
+        temperamentsToHost: formData.data.temperamentsToHost,
+        type: formData.data.type,
+        youngChildrenBirthYears: formData.data.youngChildrenBirthYears,
+        surface: formData.data.surface ?? null,
         emergencies:
           formData.data.emergencies ===
           ActionFormDataForUpdate.schema.shape.emergencies.Enum.YES,
@@ -100,6 +118,34 @@ export async function action({ request, params }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               speciesToHost: ["Veuillez choisir au moins une espèces"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof MissingYoungChildError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              youngChildrenBirthYears: ["Veuillez ajouter au moins un enfant"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof MissingFamilyAnimalError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              familyAnimals: ["Veuillez ajouter au moins un animal"],
             },
           },
         },

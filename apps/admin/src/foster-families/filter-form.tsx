@@ -1,6 +1,11 @@
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 
 import {
+  GENDER_ICON,
+  GENDER_TRANSLATION,
+  SORTED_GENDERS,
+} from "#i/animals/gender.js"
+import {
   SORTED_SPECIES,
   SPECIES_ICON,
   SPECIES_TRANSLATION,
@@ -12,6 +17,22 @@ import {
   ToggleInput,
   ToggleInputList,
 } from "#i/core/form-elements/toggle-input.js"
+import {
+  AGE_TO_HOST_ICON,
+  AGE_TO_HOST_TRANSLATION,
+  CARE_TO_PROVIDE_TRANSLATION,
+  DURATION_TO_HOST_TRANSLATION,
+  SORTED_AGES_TO_HOST,
+  SORTED_CARE_TO_PROVIDE,
+  SORTED_DURATIONS_TO_HOST,
+  SORTED_TEMPERAMENTS_TO_HOST,
+  TEMPERAMENT_TO_HOST_TRANSLATION,
+} from "#i/foster-families/acceptance.js"
+import {
+  ANSWER_ICON,
+  ANSWER_TRANSLATION,
+  SORTED_ANSWERS,
+} from "#i/foster-families/answer.js"
 import {
   AVAILABILITY_TRANSLATION,
   AvailabilityIcon,
@@ -32,6 +53,12 @@ import {
   FosterFamilyTabSearchParams,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
+import {
+  SORTED_TYPES,
+  TYPE_ICON,
+  TYPE_TRANSLATION,
+} from "#i/foster-families/type.js"
+import type { IconName } from "#i/generated/icon.js"
 import { Icon } from "#i/generated/icon.js"
 
 export function FosterFamilyFilters({
@@ -242,6 +269,51 @@ export function FosterFamilyFilters({
           </ToggleInputList>
         </Filters.Filter>
 
+        <ChoicesFilter
+          label="Âges acceptés"
+          name={FosterFamilySearchParams.keys.agesToHost}
+          selected={fosterFamilySearchParams.agesToHost}
+          values={SORTED_AGES_TO_HOST}
+          translation={AGE_TO_HOST_TRANSLATION}
+          getIcon={(age) => AGE_TO_HOST_ICON[age]}
+        />
+
+        <ChoicesFilter
+          label="Genres acceptés"
+          name={FosterFamilySearchParams.keys.gendersToHost}
+          selected={fosterFamilySearchParams.gendersToHost}
+          values={SORTED_GENDERS}
+          translation={GENDER_TRANSLATION}
+          getIcon={(gender) => GENDER_ICON[gender].solid}
+        />
+
+        <ChoicesFilter
+          label="Caractères acceptés"
+          name={FosterFamilySearchParams.keys.temperamentsToHost}
+          selected={fosterFamilySearchParams.temperamentsToHost}
+          values={SORTED_TEMPERAMENTS_TO_HOST}
+          translation={TEMPERAMENT_TO_HOST_TRANSLATION}
+          getIcon={() => "icon-paw-solid"}
+        />
+
+        <ChoicesFilter
+          label="Soins possibles"
+          name={FosterFamilySearchParams.keys.careToProvide}
+          selected={fosterFamilySearchParams.careToProvide}
+          values={SORTED_CARE_TO_PROVIDE}
+          translation={CARE_TO_PROVIDE_TRANSLATION}
+          getIcon={() => "icon-stethoscope-solid"}
+        />
+
+        <ChoicesFilter
+          label="Durée d’accueil"
+          name={FosterFamilySearchParams.keys.durationsToHost}
+          selected={fosterFamilySearchParams.durationsToHost}
+          values={SORTED_DURATIONS_TO_HOST}
+          translation={DURATION_TO_HOST_TRANSLATION}
+          getIcon={() => "icon-clock-solid"}
+        />
+
         <Filters.Filter
           value={FosterFamilySearchParams.keys.speciesAlreadyPresent}
           label="Espèces déjà présentes"
@@ -306,7 +378,34 @@ export function FosterFamilyFilters({
           </ToggleInputList>
         </Filters.Filter>
 
+        <ChoicesFilter
+          label="Type de famille d’accueil"
+          name={FosterFamilySearchParams.keys.type}
+          selected={fosterFamilySearchParams.type}
+          values={SORTED_TYPES}
+          translation={TYPE_TRANSLATION}
+          getIcon={(type) => TYPE_ICON[type]}
+        />
+
         <HousingFilter />
+
+        <ChoicesFilter
+          label="Enfants de moins de 6 ans"
+          name={FosterFamilySearchParams.keys.hasYoungChildren}
+          selected={fosterFamilySearchParams.hasYoungChildren}
+          values={SORTED_ANSWERS}
+          translation={ANSWER_TRANSLATION}
+          getIcon={(answer) => ANSWER_ICON[answer]}
+        />
+
+        <ChoicesFilter
+          label="Véhiculée"
+          name={FosterFamilySearchParams.keys.hasVehicle}
+          selected={fosterFamilySearchParams.hasVehicle}
+          values={SORTED_ANSWERS}
+          translation={ANSWER_TRANSLATION}
+          getIcon={(answer) => ANSWER_ICON[answer]}
+        />
 
         <Filters.Filter
           value={FosterFamilySearchParams.keys.zipCode}
@@ -386,6 +485,48 @@ export function FosterFamilyFilters({
         </Filters.Filter>
       </Filters.Content>
     </Filters>
+  )
+}
+
+function ChoicesFilter<TValue extends string>({
+  getIcon,
+  label,
+  name,
+  selected,
+  translation,
+  values,
+}: {
+  getIcon: (value: TValue) => IconName
+  label: string
+  name: string
+  selected: Set<TValue>
+  translation: Record<TValue, string>
+  values: TValue[]
+}) {
+  return (
+    <Filters.Filter
+      value={name}
+      label={label}
+      count={selected.size}
+      hiddenContent={Array.from(selected).map((value) => (
+        <input key={value} type="hidden" name={name} value={value} />
+      ))}
+    >
+      <ToggleInputList>
+        {values.map((value) => (
+          <ToggleInput
+            key={value}
+            type="checkbox"
+            label={translation[value]}
+            name={name}
+            value={value}
+            icon={<Icon href={getIcon(value)} />}
+            checked={selected.has(value)}
+            onChange={() => {}}
+          />
+        ))}
+      </ToggleInputList>
+    </Filters.Filter>
   )
 }
 

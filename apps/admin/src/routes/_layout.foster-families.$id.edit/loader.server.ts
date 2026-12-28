@@ -7,6 +7,7 @@ import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { FAMILY_ANIMALS_ARGS } from "#i/foster-families/db.server.js"
 
 import { routeParamsSchema } from "./route-params.js"
 
@@ -29,6 +30,22 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     where: { id: paramsResult.data.id },
     select: {
       address: true,
+      agesToHost: true,
+      careToProvide: true,
+      durationsToHost: true,
+      gendersToHost: true,
+      hasBalcony: true,
+      hasFamilyAnimals: true,
+      hasSecuredWindows: true,
+      hasSupplyAccess: true,
+      hasVehicle: true,
+      hasVetAccess: true,
+      hasYoungChildren: true,
+      temperamentsToHost: true,
+      type: true,
+      youngChildrenBirthYears: true,
+      surface: true,
+      familyAnimals: FAMILY_ANIMALS_ARGS,
       emergencies: true,
       availability: true,
       availabilityExpirationDate: true,
