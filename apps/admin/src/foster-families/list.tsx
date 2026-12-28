@@ -14,8 +14,6 @@ import { BaseLink } from "#i/core/base-link.js"
 import { Routes } from "#i/core/navigation.js"
 import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
-import type { CatAndDogCount } from "#i/foster-families/capacity.js"
-import { CapacityChip } from "#i/foster-families/capacity-chip.js"
 import { Icon } from "#i/generated/icon.js"
 
 type FosterFamilyListItem = SerializeFrom<
@@ -26,7 +24,6 @@ type FosterFamilyListItem = SerializeFrom<
     | "city"
     | "displayName"
     | "emergencies"
-    | "hasFamilyAnimals"
     | "id"
     | "isArchived"
     | "isBanned"
@@ -34,7 +31,6 @@ type FosterFamilyListItem = SerializeFrom<
     | "zipCode"
   > & {
     _count: { fosterAnimals: number }
-    catAndDogCount: CatAndDogCount
     fosterAnimals: Pick<Animal, "avatar" | "id" | "name">[]
   }
 >
@@ -110,7 +106,6 @@ function FosterFamilyTable({
             <td className="py-1">
               <span className="flex items-center gap-1">
                 <FosterAnimals fosterFamily={fosterFamily} />
-                <CapacityChip fosterFamily={fosterFamily} />
 
                 <span className="ml-auto flex flex-none">
                   <FosterFamilyVisibilityChips fosterFamily={fosterFamily} />
@@ -161,10 +156,7 @@ function FosterFamilyRows({
                   <span>{getDetails(fosterFamily).join(" • ")}</span>
                 </span>
 
-                <span className="flex flex-none items-center gap-1">
-                  <FosterAnimals fosterFamily={fosterFamily} />
-                  <CapacityChip fosterFamily={fosterFamily} />
-                </span>
+                <FosterAnimals fosterFamily={fosterFamily} />
               </span>
             </span>
           </BaseLink>

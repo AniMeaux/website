@@ -20,12 +20,15 @@ import {
 import {
   AGE_TO_HOST_ICON,
   AGE_TO_HOST_TRANSLATION,
+  CARE_TO_PROVIDE_ICON,
   CARE_TO_PROVIDE_TRANSLATION,
+  DURATION_TO_HOST_ICON,
   DURATION_TO_HOST_TRANSLATION,
   SORTED_AGES_TO_HOST,
   SORTED_CARE_TO_PROVIDE,
   SORTED_DURATIONS_TO_HOST,
   SORTED_TEMPERAMENTS_TO_HOST,
+  TEMPERAMENT_TO_HOST_ICON,
   TEMPERAMENT_TO_HOST_TRANSLATION,
 } from "#i/foster-families/acceptance.js"
 import {
@@ -293,7 +296,7 @@ export function FosterFamilyFilters({
           selected={fosterFamilySearchParams.temperamentsToHost}
           values={SORTED_TEMPERAMENTS_TO_HOST}
           translation={TEMPERAMENT_TO_HOST_TRANSLATION}
-          getIcon={() => "icon-paw-solid"}
+          getIcon={(temperament) => TEMPERAMENT_TO_HOST_ICON[temperament]}
         />
 
         <ChoicesFilter
@@ -302,7 +305,7 @@ export function FosterFamilyFilters({
           selected={fosterFamilySearchParams.careToProvide}
           values={SORTED_CARE_TO_PROVIDE}
           translation={CARE_TO_PROVIDE_TRANSLATION}
-          getIcon={() => "icon-stethoscope-solid"}
+          getIcon={(care) => CARE_TO_PROVIDE_ICON[care]}
         />
 
         <ChoicesFilter
@@ -311,7 +314,7 @@ export function FosterFamilyFilters({
           selected={fosterFamilySearchParams.durationsToHost}
           values={SORTED_DURATIONS_TO_HOST}
           translation={DURATION_TO_HOST_TRANSLATION}
-          getIcon={() => "icon-clock-solid"}
+          getIcon={(duration) => DURATION_TO_HOST_ICON[duration]}
         />
 
         <Filters.Filter

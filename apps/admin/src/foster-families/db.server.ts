@@ -34,18 +34,18 @@ import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 import type { CatAndDogCount } from "#i/foster-families/capacity.js"
 import { CAPACITY_SPECIES } from "#i/foster-families/capacity.js"
+import { getYoungChildBirthYears } from "#i/foster-families/children.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
 import {
   FosterFamilyEmergencies,
   FosterFamilyTab,
   FosterFamilyVisibility,
 } from "#i/foster-families/search-params.js"
-import { isYoungChildBirthYear } from "#i/foster-families/young-children.js"
 
 export class ArchiveBannedFosterFamilyError extends Error {}
 export class MissingFamilyAnimalError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
-export class MissingYoungChildError extends Error {}
+export class MissingChildError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
 
 const FAMILY_ANIMAL_SELECT = {
@@ -277,12 +277,10 @@ export class FosterFamilyDbDelegate {
   }
 
   #normalizeHousehold(data: DataCreate | DataUpdate) {
-    if (data.hasYoungChildren != null) {
-      data.youngChildrenBirthYears =
-        data.hasYoungChildren === FosterFamilyAnswer.YES
-          ? (data.youngChildrenBirthYears ?? [])
-              .filter(isYoungChildBirthYear)
-              .sort((a, b) => a - b)
+    if (data.hasChildren != null) {
+      data.childrenBirthYears =
+        data.hasChildren === FosterFamilyAnswer.YES
+          ? [...(data.childrenBirthYears ?? [])].sort((a, b) => a - b)
           : []
     }
 
@@ -311,10 +309,10 @@ export class FosterFamilyDbDelegate {
 
   #validateHousehold(data: DataCreate | DataUpdate) {
     if (
-      data.hasYoungChildren === FosterFamilyAnswer.YES &&
-      data.youngChildrenBirthYears?.length === 0
+      data.hasChildren === FosterFamilyAnswer.YES &&
+      data.childrenBirthYears?.length === 0
     ) {
-      throw new MissingYoungChildError()
+      throw new MissingChildError()
     }
 
     if (
@@ -508,7 +506,9 @@ export class FosterFamilyDbDelegate {
 
     if (searchParams.hasYoungChildren.size > 0) {
       where.push({
-        hasYoungChildren: { in: Array.from(searchParams.hasYoungChildren) },
+        OR: Array.from(searchParams.hasYoungChildren).map(
+          createYoungChildrenWhere,
+        ),
       })
     }
 
@@ -614,6 +614,35 @@ export class FosterFamilyDbDelegate {
   }
 }
 
+function createYoungChildrenWhere(
+  answer: FosterFamilyAnswer,
+): Prisma.FosterFamilyWhereInput {
+  const isYoung = {
+    childrenBirthYears: { hasSome: getYoungChildBirthYears() },
+  }
+
+  switch (answer) {
+    case FosterFamilyAnswer.YES: {
+      return isYoung
+    }
+
+    case FosterFamilyAnswer.NO: {
+      return {
+        hasChildren: { not: FosterFamilyAnswer.UNKNOWN },
+        NOT: isYoung,
+      }
+    }
+
+    case FosterFamilyAnswer.UNKNOWN: {
+      return { hasChildren: FosterFamilyAnswer.UNKNOWN }
+    }
+
+    default: {
+      return answer satisfies never
+    }
+  }
+}
+
 type FamilyAnimalData = Pick<
   FosterFamilyAnimal,
   keyof typeof FAMILY_ANIMAL_SELECT
@@ -631,11 +660,11 @@ type HouseholdData = {
   hasSupplyAccess: FosterFamilyAnswer
   hasVehicle: FosterFamilyAnswer
   hasVetAccess: FosterFamilyAnswer
-  hasYoungChildren: FosterFamilyAnswer
+  hasChildren: FosterFamilyAnswer
   surface: number | null
   temperamentsToHost: FosterFamilyTemperament[]
   type: FosterFamilyType
-  youngChildrenBirthYears: number[]
+  childrenBirthYears: number[]
 }
 
 type DataCreate = HouseholdData & {

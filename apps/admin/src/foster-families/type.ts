@@ -17,7 +17,7 @@ export const TYPE_TRANSLATION: Record<FosterFamilyType, string> = {
 }
 
 export const TYPE_ICON: Record<FosterFamilyType, IconName> = {
-  [FosterFamilyType.BOARDING_KENNEL]: "icon-store-solid",
+  [FosterFamilyType.BOARDING_KENNEL]: "icon-hotel-solid",
   [FosterFamilyType.INDIVIDUAL]: "icon-user-solid",
   [FosterFamilyType.OTHER]: "icon-tag-solid",
   [FosterFamilyType.UNKNOWN]: "icon-circle-question-solid",

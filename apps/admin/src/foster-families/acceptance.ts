@@ -81,3 +81,30 @@ export const DURATION_TO_HOST_TRANSLATION: Record<
   [FosterFamilyDuration.RETIREMENT]: "Panier retraite",
   [FosterFamilyDuration.UNTIL_ADOPTION]: "Jusqu’à l’adoption",
 }
+
+export const TEMPERAMENT_TO_HOST_ICON: Record<
+  FosterFamilyTemperament,
+  IconName
+> = {
+  [FosterFamilyTemperament.AGGRESSIVE]: "icon-bolt-solid",
+  [FosterFamilyTemperament.CATEGORIZED_DOG]: "icon-shield-dog-solid",
+  [FosterFamilyTemperament.FEARFUL]: "icon-face-frown-open-solid",
+  [FosterFamilyTemperament.FERAL]: "icon-tree-solid",
+  [FosterFamilyTemperament.RUNAWAY]: "icon-person-running-solid",
+}
+
+export const CARE_TO_PROVIDE_ICON: Record<FosterFamilyCare, IconName> = {
+  [FosterFamilyCare.BOTTLE_FEEDING]: "icon-bottle-droplet-solid",
+  [FosterFamilyCare.CORYZA]: "icon-head-side-cough-solid",
+  [FosterFamilyCare.DIABETES]: "icon-droplet-solid",
+  [FosterFamilyCare.FREE_CAT_CONVALESCENCE]: "icon-bed-solid",
+  [FosterFamilyCare.GIARDIASIS]: "icon-bacteria-solid",
+  [FosterFamilyCare.QUARANTINE]: "icon-house-lock-solid",
+  [FosterFamilyCare.RINGWORM]: "icon-disease-solid",
+}
+
+export const DURATION_TO_HOST_ICON: Record<FosterFamilyDuration, IconName> = {
+  [FosterFamilyDuration.FEW_WEEKS]: "icon-calendar-days-solid",
+  [FosterFamilyDuration.RETIREMENT]: "icon-couch-solid",
+  [FosterFamilyDuration.UNTIL_ADOPTION]: "icon-heart-solid",
+}

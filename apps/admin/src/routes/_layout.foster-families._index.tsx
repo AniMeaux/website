@@ -77,7 +77,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
           select: { avatar: true, name: true, id: true },
           take: FOSTER_ANIMAL_AVATAR_COUNT,
         },
-        hasFamilyAnimals: true,
         id: true,
         isArchived: true,
         isBanned: true,
@@ -91,20 +90,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   assertPageExists(request, pageCount)
 
-  const catAndDogCounts = await db.fosterFamily.getCatAndDogCounts(
-    fosterFamilies.map((fosterFamily) => fosterFamily.id),
-  )
-
   return json({
     totalCount,
     pageCount,
-    fosterFamilies: fosterFamilies.map((fosterFamily) => ({
-      ...fosterFamily,
-      catAndDogCount: catAndDogCounts.get(fosterFamily.id) ?? {
-        fostered: 0,
-        owned: 0,
-      },
-    })),
+    fosterFamilies,
     possibleCities: possibleCities.map((group) => group.city),
   })
 }

@@ -1,15 +1,9 @@
 import { Cron } from "croner"
 import { DateTime } from "luxon"
 
-import {
-  ExpireFosterFamilyAvailabilityCron,
-  RemoveGrownUpChildrenCron,
-} from "#i/foster-families/crons.server.js"
+import { ExpireFosterFamilyAvailabilityCron } from "#i/foster-families/crons.server.js"
 
-const ALL_CRONS_DEFINITIONS = [
-  ExpireFosterFamilyAvailabilityCron,
-  RemoveGrownUpChildrenCron,
-]
+const ALL_CRONS_DEFINITIONS = [ExpireFosterFamilyAvailabilityCron]
 
 export function startCrons() {
   for (const cronDefinition of ALL_CRONS_DEFINITIONS) {

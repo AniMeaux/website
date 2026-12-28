@@ -1,5 +1,4 @@
-import type {
-  ScreeningResult} from "@animeaux/prisma";
+import type { ScreeningResult } from "@animeaux/prisma"
 import {
   FosterFamilyAnswer,
   FosterFamilyGarden,
@@ -13,8 +12,13 @@ import { useLoaderData } from "@remix-run/react"
 import { GENDER_TRANSLATION } from "#i/animals/gender.js"
 import { SCREENING_RESULT_TRANSLATION } from "#i/animals/screening.js"
 import { SPECIES_ICON, SPECIES_TRANSLATION } from "#i/animals/species.js"
+import { InlineHelper } from "#i/core/data-display/helper.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { ANSWER_TRANSLATION } from "#i/foster-families/answer.js"
+import {
+  getYoungChildCount,
+  getYoungChildrenLabel,
+} from "#i/foster-families/children.js"
 import type { DefaultFamilyAnimal } from "#i/foster-families/family-animals-field.js"
 import {
   GARDEN_TRANSLATION,
@@ -30,6 +34,8 @@ import type { loader } from "./route.js"
 
 export function HouseholdCard() {
   const { fosterFamily } = useLoaderData<typeof loader>()
+
+  const youngChildCount = getYoungChildCount(fosterFamily)
 
   const facts: {
     icon: React.ReactNode
@@ -93,11 +99,11 @@ export function HouseholdCard() {
     },
     {
       icon: <Icon href="icon-baby-solid" />,
-      label: "Enfants de moins de 6 ans",
+      label: "Enfants au foyer",
       value:
-        fosterFamily.hasYoungChildren === FosterFamilyAnswer.YES
-          ? `${fosterFamily.youngChildrenBirthYears.length} (${fosterFamily.youngChildrenBirthYears.join(", ")})`
-          : getAnswer(fosterFamily.hasYoungChildren),
+        fosterFamily.hasChildren === FosterFamilyAnswer.YES
+          ? `${fosterFamily.childrenBirthYears.length} (${fosterFamily.childrenBirthYears.length > 1 ? "nés" : "né"} en ${fosterFamily.childrenBirthYears.join(", ")})`
+          : getAnswer(fosterFamily.hasChildren),
     },
     ...(fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.YES
       ? []
@@ -117,6 +123,12 @@ export function HouseholdCard() {
         .filter((fact) => fact.value == null)
         .map((fact) => fact.label.toLowerCase())}
     >
+      {youngChildCount > 0 ? (
+        <InlineHelper variant="warning" icon="icon-baby-solid">
+          {getYoungChildrenLabel(youngChildCount)}
+        </InlineHelper>
+      ) : null}
+
       <ItemList>
         {facts.map((fact) =>
           fact.value == null ? null : (

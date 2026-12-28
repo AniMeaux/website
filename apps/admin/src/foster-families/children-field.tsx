@@ -2,15 +2,20 @@ import { FosterFamilyAnswer } from "@animeaux/prisma"
 import { useState } from "react"
 
 import { Action } from "#i/core/actions.js"
+import { DenseHelper } from "#i/core/data-display/helper.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Select } from "#i/core/form-elements/select.js"
 import { ActionFormData } from "#i/foster-families/action-form-data.js"
+import {
+  getChildBirthYearsToChoose,
+  getYoungChildCount,
+  getYoungChildrenLabel,
+} from "#i/foster-families/children.js"
 import { AnswerField } from "#i/foster-families/form-fields.js"
-import { getYoungChildBirthYears } from "#i/foster-families/young-children.js"
 
 type Child = { key: number; birthYear: string }
 
-export function YoungChildrenField({
+export function ChildrenField({
   defaultAnswer = FosterFamilyAnswer.UNKNOWN,
   defaultBirthYears = [],
   errors,
@@ -28,12 +33,16 @@ export function YoungChildrenField({
           birthYear: String(birthYear),
         })),
   )
+  const youngChildCount = getYoungChildCount({
+    childrenBirthYears: children.map((child) => Number(child.birthYear)),
+  })
 
   return (
     <>
       <AnswerField
-        label="Enfants de moins de 6 ans"
-        name={ActionFormData.keys.hasYoungChildren}
+        icon="icon-baby-solid"
+        label="Enfants au foyer"
+        name={ActionFormData.keys.hasChildren}
         defaultValue={defaultAnswer}
         onChange={setAnswer}
       />
@@ -50,7 +59,7 @@ export function YoungChildrenField({
               >
                 <Select
                   aria-label={`Année de naissance de l’enfant ${index + 1}`}
-                  name={ActionFormData.keys.youngChildrenBirthYears}
+                  name={ActionFormData.keys.childrenBirthYears}
                   value={child.birthYear}
                   onChange={(event) => {
                     const birthYear = event.target.value
@@ -64,11 +73,11 @@ export function YoungChildrenField({
                     )
                   }}
                   hasError={errors != null && child.birthYear === ""}
-                  aria-describedby="youngChildrenBirthYears-message"
+                  aria-describedby="childrenBirthYears-message"
                 >
                   <option value="">Choisir une année</option>
 
-                  {getYoungChildBirthYears().map((year) => (
+                  {getYears(child.birthYear).map((year) => (
                     <option key={year} value={year}>
                       {year}
                     </option>
@@ -110,19 +119,30 @@ export function YoungChildrenField({
             </Action>
           </div>
 
-          <div id="youngChildrenBirthYears-message">
+          <div id="childrenBirthYears-message">
             {errors != null ? (
               <Form.ErrorMessage>
                 {Array.from(new Set(errors)).join(". ")}
               </Form.ErrorMessage>
             ) : null}
-
-            <Form.HelperMessage>
-              Un enfant est retiré automatiquement après l’année de ses 6 ans
-            </Form.HelperMessage>
           </div>
+
+          {youngChildCount > 0 ? (
+            <DenseHelper variant="warning">
+              {getYoungChildrenLabel(youngChildCount)}
+            </DenseHelper>
+          ) : null}
         </Form.Field>
       ) : null}
     </>
   )
+}
+
+/** Keeps the saved year, even when it's too old to be proposed. */
+function getYears(birthYear: string) {
+  const years = getChildBirthYearsToChoose()
+
+  return birthYear === "" || years.includes(Number(birthYear))
+    ? years
+    : [...years, Number(birthYear)]
 }

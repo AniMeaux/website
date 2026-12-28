@@ -81,6 +81,7 @@ export function FamilyAnimalsField({
   return (
     <>
       <AnswerField
+        icon="icon-house-chimney-paw-solid"
         label="A ses propres animaux"
         name={ActionFormData.keys.hasFamilyAnimals}
         defaultValue={defaultAnswer}

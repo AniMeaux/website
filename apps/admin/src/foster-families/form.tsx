@@ -12,7 +12,11 @@ import { useLocation } from "@remix-run/react"
 import { DateTime } from "luxon"
 import { useEffect, useRef, useState } from "react"
 
-import { GENDER_TRANSLATION, SORTED_GENDERS } from "#i/animals/gender.js"
+import {
+  GENDER_ICON,
+  GENDER_TRANSLATION,
+  SORTED_GENDERS,
+} from "#i/animals/gender.js"
 import {
   SORTED_SPECIES,
   SPECIES_ICON,
@@ -32,40 +36,52 @@ import { RequiredStar } from "#i/core/form-elements/required-star.js"
 import { Textarea } from "#i/core/form-elements/textarea.js"
 import { Separator } from "#i/core/layout/separator.js"
 import {
+  AGE_TO_HOST_ICON,
   AGE_TO_HOST_TRANSLATION,
+  CARE_TO_PROVIDE_ICON,
   CARE_TO_PROVIDE_TRANSLATION,
+  DURATION_TO_HOST_ICON,
   DURATION_TO_HOST_TRANSLATION,
   SORTED_AGES_TO_HOST,
   SORTED_CARE_TO_PROVIDE,
   SORTED_DURATIONS_TO_HOST,
   SORTED_TEMPERAMENTS_TO_HOST,
+  TEMPERAMENT_TO_HOST_ICON,
   TEMPERAMENT_TO_HOST_TRANSLATION,
 } from "#i/foster-families/acceptance.js"
 import type { ActionFormDataForUpdate } from "#i/foster-families/action-form-data.js"
 import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   AVAILABILITY_TRANSLATION,
+  AvailabilityIcon,
   SORTED_AVAILABILITIES,
 } from "#i/foster-families/availability.js"
+import { ChildrenField } from "#i/foster-families/children-field.js"
 import type { DefaultFamilyAnimal } from "#i/foster-families/family-animals-field.js"
 import { FamilyAnimalsField } from "#i/foster-families/family-animals-field.js"
 import {
   AnswerField,
   FormSectionTitle,
+  InlineChoicesField,
   MultipleChoicesField,
 } from "#i/foster-families/form-fields.js"
 import {
   GARDEN_TRANSLATION,
   HOUSING_TRANSLATION,
+  ICON_BY_HOUSING,
   SORTED_GARDEN,
   SORTED_HOUSING,
 } from "#i/foster-families/housing.js"
 import {
+  PRE_VISIT_TYPE_ICON,
   PRE_VISIT_TYPE_TRANSLATION,
   SORTED_PRE_VISIT_TYPES,
 } from "#i/foster-families/pre-visit.js"
-import { SORTED_TYPES, TYPE_TRANSLATION } from "#i/foster-families/type.js"
-import { YoungChildrenField } from "#i/foster-families/young-children-field.js"
+import {
+  SORTED_TYPES,
+  TYPE_ICON,
+  TYPE_TRANSLATION,
+} from "#i/foster-families/type.js"
 import { Icon } from "#i/generated/icon.js"
 import { PreVisitAuthorInput } from "#i/routes/resources.pre-visit-author/input.js"
 
@@ -83,11 +99,11 @@ type DefaultFosterFamily = null | SerializeFrom<
     | "hasSupplyAccess"
     | "hasVehicle"
     | "hasVetAccess"
-    | "hasYoungChildren"
+    | "hasChildren"
     | "surface"
     | "temperamentsToHost"
     | "type"
-    | "youngChildrenBirthYears"
+    | "childrenBirthYears"
     | "emergencies"
     | "availability"
     | "availabilityExpirationDate"
@@ -132,7 +148,7 @@ export function FosterFamilyForm({
   const displayNameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const familyAnimalsRef = useRef<HTMLDivElement>(null)
-  const youngChildrenRef = useRef<HTMLDivElement>(null)
+  const childrenRef = useRef<HTMLDivElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
   const preVisitDateRef = useRef<HTMLInputElement>(null)
   const speciesToHostRef = useRef<HTMLInputElement>(null)
@@ -158,10 +174,8 @@ export function FosterFamilyForm({
         cityRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.surface != null) {
         surfaceRef.current?.focus()
-      } else if (
-        fetcher.data.errors.fieldErrors.youngChildrenBirthYears != null
-      ) {
-        youngChildrenRef.current?.scrollIntoView()
+      } else if (fetcher.data.errors.fieldErrors.childrenBirthYears != null) {
+        childrenRef.current?.scrollIntoView()
       } else if (fetcher.data.errors.fieldErrors.familyAnimals != null) {
         familyAnimalsRef.current?.scrollIntoView()
       } else if (
@@ -409,43 +423,45 @@ export function FosterFamilyForm({
           <GardenField defaultFosterFamily={defaultFosterFamily} />
 
           <AnswerField
+            icon="icon-fence-solid"
             label="Présence d’un balcon"
             name={ActionFormData.keys.hasBalcony}
             defaultValue={defaultFosterFamily?.hasBalcony}
           />
 
           <AnswerField
+            icon="icon-lock-solid"
             label="Fenêtres sécurisées"
             name={ActionFormData.keys.hasSecuredWindows}
             defaultValue={defaultFosterFamily?.hasSecuredWindows}
           />
 
           <AnswerField
+            icon="icon-car-solid"
             label="Véhiculée"
             name={ActionFormData.keys.hasVehicle}
             defaultValue={defaultFosterFamily?.hasVehicle}
           />
 
           <AnswerField
+            icon="icon-stethoscope-solid"
             label="Accès à nos vétérinaires"
             name={ActionFormData.keys.hasVetAccess}
             defaultValue={defaultFosterFamily?.hasVetAccess}
           />
 
           <AnswerField
+            icon="icon-bowl-food-solid"
             label="Accès au ravitaillement"
             name={ActionFormData.keys.hasSupplyAccess}
             defaultValue={defaultFosterFamily?.hasSupplyAccess}
           />
 
-          <div
-            ref={youngChildrenRef}
-            className="flex scroll-mt-20 flex-col gap-5"
-          >
-            <YoungChildrenField
-              defaultAnswer={defaultFosterFamily?.hasYoungChildren}
-              defaultBirthYears={defaultFosterFamily?.youngChildrenBirthYears}
-              errors={fetcher.data?.errors?.fieldErrors.youngChildrenBirthYears}
+          <div ref={childrenRef} className="flex scroll-mt-20 flex-col gap-5">
+            <ChildrenField
+              defaultAnswer={defaultFosterFamily?.hasChildren}
+              defaultBirthYears={defaultFosterFamily?.childrenBirthYears}
+              errors={fetcher.data?.errors?.fieldErrors.childrenBirthYears}
             />
           </div>
 
@@ -475,6 +491,7 @@ export function FosterFamilyForm({
                 {SORTED_AVAILABILITIES.map((availability) => (
                   <RadioInput
                     key={availability}
+                    icon={<AvailabilityIcon availability={availability} />}
                     label={AVAILABILITY_TRANSLATION[availability]}
                     name={ActionFormData.keys.availability}
                     value={availability}
@@ -600,6 +617,7 @@ export function FosterFamilyForm({
 
           <MultipleChoicesField
             label="Âges acceptés"
+            getIcon={(age) => AGE_TO_HOST_ICON[age]}
             name={ActionFormData.keys.agesToHost}
             values={SORTED_AGES_TO_HOST}
             translation={AGE_TO_HOST_TRANSLATION}
@@ -608,6 +626,7 @@ export function FosterFamilyForm({
 
           <MultipleChoicesField
             label="Genres acceptés"
+            getIcon={(gender) => GENDER_ICON[gender].solid}
             name={ActionFormData.keys.gendersToHost}
             values={SORTED_GENDERS}
             translation={GENDER_TRANSLATION}
@@ -616,6 +635,7 @@ export function FosterFamilyForm({
 
           <MultipleChoicesField
             label="Caractères acceptés"
+            getIcon={(temperament) => TEMPERAMENT_TO_HOST_ICON[temperament]}
             name={ActionFormData.keys.temperamentsToHost}
             values={SORTED_TEMPERAMENTS_TO_HOST}
             translation={TEMPERAMENT_TO_HOST_TRANSLATION}
@@ -624,6 +644,8 @@ export function FosterFamilyForm({
 
           <MultipleChoicesField
             label="Soins possibles"
+            getIcon={(care) => CARE_TO_PROVIDE_ICON[care]}
+            className="[--choice-min-width:10rem]"
             name={ActionFormData.keys.careToProvide}
             values={SORTED_CARE_TO_PROVIDE}
             translation={CARE_TO_PROVIDE_TRANSLATION}
@@ -632,6 +654,7 @@ export function FosterFamilyForm({
 
           <MultipleChoicesField
             label="Durée d’accueil"
+            getIcon={(duration) => DURATION_TO_HOST_ICON[duration]}
             name={ActionFormData.keys.durationsToHost}
             values={SORTED_DURATIONS_TO_HOST}
             translation={DURATION_TO_HOST_TRANSLATION}
@@ -701,6 +724,7 @@ export function FosterFamilyForm({
               {SORTED_PRE_VISIT_TYPES.map((type) => (
                 <RadioInput
                   key={type}
+                  icon={<Icon href={PRE_VISIT_TYPE_ICON[type]} />}
                   label={PRE_VISIT_TYPE_TRANSLATION[type]}
                   name={ActionFormData.keys.preVisitType}
                   value={type}
@@ -755,6 +779,7 @@ function TypeField({
         {SORTED_TYPES.map((type) => (
           <RadioInput
             key={type}
+            icon={<Icon href={TYPE_ICON[type]} />}
             label={TYPE_TRANSLATION[type]}
             name={ActionFormData.keys.type}
             value={type}
@@ -781,6 +806,7 @@ function HousingField({
         {SORTED_HOUSING.map((housing) => (
           <RadioInput
             key={housing}
+            icon={ICON_BY_HOUSING[housing]}
             label={HOUSING_TRANSLATION[housing]}
             name={ActionFormData.keys.housing}
             value={housing}
@@ -801,26 +827,20 @@ function GardenField({
   defaultFosterFamily?: DefaultFosterFamily
 }) {
   return (
-    <Form.Field>
-      <Form.Label>
-        Présence d’un jardin <RequiredStar />
-      </Form.Label>
-
-      <RadioInputList>
-        {SORTED_GARDEN.map((garden) => (
-          <RadioInput
-            key={garden}
-            label={GARDEN_TRANSLATION[garden]}
-            name={ActionFormData.keys.garden}
-            value={garden}
-            defaultChecked={
-              garden ===
-              (defaultFosterFamily?.garden ?? FosterFamilyGarden.UNKNOWN)
-            }
-          />
-        ))}
-      </RadioInputList>
-    </Form.Field>
+    <InlineChoicesField icon="icon-tree-solid" label="Présence d’un jardin">
+      {SORTED_GARDEN.map((garden) => (
+        <RadioInput
+          key={garden}
+          label={GARDEN_TRANSLATION[garden]}
+          name={ActionFormData.keys.garden}
+          value={garden}
+          defaultChecked={
+            garden ===
+            (defaultFosterFamily?.garden ?? FosterFamilyGarden.UNKNOWN)
+          }
+        />
+      ))}
+    </InlineChoicesField>
   )
 }
 
@@ -830,26 +850,23 @@ function EmergenciesField({
   defaultFosterFamily?: DefaultFosterFamily
 }) {
   return (
-    <Form.Field>
-      <Form.Label>
-        Accepte les accueils court terme et d'urgence <RequiredStar />
-      </Form.Label>
+    <InlineChoicesField
+      icon="icon-siren-on-solid"
+      label="Accepte les accueils court terme et d’urgence"
+    >
+      <RadioInput
+        label="Oui"
+        name={ActionFormData.keys.emergencies}
+        value={ActionFormData.schema.shape.emergencies.Enum.YES}
+        defaultChecked={defaultFosterFamily?.emergencies === true}
+      />
 
-      <RadioInputList>
-        <RadioInput
-          label="Oui"
-          name={ActionFormData.keys.emergencies}
-          value={ActionFormData.schema.shape.emergencies.Enum.YES}
-          defaultChecked={defaultFosterFamily?.emergencies === true}
-        />
-
-        <RadioInput
-          label="Non"
-          name={ActionFormData.keys.emergencies}
-          value={ActionFormData.schema.shape.emergencies.Enum.NO}
-          defaultChecked={defaultFosterFamily?.emergencies !== true}
-        />
-      </RadioInputList>
-    </Form.Field>
+      <RadioInput
+        label="Non"
+        name={ActionFormData.keys.emergencies}
+        value={ActionFormData.schema.shape.emergencies.Enum.NO}
+        defaultChecked={defaultFosterFamily?.emergencies !== true}
+      />
+    </InlineChoicesField>
   )
 }

@@ -11,9 +11,9 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   InvalidAvailabilityDateError,
+  MissingChildError,
   MissingFamilyAnimalError,
   MissingSpeciesToHostError,
-  MissingYoungChildError,
 } from "#i/foster-families/db.server.js"
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -50,10 +50,10 @@ export async function action({ request }: ActionFunctionArgs) {
         hasSupplyAccess: formData.data.hasSupplyAccess,
         hasVehicle: formData.data.hasVehicle,
         hasVetAccess: formData.data.hasVetAccess,
-        hasYoungChildren: formData.data.hasYoungChildren,
+        hasChildren: formData.data.hasChildren,
         temperamentsToHost: formData.data.temperamentsToHost,
         type: formData.data.type,
-        youngChildrenBirthYears: formData.data.youngChildrenBirthYears,
+        childrenBirthYears: formData.data.childrenBirthYears,
         surface: formData.data.surface ?? null,
         availability: formData.data.availability,
         availabilityExpirationDate:
@@ -116,13 +116,13 @@ export async function action({ request }: ActionFunctionArgs) {
       )
     }
 
-    if (error instanceof MissingYoungChildError) {
+    if (error instanceof MissingChildError) {
       return json<ActionData>(
         {
           errors: {
             formErrors: [],
             fieldErrors: {
-              youngChildrenBirthYears: ["Veuillez ajouter au moins un enfant"],
+              childrenBirthYears: ["Veuillez ajouter au moins un enfant"],
             },
           },
         },

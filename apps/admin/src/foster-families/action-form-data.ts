@@ -19,6 +19,7 @@ import { DateTime } from "luxon"
 
 const SURFACE_ERROR = "Veuillez entrer une surface valide"
 const BIRTH_YEAR_ERROR = "Veuillez entrer une année de naissance valide"
+const CHILD_ERROR = "Veuillez choisir une année de naissance"
 const MIN_BIRTH_YEAR = 1950
 
 const familyAnimalSchema = zu.object({
@@ -69,7 +70,7 @@ const actionSchema = zu.object({
   hasSupplyAccess: zu.nativeEnum(FosterFamilyAnswer),
   hasVehicle: zu.nativeEnum(FosterFamilyAnswer),
   hasVetAccess: zu.nativeEnum(FosterFamilyAnswer),
-  hasYoungChildren: zu.nativeEnum(FosterFamilyAnswer),
+  hasChildren: zu.nativeEnum(FosterFamilyAnswer),
   housing: zu.nativeEnum(FosterFamilyHousing),
   phone: zu
     .string()
@@ -97,13 +98,14 @@ const actionSchema = zu.object({
     zu.nativeEnum(FosterFamilyTemperament).array(),
   ),
   type: zu.nativeEnum(FosterFamilyType),
-  youngChildrenBirthYears: zu.repeatable(
+  childrenBirthYears: zu.repeatable(
     zu
       .text(
-        zu.coerce.number({
-          invalid_type_error: "Veuillez choisir une année de naissance",
-          required_error: "Veuillez choisir une année de naissance",
-        }),
+        zu.coerce
+          .number({ invalid_type_error: CHILD_ERROR })
+          .int(CHILD_ERROR)
+          .min(MIN_BIRTH_YEAR, CHILD_ERROR)
+          .refine((year) => year <= DateTime.now().year, CHILD_ERROR),
       )
       .array(),
   ),
