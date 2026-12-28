@@ -69,6 +69,30 @@ MoreMenu.EditItem = function MoreMenuEditItem({
   )
 }
 
+MoreMenu.LinkItem = function MoreMenuLinkItem({
+  icon,
+  children,
+  ...props
+}: Pick<BaseLinkProps, "shouldOpenInNewTarget" | "to"> & {
+  icon: IconName
+  children: React.ReactNode
+}) {
+  return (
+    <DropdownMenu.Item asChild>
+      <BaseLink
+        {...props}
+        className={cn(ITEM_CLASS_NAME, "text-texte-secondaire")}
+      >
+        <ItemContent icon={icon}>{children}</ItemContent>
+      </BaseLink>
+    </DropdownMenu.Item>
+  )
+}
+
+MoreMenu.Separator = function MoreMenuSeparator() {
+  return <hr className="border-t border-bordure-ligne" />
+}
+
 /** `children` is the `Dialog.Content` asking for a confirmation. */
 MoreMenu.DeleteItem = function MoreMenuDeleteItem({
   label = "Supprimer",

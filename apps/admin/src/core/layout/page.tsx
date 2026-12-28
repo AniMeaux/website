@@ -1,6 +1,7 @@
 import { cn } from "@animeaux/core"
 import { Children, isValidElement } from "react"
 
+import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 
 export const PageLayout = {
@@ -51,6 +52,26 @@ export const PageLayout = {
           {...props}
           className={cn("pt-3 px-safe-3 md:px-6 md:pt-5", className)}
         />
+      )
+    },
+
+    BackLink: function PageLayoutHeaderBackLink({
+      to,
+      children,
+    }: Pick<React.ComponentPropsWithoutRef<typeof BaseLink>, "to"> & {
+      children: React.ReactNode
+    }) {
+      return (
+        <Action
+          asChild
+          variant="text"
+          className="self-start justify-self-start"
+        >
+          <BaseLink to={to}>
+            <Action.Icon href="icon-angle-left-solid" />
+            {children}
+          </BaseLink>
+        </Action>
       )
     },
 
