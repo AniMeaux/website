@@ -1,7 +1,14 @@
 import {
+  FosterFamilyAge,
+  FosterFamilyAnswer,
   FosterFamilyAvailability,
+  FosterFamilyCare,
+  FosterFamilyDuration,
   FosterFamilyGarden,
   FosterFamilyHousing,
+  FosterFamilyTemperament,
+  FosterFamilyType,
+  Gender,
   Species,
 } from "@animeaux/prisma"
 import { SearchParamsIO } from "@animeaux/search-params-io"
@@ -23,6 +30,14 @@ export enum FosterFamilyEmergencies {
 
 export const FosterFamilySearchParams = SearchParamsIO.create({
   keys: {
+    agesToHost: "age",
+    careToProvide: "care",
+    durationsToHost: "duration",
+    gendersToHost: "gender",
+    hasVehicle: "vehicle",
+    hasYoungChildren: "children",
+    temperamentsToHost: "temperament",
+    type: "type",
     archived: "archived",
     availability: "a",
     banned: "banned",
@@ -39,6 +54,23 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
 
   parseFunction: (searchParams, keys) => {
     return Schema.parse({
+      agesToHost: SearchParamsIO.getValues(searchParams, keys.agesToHost),
+      careToProvide: SearchParamsIO.getValues(searchParams, keys.careToProvide),
+      durationsToHost: SearchParamsIO.getValues(
+        searchParams,
+        keys.durationsToHost,
+      ),
+      gendersToHost: SearchParamsIO.getValues(searchParams, keys.gendersToHost),
+      hasVehicle: SearchParamsIO.getValues(searchParams, keys.hasVehicle),
+      hasYoungChildren: SearchParamsIO.getValues(
+        searchParams,
+        keys.hasYoungChildren,
+      ),
+      temperamentsToHost: SearchParamsIO.getValues(
+        searchParams,
+        keys.temperamentsToHost,
+      ),
+      type: SearchParamsIO.getValues(searchParams, keys.type),
       archived: SearchParamsIO.getValue(searchParams, keys.archived),
       availability: SearchParamsIO.getValues(searchParams, keys.availability),
       banned: SearchParamsIO.getValue(searchParams, keys.banned),
@@ -61,6 +93,42 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
   },
 
   setFunction: (searchParams, data, keys) => {
+    SearchParamsIO.setValues(searchParams, keys.agesToHost, data.agesToHost)
+
+    SearchParamsIO.setValues(
+      searchParams,
+      keys.careToProvide,
+      data.careToProvide,
+    )
+
+    SearchParamsIO.setValues(
+      searchParams,
+      keys.durationsToHost,
+      data.durationsToHost,
+    )
+
+    SearchParamsIO.setValues(
+      searchParams,
+      keys.gendersToHost,
+      data.gendersToHost,
+    )
+
+    SearchParamsIO.setValues(searchParams, keys.hasVehicle, data.hasVehicle)
+
+    SearchParamsIO.setValues(
+      searchParams,
+      keys.hasYoungChildren,
+      data.hasYoungChildren,
+    )
+
+    SearchParamsIO.setValues(
+      searchParams,
+      keys.temperamentsToHost,
+      data.temperamentsToHost,
+    )
+
+    SearchParamsIO.setValues(searchParams, keys.type, data.type)
+
     SearchParamsIO.setValues(searchParams, keys.availability, data.availability)
 
     SearchParamsIO.setValue(searchParams, keys.displayName, data.displayName)
@@ -100,6 +168,24 @@ export const FosterFamilySearchParams = SearchParamsIO.create({
 })
 
 const Schema = zu.object({
+  agesToHost: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyAge)),
+  careToProvide: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyCare),
+  ),
+  durationsToHost: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyDuration),
+  ),
+  gendersToHost: zu.searchParams.set(zu.searchParams.nativeEnum(Gender)),
+  hasVehicle: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyAnswer),
+  ),
+  hasYoungChildren: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyAnswer),
+  ),
+  temperamentsToHost: zu.searchParams.set(
+    zu.searchParams.nativeEnum(FosterFamilyTemperament),
+  ),
+  type: zu.searchParams.set(zu.searchParams.nativeEnum(FosterFamilyType)),
   archived: zu.searchParams.nativeEnum(FosterFamilyVisibility),
   availability: zu.searchParams.set(
     zu.searchParams.nativeEnum(FosterFamilyAvailability),

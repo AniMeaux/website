@@ -39,14 +39,20 @@ import { Dialog } from "#i/core/popovers/dialog.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   AVATAR_COLOR_BY_AVAILABILITY,
   FosterFamilyAvatar,
 } from "#i/foster-families/avatar.js"
-import { ArchiveBannedFosterFamilyError } from "#i/foster-families/db.server.js"
-import { ActionFormData } from "#i/foster-families/form.js"
+import {
+  ArchiveBannedFosterFamilyError,
+  FAMILY_ANIMALS_ARGS,
+} from "#i/foster-families/db.server.js"
 
+import { AcceptanceCard } from "./acceptance-card.js"
+import { CapacityHelper } from "./capacity-helper.js"
 import { ContactCard } from "./contact-card.js"
+import { HouseholdCard } from "./household-card.js"
 import { SituationCard } from "./situation-card.js"
 
 const ParamsSchema = zu.object({
@@ -70,62 +76,93 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     throw notFound()
   }
 
-  const { fosterFamily, fosterAnimalCount, fosterAnimals } = await promiseHash({
-    fosterFamily: prisma.fosterFamily.findUnique({
-      where: { id: paramsResult.data.id },
-      select: {
-        emergencies: true,
-        address: true,
-        availability: true,
-        availabilityExpirationDate: true,
-        city: true,
-        comments: true,
-        displayName: true,
-        email: true,
-        garden: true,
-        housing: true,
-        id: true,
-        isArchived: true,
-        isBanned: true,
-        phone: true,
-        preVisitDate: true,
-        preVisitExternalName: true,
-        preVisitType: true,
-        preVisitUser: { select: { id: true, displayName: true } },
-        speciesAlreadyPresent: true,
-        speciesToHost: true,
-        zipCode: true,
-      },
-    }),
+  const { catAndDogCounts, fosterFamily, fosterAnimalCount, fosterAnimals } =
+    await promiseHash({
+      catAndDogCounts: db.fosterFamily.getCatAndDogCounts([
+        paramsResult.data.id,
+      ]),
 
-    fosterAnimalCount: prisma.animal.count({
-      where: { fosterFamilyId: paramsResult.data.id },
-    }),
+      fosterFamily: prisma.fosterFamily.findUnique({
+        where: { id: paramsResult.data.id },
+        select: {
+          emergencies: true,
+          address: true,
+          agesToHost: true,
+          careToProvide: true,
+          durationsToHost: true,
+          gendersToHost: true,
+          hasBalcony: true,
+          hasFamilyAnimals: true,
+          hasSecuredWindows: true,
+          hasSupplyAccess: true,
+          hasVehicle: true,
+          hasVetAccess: true,
+          hasChildren: true,
+          temperamentsToHost: true,
+          type: true,
+          childrenBirthYears: true,
+          surface: true,
+          familyAnimals: FAMILY_ANIMALS_ARGS,
+          availability: true,
+          availabilityExpirationDate: true,
+          city: true,
+          comments: true,
+          displayName: true,
+          email: true,
+          garden: true,
+          housing: true,
+          id: true,
+          isArchived: true,
+          isBanned: true,
+          phone: true,
+          preVisitDate: true,
+          preVisitExternalName: true,
+          preVisitType: true,
+          preVisitUser: { select: { id: true, displayName: true } },
+          speciesAlreadyPresent: true,
+          speciesToHost: true,
+          zipCode: true,
+        },
+      }),
 
-    fosterAnimals: prisma.animal.findMany({
-      where: { fosterFamilyId: paramsResult.data.id },
-      take: 5,
-      orderBy: { pickUpDate: "desc" },
-      select: {
-        alias: true,
-        avatar: true,
-        birthdate: true,
-        gender: true,
-        id: true,
-        isSterilizationMandatory: true,
-        isSterilized: true,
-        manager: { select: { displayName: true } },
-        name: true,
-        nextVaccinationDate: true,
-        species: true,
-        status: true,
-      },
-    }),
-  })
+      fosterAnimalCount: prisma.animal.count({
+        where: { fosterFamilyId: paramsResult.data.id },
+      }),
+
+      fosterAnimals: prisma.animal.findMany({
+        where: { fosterFamilyId: paramsResult.data.id },
+        take: 5,
+        orderBy: { pickUpDate: "desc" },
+        select: {
+          alias: true,
+          avatar: true,
+          birthdate: true,
+          gender: true,
+          id: true,
+          isSterilizationMandatory: true,
+          isSterilized: true,
+          manager: { select: { displayName: true } },
+          name: true,
+          nextVaccinationDate: true,
+          species: true,
+          status: true,
+        },
+      }),
+    })
 
   assertIsDefined(fosterFamily)
 
-  return json({ fosterFamily, fosterAnimalCount, fosterAnimals })
+  return json({
+    fosterFamily: {
+      ...fosterFamily,
+      catAndDogCount: catAndDogCounts.get(fosterFamily.id) ?? {
+        fostered: 0,
+        owned: 0,
+      },
+    },
+    fosterAnimalCount,
+    fosterAnimals,
+  })
 }
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => {
@@ -339,6 +376,8 @@ export default function Route() {
           <SituationCard />
           <CommentsCard />
           <FosterAnimalsCard />
+          <AcceptanceCard />
+          <HouseholdCard />
           <ActionsCard />
         </section>
 
@@ -346,10 +385,12 @@ export default function Route() {
           <section className="md:flex md:flex-col md:gap-5">
             <ContactCard />
             <FosterAnimalsCard />
+            <HouseholdCard />
           </section>
 
           <section className="md:flex md:flex-col md:gap-5">
             <SituationCard />
+            <AcceptanceCard />
             <CommentsCard />
             <ActionsCard />
           </section>
@@ -457,6 +498,10 @@ function FosterAnimalsCard() {
           </Action>
         ) : null}
       </Card.Header>
+
+      <div className="px-4 pb-3 md:px-5">
+        <CapacityHelper />
+      </div>
 
       <Card.Content hasHorizontalScroll={fosterAnimalCount > 0}>
         {fosterAnimalCount === 0 ? (
