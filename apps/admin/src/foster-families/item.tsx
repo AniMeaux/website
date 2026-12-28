@@ -3,7 +3,7 @@ import type { FosterFamily } from "@animeaux/prisma"
 import { forwardRef } from "react"
 
 import { SuggestionItem } from "#i/core/form-elements/resource-input.js"
-import { FosterFamilyStatus } from "#i/foster-families/availability.js"
+import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 
 export const FosterFamilySuggestionItem = forwardRef<
@@ -34,7 +34,7 @@ export const FosterFamilySuggestionItem = forwardRef<
       secondaryLabel={
         <>
           {getShortLocation(fosterFamily)}{" "}
-          <FosterFamilyStatus fosterFamily={fosterFamily} className="ml-1" />
+          <FosterFamilyVisibilityChips fosterFamily={fosterFamily} />
         </>
       }
     />

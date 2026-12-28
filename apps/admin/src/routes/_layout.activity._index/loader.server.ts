@@ -47,8 +47,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
           select: {
             availability: true,
             displayName: true,
-            isArchived: true,
-            isBanned: true,
           },
         },
       },

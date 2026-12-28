@@ -25,7 +25,7 @@ import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
-import { FosterFamilyStatus } from "#i/foster-families/availability.js"
+import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 import { FosterFamilyFilters } from "#i/foster-families/filter-form.js"
 import { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
@@ -215,26 +215,22 @@ function FosterFamilyItem({
       to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
       className={cn(
         className,
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:grid-cols-[auto_minmax(0px,1fr)_84px] md:gap-5 md:px-3",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
       )}
     >
       <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
 
-      <span className="flex flex-col md:grid md:grid-cols-2 md:gap-5">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>
-
-        <span className="flex flex-wrap gap-x-3">
-          <span className="text-texte-secondaire">
-            {getShortLocation(fosterFamily)}
-          </span>
-          <FosterFamilyStatus fosterFamily={fosterFamily} />
+        <span className="text-texte-secondaire">
+          {getShortLocation(fosterFamily)}
         </span>
       </span>
 
+      <FosterFamilyVisibilityChips fosterFamily={fosterFamily} />
+
       {fosterAnimalsAvatars.length > 0 ? (
-        <span className="flex justify-end self-center">
-          {fosterAnimalsAvatars}
-        </span>
+        <span className="flex self-center">{fosterAnimalsAvatars}</span>
       ) : null}
     </BaseLink>
   )

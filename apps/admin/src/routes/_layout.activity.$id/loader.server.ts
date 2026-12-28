@@ -33,8 +33,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           id: true,
           availability: true,
           displayName: true,
-          isArchived: true,
-          isBanned: true,
         },
       },
 

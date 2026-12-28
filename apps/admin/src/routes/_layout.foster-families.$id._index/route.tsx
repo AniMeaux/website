@@ -34,10 +34,9 @@ import { Dialog } from "#i/core/popovers/dialog.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
-import { FosterFamilyStatus } from "#i/foster-families/availability.js"
 import {
+  AVATAR_COLOR_BY_AVAILABILITY,
   FosterFamilyAvatar,
-  getFosterFamilyAvatarColor,
 } from "#i/foster-families/avatar.js"
 import { ArchiveBannedFosterFamilyError } from "#i/foster-families/db.server.js"
 import { ActionFormData } from "#i/foster-families/form.js"
@@ -357,7 +356,7 @@ function HeaderCard() {
   return (
     <AvatarCard>
       <AvatarCard.BackgroundColor
-        color={getFosterFamilyAvatarColor(fosterFamily)}
+        color={AVATAR_COLOR_BY_AVAILABILITY[fosterFamily.availability]}
       />
 
       <AvatarCard.Content>
@@ -369,8 +368,6 @@ function HeaderCard() {
           <AvatarCard.FirstLine>
             <h1>{fosterFamily.displayName}</h1>
           </AvatarCard.FirstLine>
-
-          <FosterFamilyStatus fosterFamily={fosterFamily} />
         </AvatarCard.Lines>
 
         <Action asChild variant="text">

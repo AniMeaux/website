@@ -7,9 +7,6 @@ import { Avatar } from "#i/core/data-display/avatar.js"
 import { AVAILABILITY_TRANSLATION } from "#i/foster-families/availability.js"
 import { Icon } from "#i/generated/icon.js"
 
-type AvatarFosterFamily = Pick<FosterFamily, "availability"> &
-  Partial<Pick<FosterFamily, "isArchived" | "isBanned">>
-
 export function FosterFamilyAvatar({
   fosterFamily,
   ...props
@@ -17,9 +14,9 @@ export function FosterFamilyAvatar({
   React.ComponentPropsWithoutRef<typeof Avatar>,
   "children" | "color"
 > & {
-  fosterFamily: AvatarFosterFamily
+  fosterFamily: Pick<FosterFamily, "availability">
 }) {
-  const label = getLabel(fosterFamily)
+  const label = `Disponibilité : ${AVAILABILITY_TRANSLATION[fosterFamily.availability].toLowerCase()}`
 
   return (
     <Avatar
@@ -27,46 +24,17 @@ export function FosterFamilyAvatar({
       aria-label={label}
       title={label}
       {...props}
-      color={getFosterFamilyAvatarColor(fosterFamily)}
+      color={AVATAR_COLOR_BY_AVAILABILITY[fosterFamily.availability]}
     >
       <Icon href="icon-house-solid" />
     </Avatar>
   )
 }
 
-export function getFosterFamilyAvatarColor({
-  availability,
-  isArchived = false,
-  isBanned = false,
-}: AvatarFosterFamily): AvatarColor {
-  if (isBanned) {
-    return "red"
-  }
-
-  if (isArchived) {
-    return "gray"
-  }
-
-  return COLOR_BY_AVAILABILITY[availability]
-}
-
-function getLabel({
-  availability,
-  isArchived = false,
-  isBanned = false,
-}: AvatarFosterFamily) {
-  if (isBanned) {
-    return "Bannie"
-  }
-
-  if (isArchived) {
-    return "Archivée"
-  }
-
-  return `Disponibilité : ${AVAILABILITY_TRANSLATION[availability].toLowerCase()}`
-}
-
-const COLOR_BY_AVAILABILITY: Record<FosterFamilyAvailability, AvatarColor> = {
+export const AVATAR_COLOR_BY_AVAILABILITY: Record<
+  FosterFamilyAvailability,
+  AvatarColor
+> = {
   [FosterFamilyAvailability.AVAILABLE]: "green",
   [FosterFamilyAvailability.UNAVAILABLE]: "red",
   [FosterFamilyAvailability.UNKNOWN]: "gray",

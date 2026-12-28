@@ -1,8 +1,9 @@
 import type { FosterFamily } from "@animeaux/prisma"
 import { FosterFamilyAvailability } from "@animeaux/prisma"
 
+import { Chip } from "#i/core/data-display/chip.js"
 import type { StatusColor } from "#i/core/data-display/status.js"
-import { Status, StatusDot } from "#i/core/data-display/status.js"
+import { StatusDot } from "#i/core/data-display/status.js"
 
 export const AVAILABILITY_TRANSLATION: Record<
   FosterFamilyAvailability,
@@ -27,34 +28,33 @@ export function AvailabilityIcon({
   return <StatusDot color={AVAILABILITY_COLOR[availability]} />
 }
 
-/**
- * Only for banned and archived foster families: the availability is already told
- * by the colour of `FosterFamilyAvatar`.
- */
-export function FosterFamilyStatus({
+/** Shown in addition to the availability, told by `FosterFamilyAvatar`. */
+export function FosterFamilyVisibilityChips({
   fosterFamily,
-  className,
 }: {
   fosterFamily: Pick<FosterFamily, "isArchived" | "isBanned">
-  className?: string
 }) {
-  if (fosterFamily.isBanned) {
-    return (
-      <Status color="red" className={className}>
-        Bannie
-      </Status>
-    )
-  }
+  return (
+    <>
+      {fosterFamily.isArchived ? (
+        <Chip
+          variant="primary"
+          color="grey"
+          icon="icon-ban-solid"
+          title="Archivée"
+        />
+      ) : null}
 
-  if (fosterFamily.isArchived) {
-    return (
-      <Status color="grey" className={className}>
-        Archivée
-      </Status>
-    )
-  }
-
-  return null
+      {fosterFamily.isBanned ? (
+        <Chip
+          variant="primary"
+          color="orange"
+          icon="icon-ban-solid"
+          title="Bannie"
+        />
+      ) : null}
+    </>
+  )
 }
 
 const AVAILABILITY_COLOR: Record<FosterFamilyAvailability, StatusColor> = {

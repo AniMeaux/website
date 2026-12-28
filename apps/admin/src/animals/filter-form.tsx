@@ -75,10 +75,7 @@ export function AnimalFilters({
   currentUser: Pick<User, "groups" | "id">
   managers: Pick<User, "displayName" | "groups" | "id">[]
   fosterFamilies: SerializeFrom<
-    Pick<
-      FosterFamily,
-      "availability" | "displayName" | "id" | "isArchived" | "isBanned"
-    >
+    Pick<FosterFamily, "availability" | "displayName" | "id">
   >[]
   possiblePickUpLocations: string[]
 }) {

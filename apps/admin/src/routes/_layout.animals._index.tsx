@@ -110,8 +110,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
             availability: true,
             displayName: true,
             id: true,
-            isArchived: true,
-            isBanned: true,
           },
           orderBy: { displayName: "asc" },
         })
