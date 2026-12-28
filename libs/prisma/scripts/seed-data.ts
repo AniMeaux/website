@@ -232,9 +232,6 @@ async function seedFosterFamilies() {
         garden: faker.helpers.arrayElement(Object.values(FosterFamilyGarden)),
         housing: faker.helpers.arrayElement(Object.values(FosterFamilyHousing)),
         phone: faker.phone.number(),
-        speciesAlreadyPresent: faker.helpers.maybe(() =>
-          faker.helpers.arrayElements(Object.values(Species)),
-        ),
         speciesToHost: faker.helpers.maybe(() =>
           faker.helpers.arrayElements(Object.values(Species)),
         ),
@@ -295,13 +292,9 @@ async function seedFosterFamilyAnimals() {
         Object.values(FosterFamilyAnswer),
       )
 
-      if (hasFamilyAnimals === FosterFamilyAnswer.UNKNOWN) {
-        return
-      }
-
       const animals =
         hasFamilyAnimals === FosterFamilyAnswer.YES
-          ? repeate({ min: 1, max: 5 }, () => ({
+          ? repeate({ min: 0, max: 5 }, () => ({
               birthYear: faker.helpers.maybe(() =>
                 faker.number.int({ min: 2010, max: DateTime.now().year }),
               ),
@@ -321,9 +314,16 @@ async function seedFosterFamilyAnimals() {
         data: {
           hasFamilyAnimals,
           familyAnimals: { create: animals },
-          speciesAlreadyPresent: Array.from(
-            new Set(animals.map((animal) => animal.species)),
-          ),
+          speciesAlreadyPresent:
+            hasFamilyAnimals === FosterFamilyAnswer.YES
+              ? Array.from(
+                  new Set([
+                    // Not every animal is known.
+                    faker.helpers.arrayElement(Object.values(Species)),
+                    ...animals.map((animal) => animal.species),
+                  ]),
+                )
+              : [],
         },
       })
     }),
