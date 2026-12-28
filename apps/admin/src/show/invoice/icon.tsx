@@ -27,6 +27,6 @@ const ICON_NAME: Record<InvoiceStatus.Enum, IconName> = {
 }
 
 const CLASS_NAME: Record<InvoiceStatus.Enum, string> = {
-  [InvoiceStatus.Enum.PAID]: cn("text-green-600"),
-  [InvoiceStatus.Enum.TO_PAY]: cn("text-gray-900"),
+  [InvoiceStatus.Enum.PAID]: cn("text-texte-succes"),
+  [InvoiceStatus.Enum.TO_PAY]: cn("text-charte-marine"),
 }

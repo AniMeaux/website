@@ -8,7 +8,7 @@ export function Card({
   className?: string
 }) {
   return (
-    <section className={cn(className, "flex flex-col bg-white")}>
+    <section className={cn(className, "flex flex-col rounded-4 bg-fond-blanc")}>
       {children}
     </section>
   )
@@ -27,8 +27,8 @@ Card.Header = function CardHeader({
     <header
       className={cn(
         className,
-        "flex flex-none bg-white px-1.5 py-2 md:px-2",
-        isVertical ? "flex-col gap-1" : "gap-1 md:gap-2",
+        "flex flex-none px-4 py-5 md:px-5",
+        isVertical ? "flex-col gap-2" : "items-center gap-2 md:gap-5",
       )}
     >
       {children}
@@ -37,11 +37,7 @@ Card.Header = function CardHeader({
 }
 
 Card.Title = function CardTitle({ children }: { children?: React.ReactNode }) {
-  return (
-    <h2 className="flex-1 text-title-section-small md:text-title-section-large">
-      {children}
-    </h2>
-  )
+  return <h2 className="flex-1 text-title-section">{children}</h2>
 }
 
 Card.Content = function CardContent({
@@ -60,12 +56,12 @@ Card.Content = function CardContent({
   return (
     <div
       className={cn(
-        "@container/card-content flex flex-col gap-1 first:pt-2 last:pb-2 md:gap-2",
+        "@container/card-content flex flex-col gap-2 first:pt-5 last:pb-5 md:gap-5",
         hasHorizontalScroll
           ? "scrollbars-none overflow-x-auto"
           : hasListItems
-            ? "px-1 md:px-1"
-            : "px-1.5 md:px-2",
+            ? "px-3 md:px-3"
+            : "px-4 md:px-5",
         hasVerticalScroll
           ? "scrollbars-custom flex-1 overflow-y-scroll overscroll-contain"
           : "flex-auto",
@@ -88,7 +84,7 @@ Card.Footer = function CardFooter({
     <footer
       className={cn(
         className,
-        "flex flex-none gap-1 bg-white px-1.5 py-2 md:gap-2 md:px-2",
+        "flex flex-none gap-2 px-4 py-5 md:gap-5 md:px-5",
       )}
     >
       {children}

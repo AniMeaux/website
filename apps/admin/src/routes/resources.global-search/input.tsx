@@ -129,7 +129,7 @@ export function GlobalSearch({
           variant="search"
         >
           <Dialog.Trigger>
-            <span className="text-gray-500">
+            <span className="text-texte-secondaire">
               Recherche globale{" "}
               <span className="hidden md:inline">(appuyer sur ”/”)</span>
             </span>
@@ -140,7 +140,7 @@ export function GlobalSearch({
           side="left"
           adornment={
             <BaseTextInput.Adornment>
-              <Icon href="icon-magnifying-glass-solid" />
+              <Icon href="icon-magnifying-glass-solid" className="icon-4" />
             </BaseTextInput.Adornment>
           }
         />
@@ -151,7 +151,7 @@ export function GlobalSearch({
           <Overlay className="opacity-0 md:opacity-100" />
         </Dialog.Overlay>
 
-        <Dialog.Content className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-gray-50 out-opacity-0 md:top-[10vh] md:right-auto md:bottom-auto md:left-1/2 md:w-55 md:-translate-x-1/2 md:rounded-1 md:bg-white md:shadow-popover-md md:data-opened:animate-enter md:data-closed:animate-exit">
+        <Dialog.Content className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-charte-creme out-opacity-0 md:top-[10vh] md:right-auto md:bottom-auto md:left-1/2 md:w-137.5 md:-translate-x-1/2 md:rounded-3 md:bg-fond-blanc md:shadow-popover-md md:data-opened:animate-enter md:data-closed:animate-exit">
           {entity != null ? (
             <Combobox
               entity={entity}
@@ -343,7 +343,7 @@ function Combobox({
     <fetcher.Form
       method="GET"
       action={Routes.resources.globalSearch.toString()}
-      className="flex flex-col gap-1 md:gap-0"
+      className="flex flex-col gap-2 md:gap-0"
       onChange={(event) => fetcher.submit(event.currentTarget)}
     >
       <VisuallyHidden.Root>
@@ -352,8 +352,8 @@ function Combobox({
         </Dialog.Title>
       </VisuallyHidden.Root>
 
-      <header className="sticky top-0 z-20 flex flex-none flex-col bg-white md:pb-0.5">
-        <div className="flex flex-col pt-safe-0.5 px-safe-1.5 pb-0.5 md:px-1 md:pt-1">
+      <header className="sticky top-0 z-20 flex flex-none flex-col bg-fond-blanc md:pb-1">
+        <div className="flex flex-col pt-safe-1 px-safe-4 pb-1 md:px-3 md:pt-2">
           <Input
             {...combobox.getInputProps()}
             hideFocusRing
@@ -396,8 +396,8 @@ function Combobox({
       </header>
 
       <section
-        className={cn("flex flex-col bg-white", {
-          "px-1.5 py-2 md:border-t md:border-gray-100 md:p-1":
+        className={cn("flex flex-col bg-fond-blanc", {
+          "px-4 py-5 md:border-t md:border-bordure-ligne md:p-3":
             visibleItems.length > 0,
         })}
       >
@@ -470,11 +470,11 @@ function EntityInput({
   }
 
   return (
-    <Tabs className="py-0.5">
+    <Tabs className="py-1">
       {possibleEntities.map((possibleEntity) => (
         <span
           key={possibleEntity}
-          className="flex flex-col first:pl-safe-1.5 last:pr-safe-1.5 md:first:pl-1 md:last:pr-1"
+          className="flex flex-col first:pl-safe-4 last:pr-safe-4 md:first:pl-3 md:last:pr-3"
         >
           <Tab>
             <TabInput
@@ -504,7 +504,7 @@ function Tabs({
     <div
       className={cn(
         className,
-        "scrollbars-none grid grid-flow-col justify-start gap-0.5 overflow-auto",
+        "scrollbars-none grid grid-flow-col justify-start gap-1 overflow-auto",
       )}
     >
       {children}
@@ -514,7 +514,7 @@ function Tabs({
 
 function Tab({ children }: { children?: React.ReactNode }) {
   return (
-    <label className="group/tab relative z-0 flex cursor-pointer rounded-0.5 focus-within:z-10">
+    <label className="group/tab relative z-0 flex cursor-pointer rounded-2 focus-within:z-10">
       {children}
     </label>
   )
@@ -524,14 +524,14 @@ function TabInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className="peer absolute top-0 left-0 -z-10 size-full cursor-pointer appearance-none rounded-0.5 transition-colors ease-in-out focus-ring-spaced group-hover/tab:bg-gray-100 checked:bg-blue-50 group-hover/tab:checked:bg-blue-50 focus-visible:focus-ring"
+      className="peer absolute top-0 left-0 -z-10 size-full cursor-pointer appearance-none rounded-2 transition-colors ease-in-out focus-ring-spaced group-hover/tab:bg-charte-creme checked:bg-doux-bleu group-hover/tab:checked:bg-doux-bleu focus-visible:focus-ring"
     />
   )
 }
 
 function TabLabel({ children }: { children?: React.ReactNode }) {
   return (
-    <span className="px-1 py-0.5 text-body-emphasis text-gray-500 peer-checked:text-blue-500">
+    <span className="px-3 py-1 text-body-emphasis text-texte-secondaire peer-checked:text-texte-lien">
       {children}
     </span>
   )

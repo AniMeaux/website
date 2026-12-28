@@ -49,23 +49,28 @@ export function CardActiveAnimals() {
         {animal.activeCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🦤"
-            iconAlt="Dodo bird"
-            title="Aucun animal en charge"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucun animal en charge"
+            message="Les animaux pris en charge s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.animals.toString()}>
+                  Voir les animaux
+                </BaseLink>
+              </Action>
+            }
           />
         ) : (
           <ul className="flex">
             {animal.active.map((animal) => (
               <li
                 key={animal.id}
-                className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
               >
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-16 md:w-17"
+                  className="w-40 md:w-45"
                 />
               </li>
             ))}

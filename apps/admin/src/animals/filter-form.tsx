@@ -27,7 +27,6 @@ import {
   SORTED_SCREENING_RESULTS,
 } from "#i/animals/screening.js"
 import {
-  ANIMAL_DEFAULT_SORT,
   AnimalIdentification,
   AnimalSearchParams,
   AnimalSort,
@@ -54,6 +53,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
 import { toIsoDateValue } from "#i/core/dates.js"
+import { Checkbox } from "#i/core/form-elements/checkbox.js"
 import { ControlledInput } from "#i/core/form-elements/controlled-input.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
@@ -73,7 +73,7 @@ export function AnimalFilters({
   possiblePickUpLocations,
 }: {
   currentUser: Pick<User, "groups" | "id">
-  managers: Pick<User, "displayName" | "id">[]
+  managers: Pick<User, "displayName" | "groups" | "id">[]
   fosterFamilies: SerializeFrom<
     Pick<FosterFamily, "availability" | "displayName" | "id">
   >[]
@@ -96,7 +96,7 @@ export function AnimalFilters({
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>
@@ -109,66 +109,22 @@ export function AnimalFilters({
         ) : null}
       </Filters.Actions>
 
+      <Filters.Sort
+        name={AnimalSortSearchParams.keys.sort}
+        value={animalSortSearchParams.sort}
+      >
+        <option value={AnimalSort.PICK_UP}>Date de prise en charge</option>
+
+        <option value={AnimalSort.NAME}>Alphabétique</option>
+
+        <option value={AnimalSort.BIRTHDATE}>Date de naissance</option>
+
+        {isCurrentUserAnimalAdmin ? (
+          <option value={AnimalSort.VACCINATION}>Date de vaccination</option>
+        ) : null}
+      </Filters.Sort>
+
       <Filters.Content>
-        <Filters.Filter
-          value={AnimalSortSearchParams.keys.sort}
-          label="Trier"
-          count={animalSortSearchParams.sort === ANIMAL_DEFAULT_SORT ? 0 : 1}
-          hiddenContent={
-            animalSortSearchParams.sort !== ANIMAL_DEFAULT_SORT ? (
-              <input
-                type="hidden"
-                name={AnimalSortSearchParams.keys.sort}
-                value={animalSortSearchParams.sort}
-              />
-            ) : null
-          }
-        >
-          <ToggleInputList>
-            <ToggleInput
-              type="radio"
-              label="Date de prise en charge"
-              name={AnimalSortSearchParams.keys.sort}
-              value={AnimalSort.PICK_UP}
-              icon={<Icon href="icon-hand-holding-heart-solid" />}
-              checked={animalSortSearchParams.sort === AnimalSort.PICK_UP}
-              onChange={() => {}}
-            />
-
-            <ToggleInput
-              type="radio"
-              label="Alphabétique"
-              name={AnimalSortSearchParams.keys.sort}
-              value={AnimalSort.NAME}
-              icon={<Icon href="icon-arrow-down-a-z-solid" />}
-              checked={animalSortSearchParams.sort === AnimalSort.NAME}
-              onChange={() => {}}
-            />
-
-            <ToggleInput
-              type="radio"
-              label="Date de naissance"
-              name={AnimalSortSearchParams.keys.sort}
-              value={AnimalSort.BIRTHDATE}
-              icon={<Icon href="icon-cake-candles-solid" />}
-              checked={animalSortSearchParams.sort === AnimalSort.BIRTHDATE}
-              onChange={() => {}}
-            />
-
-            {isCurrentUserAnimalAdmin ? (
-              <ToggleInput
-                type="radio"
-                label="Date de vaccination"
-                name={AnimalSortSearchParams.keys.sort}
-                value={AnimalSort.VACCINATION}
-                icon={<Icon href="icon-syringe-solid" />}
-                checked={animalSortSearchParams.sort === AnimalSort.VACCINATION}
-                onChange={() => {}}
-              />
-            ) : null}
-          </ToggleInputList>
-        </Filters.Filter>
-
         <Filters.Filter
           value={AnimalSearchParams.keys.species}
           label="Espèces"
@@ -407,19 +363,15 @@ export function AnimalFilters({
         >
           <Form.Fields>
             <Form.Field>
-              <ToggleInputList>
-                <ToggleInput
-                  type="checkbox"
-                  label="Numéro I-CAD manquant"
-                  name={AnimalSearchParams.keys.identification}
-                  value={AnimalIdentification.NO_ICAD_NUMBER}
-                  icon={<Icon href="icon-fingerprint-slash-solid" />}
-                  checked={animalSearchParams.identification.has(
-                    AnimalIdentification.NO_ICAD_NUMBER,
-                  )}
-                  onChange={() => {}}
-                />
-              </ToggleInputList>
+              <Checkbox
+                label="Numéro I-CAD manquant"
+                name={AnimalSearchParams.keys.identification}
+                value={AnimalIdentification.NO_ICAD_NUMBER}
+                checked={animalSearchParams.identification.has(
+                  AnimalIdentification.NO_ICAD_NUMBER,
+                )}
+                onChange={() => {}}
+              />
             </Form.Field>
 
             <Form.Field>
@@ -975,10 +927,7 @@ export function AnimalFilters({
                   name={AnimalSearchParams.keys.fosterFamiliesId}
                   value={fosterFamily.id}
                   icon={
-                    <FosterFamilyAvatar
-                      size="sm"
-                      availability={fosterFamily.availability}
-                    />
+                    <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
                   }
                   checked={animalSearchParams.fosterFamiliesId.has(
                     fosterFamily.id,
@@ -1075,7 +1024,7 @@ function ActiveFilterLink() {
   const isActive = AnimalSearchParams.areEqual(searchParams, toSearchParams)
 
   return (
-    <Action asChild variant="secondary" color={isActive ? "blue" : "gray"}>
+    <Action asChild variant={isActive ? "soft" : "secondary"}>
       <BaseLink replace to={{ search: toSearchParams.toString() }}>
         {isActive ? <Action.Icon href="icon-check-solid" /> : null}
         Animaux en charge
@@ -1102,7 +1051,7 @@ function ManagerActiveFilterLink({
   const isActive = AnimalSearchParams.areEqual(searchParams, toSearchParams)
 
   return (
-    <Action asChild variant="secondary" color={isActive ? "blue" : "gray"}>
+    <Action asChild variant={isActive ? "soft" : "secondary"}>
       <BaseLink replace to={{ search: toSearchParams.toString() }}>
         {isActive ? <Action.Icon href="icon-check-solid" /> : null}À votre
         charge
@@ -1299,7 +1248,7 @@ function PickUpLocationsField({
           ))}
         </ToggleInputList>
       ) : (
-        <p className="py-1 text-gray-500">Aucun lieu trouvé</p>
+        <p className="py-2 text-texte-secondaire">Aucun lieu trouvé</p>
       )}
     </Form.Field>
   )

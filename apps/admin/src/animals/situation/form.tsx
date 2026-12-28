@@ -79,8 +79,9 @@ export const ActionFormData = FormDataDelegate.create(
         .optional(),
     ),
     pickUpDate: zu.coerce.date({
-      required_error: "Veuillez entrer une date",
-      invalid_type_error: "Veuillez entrer une date valide",
+      // An empty value is coerced to an invalid date, which is not covered by
+      // `required_error` nor `invalid_type_error`.
+      errorMap: () => ({ message: "Veuillez entrer une date valide" }),
     }),
     pickUpLocation: zu.string().trim().optional(),
     pickUpReason: zu.nativeEnum(PickUpReason, {
@@ -131,7 +132,10 @@ export function AnimalSituationForm({
   defaultAnimal,
   currentUser,
   fetcher,
+  leaveAction,
 }: {
+  /** "Annuler" or "Retour", displayed on the left of the submit action. */
+  leaveAction: React.ReactNode
   isCreate?: boolean
   defaultAnimal?: DefaultAnimal
   currentUser?: null | Pick<User, "id" | "displayName" | "groups">
@@ -625,9 +629,11 @@ export function AnimalSituationForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Suivant" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          {leaveAction}
+
+          <Action type="submit">{isCreate ? "Suivant" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

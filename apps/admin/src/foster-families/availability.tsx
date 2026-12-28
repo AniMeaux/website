@@ -1,8 +1,9 @@
-import { cn } from "@animeaux/core"
+import type { FosterFamily } from "@animeaux/prisma"
 import { FosterFamilyAvailability } from "@animeaux/prisma"
-import type { Except } from "type-fest"
 
-import { Icon } from "#i/generated/icon.js"
+import { Chip } from "#i/core/data-display/chip.js"
+import type { StatusColor } from "#i/core/data-display/status.js"
+import { StatusDot } from "#i/core/data-display/status.js"
 
 export const AVAILABILITY_TRANSLATION: Record<
   FosterFamilyAvailability,
@@ -21,25 +22,43 @@ export const SORTED_AVAILABILITIES = [
 
 export function AvailabilityIcon({
   availability,
-  className,
-  ...props
-}: Except<React.ComponentPropsWithoutRef<typeof Icon>, "href"> & {
+}: {
   availability: FosterFamilyAvailability
 }) {
+  return <StatusDot color={AVAILABILITY_COLOR[availability]} />
+}
+
+/** Shown in addition to the availability, told by `FosterFamilyAvatar`. */
+export function FosterFamilyVisibilityChips({
+  fosterFamily,
+}: {
+  fosterFamily: Pick<FosterFamily, "isArchived" | "isBanned">
+}) {
   return (
-    <Icon
-      {...props}
-      href="icon-status-solid"
-      className={cn(ICON_CLASS_NAMES_BY_AVAILABILITY[availability], className)}
-    />
+    <>
+      {fosterFamily.isArchived ? (
+        <Chip
+          variant="primary"
+          color="grey"
+          icon="icon-ban-solid"
+          title="Archivée"
+        />
+      ) : null}
+
+      {fosterFamily.isBanned ? (
+        <Chip
+          variant="primary"
+          color="orange"
+          icon="icon-ban-solid"
+          title="Bannie"
+        />
+      ) : null}
+    </>
   )
 }
 
-const ICON_CLASS_NAMES_BY_AVAILABILITY: Record<
-  FosterFamilyAvailability,
-  string
-> = {
-  [FosterFamilyAvailability.AVAILABLE]: cn("text-green-600"),
-  [FosterFamilyAvailability.UNAVAILABLE]: cn("text-red-500"),
-  [FosterFamilyAvailability.UNKNOWN]: cn("text-gray-800"),
+const AVAILABILITY_COLOR: Record<FosterFamilyAvailability, StatusColor> = {
+  [FosterFamilyAvailability.AVAILABLE]: "green",
+  [FosterFamilyAvailability.UNAVAILABLE]: "red",
+  [FosterFamilyAvailability.UNKNOWN]: "grey",
 }

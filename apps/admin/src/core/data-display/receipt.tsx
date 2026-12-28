@@ -6,7 +6,7 @@ export namespace Receipt {
     ...props
   }: React.PropsWithChildren<{ className?: string }>) {
     return (
-      <div {...props} className={cn("grid grid-cols-1 gap-2", className)} />
+      <div {...props} className={cn("grid grid-cols-1 gap-5", className)} />
     )
   }
 
@@ -14,7 +14,7 @@ export namespace Receipt {
     return (
       <div
         {...props}
-        className="grid grid-flow-col grid-cols-fr-auto-auto gap-x-1"
+        className="grid grid-flow-col grid-cols-fr-auto-auto gap-x-2"
       />
     )
   }

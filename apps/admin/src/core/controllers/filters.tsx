@@ -1,8 +1,17 @@
 import { cn, joinReactNodes } from "@animeaux/core"
 import { Form, useSubmit } from "@remix-run/react"
-import { Children, createContext, useContext, useMemo, useState } from "react"
+import {
+  Children,
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  useState,
+} from "react"
 
 import { Chip } from "#i/core/data-display/chip.js"
+import { Form as FormElement } from "#i/core/form-elements/form.js"
+import { Select } from "#i/core/form-elements/select.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
 
@@ -14,7 +23,7 @@ export function Filters({ children }: { children?: React.ReactNode }) {
       replace
       method="GET"
       onChange={(event) => submit(event.currentTarget, { replace: true })}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-5"
     >
       {children}
     </Form>
@@ -26,7 +35,35 @@ Filters.Actions = function FiltersActions({
 }: {
   children?: React.ReactNode
 }) {
-  return <div className="flex flex-col gap-1">{children}</div>
+  return <div className="flex flex-col gap-2">{children}</div>
+}
+
+Filters.Sort = function FiltersSort({
+  name,
+  value,
+  children,
+}: {
+  name: string
+  value: string
+  children?: React.ReactNode
+}) {
+  const id = useId()
+
+  return (
+    <FormElement.Field>
+      <FormElement.Label htmlFor={id}>Trier par</FormElement.Label>
+
+      <Select
+        id={id}
+        name={name}
+        value={value}
+        // The change is handled by the enclosing form.
+        onChange={() => {}}
+      >
+        {children}
+      </Select>
+    </FormElement.Field>
+  )
 }
 
 type FiltersContentContextValue = {
@@ -54,7 +91,7 @@ Filters.Content = function FiltersContent({
         [openedFilter, setOpenedFilter],
       )}
     >
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         {joinReactNodes(childrenArray, <Separator />)}
       </div>
     </FiltersContentContext.Provider>
@@ -89,13 +126,13 @@ Filters.Filter = function Filter({
             openedFilter === value ? null : value,
           )
         }
-        className="group/filter grid w-full grid-flow-col grid-cols-1 items-start rounded-0.5 text-left focus-ring-spaced focus:z-10 focus-visible:focus-ring"
+        className="group/filter grid w-full grid-flow-col grid-cols-1 items-start rounded-2 text-left focus-ring-spaced focus:z-10 focus-visible:focus-ring"
       >
         <span
           className={cn(
-            "py-1 text-body-emphasis transition-colors ease-in-out",
+            "py-2 text-body-emphasis transition-colors ease-in-out",
             {
-              "text-gray-500 group-hover/filter:text-inherit":
+              "text-texte-secondaire group-hover/filter:text-inherit":
                 !isOpened && count === 0,
             },
           )}
@@ -104,7 +141,7 @@ Filters.Filter = function Filter({
         </span>
 
         {count > 0 ? (
-          <span className="flex h-4 items-center">
+          <span className="flex h-10 items-center">
             <Chip variant="secondary" color="black">
               {count}
             </Chip>
@@ -113,10 +150,10 @@ Filters.Filter = function Filter({
 
         <span
           className={cn(
-            "flex size-4 items-center justify-center transition-[color,rotate] ease-in-out",
+            "flex size-10 items-center justify-center transition-[color,rotate] ease-in-out",
             isOpened
-              ? "-rotate-90 text-gray-600"
-              : "text-gray-500 group-hover/filter:text-gray-600",
+              ? "-rotate-90 text-texte-secondaire"
+              : "text-texte-secondaire group-hover/filter:text-texte-secondaire",
           )}
         >
           <Icon href="icon-angle-right-solid" />
@@ -130,7 +167,7 @@ Filters.Filter = function Filter({
         role="region"
         aria-labelledby={`filter-${value}-trigger`}
         data-state={isOpened ? "open" : "closed"}
-        className={cn("flex flex-col", { "pb-1": isOpened })}
+        className={cn("flex flex-col", { "pb-2": isOpened })}
       >
         {isOpened ? children : null}
       </div>

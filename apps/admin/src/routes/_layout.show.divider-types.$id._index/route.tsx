@@ -1,4 +1,3 @@
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import type { MetaFunction } from "@remix-run/react"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 
@@ -10,8 +9,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
-import { Icon } from "#i/generated/icon.js"
-import { Spacing } from "#i/generated/theme.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 
 import type { action } from "./action.server.js"
 import { CardDetails } from "./card-details.js"
@@ -41,8 +39,8 @@ export default function Route() {
     <>
       <Header />
 
-      <PageLayout.Content className="grid grid-cols-1 gap-1 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-        <div className="grid grid-cols-1 gap-1 md:col-start-2 md:row-start-1 md:gap-2">
+      <PageLayout.Content className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <div className="grid grid-cols-1 gap-3 md:col-start-2 md:row-start-1 md:gap-5">
           <CardSituation />
           <CardDetails />
         </div>
@@ -57,10 +55,10 @@ export function Header() {
   const { dividerType } = useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Header.Root className="grid grid-cols-auto-auto justify-between gap-2 md:gap-4">
+    <PageLayout.Header.Root className="grid grid-cols-auto-auto justify-between gap-5 md:gap-8">
       <PageLayout.Header.Title>{dividerType.label}</PageLayout.Header.Title>
 
-      <div className="grid grid-cols-auto-auto items-center gap-1">
+      <div className="grid grid-cols-auto-auto items-center gap-2">
         <Action variant="text" asChild>
           <BaseLink
             to={Routes.show.dividerTypes.id(dividerType.id).edit.toString()}
@@ -69,33 +67,11 @@ export function Header() {
           </BaseLink>
         </Action>
 
-        <MoreMenu />
+        <MoreMenu>
+          <MenuItemDelete />
+        </MoreMenu>
       </div>
     </PageLayout.Header.Root>
-  )
-}
-
-function MoreMenu() {
-  return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger asChild>
-        <Action isIconOnly variant="text" color="gray">
-          <Action.Icon href="icon-ellipsis-solid" />
-        </Action>
-      </DropdownMenu.Trigger>
-
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          side="bottom"
-          align="end"
-          sideOffset={Spacing.unitPx}
-          collisionPadding={Spacing.unitPx}
-          className="z-20 grid w-20 grid-cols-1 gap-1 rounded-1 bg-white p-1 shadow-popover-sm -out-translate-y-2 out-opacity-0 data-opened:animate-enter data-closed:animate-exit"
-        >
-          <MenuItemDelete />
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
   )
 }
 
@@ -105,19 +81,9 @@ function MenuItemDelete() {
   const canDelete = exhibitorTotalCount === 0
 
   return (
-    <Dialog>
-      <DropdownMenu.Item onSelect={(event) => event.preventDefault()} asChild>
-        <Dialog.Trigger className="grid grid-cols-auto-fr items-center rounded-0.5 pr-1 text-left text-red-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100">
-          <span className="flex size-4 items-center justify-center icon-2">
-            <Icon href="icon-trash-solid" />
-          </span>
-
-          <span className="text-body-emphasis">Supprimer</span>
-        </Dialog.Trigger>
-      </DropdownMenu.Item>
-
+    <MoreMenu.DeleteItem>
       {canDelete ? <DialogContentDelete /> : <DialogContentCannotDelete />}
-    </Dialog>
+    </MoreMenu.DeleteItem>
   )
 }
 

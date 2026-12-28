@@ -25,6 +25,32 @@ export class PressArticleDbDelegate {
     }
   }
 
+  async update(id: PressArticle["id"], data: PressArticleData) {
+    this.validatePressArticle(data)
+
+    try {
+      await prisma.pressArticle.update({
+        where: { id },
+        data,
+        select: { id: true },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        switch (error.code) {
+          case PrismaErrorCodes.NOT_FOUND: {
+            throw new NotFoundError()
+          }
+
+          case PrismaErrorCodes.UNIQUE_CONSTRAINT_FAILED: {
+            throw new UrlAlreadyUsedError()
+          }
+        }
+      }
+
+      throw error
+    }
+  }
+
   async delete(id: PressArticle["id"]) {
     try {
       await prisma.pressArticle.delete({ where: { id } })

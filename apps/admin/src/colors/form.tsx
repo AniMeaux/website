@@ -20,7 +20,9 @@ export const ActionFormData = FormDataDelegate.create(
 export function ColorForm({
   defaultColor,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultColor?: SerializeFrom<Pick<Color, "name">>
   fetcher: FetcherWithComponents<{
     errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
@@ -74,9 +76,11 @@ export function ColorForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Créer" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
+          <Action type="submit">{isCreate ? "Créer" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

@@ -1,5 +1,5 @@
 import { cn, formatAge } from "@animeaux/core"
-import { Gender, UserGroup } from "@animeaux/prisma"
+import { Gender, Status, UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type {
   ActionFunctionArgs,
@@ -21,6 +21,7 @@ import { StatusBadge } from "#i/animals/status.js"
 import { Action } from "#i/core/actions.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
+import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { DynamicImage } from "#i/core/data-display/image.js"
@@ -95,7 +96,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       isOkCats: true,
       isOkChildren: true,
       isOkDogs: true,
-      manager: { select: { id: true, displayName: true } },
+      manager: { select: { id: true, displayName: true, groups: true } },
       name: true,
       pickUpDate: true,
       pickUpLocation: true,
@@ -206,10 +207,10 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-1 md:hidden">
+        <section className="grid grid-cols-1 gap-3 md:hidden">
           <ProfileCard />
           <AgreementsCard />
           <SituationCard />
@@ -219,15 +220,15 @@ export default function Route() {
           {canEdit ? <ActionCard /> : null}
         </section>
 
-        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-          <section className="md:flex md:flex-col md:gap-2">
+        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+          <section className="md:flex md:flex-col md:gap-5">
             <ProfileCard />
             <AgreementsCard />
             <DescriptionCard />
             <PicturesCard />
           </section>
 
-          <aside className="md:flex md:flex-col md:gap-2">
+          <aside className="md:flex md:flex-col md:gap-5">
             <SituationCard />
             <CommentsCard />
             {canEdit ? <ActionCard /> : null}
@@ -255,7 +256,7 @@ function HeaderCard() {
               .id(animal.id)
               .pictures.pictureId(animal.avatar)
               .toString()}
-            className="flex rounded-1 focus-ring-spaced focus-visible:focus-ring"
+            className="flex rounded-3 focus-ring-spaced focus-visible:focus-ring"
           >
             <AnimalAvatar animal={animal} loading="eager" size="lg" />
           </BaseLink>
@@ -263,21 +264,19 @@ function HeaderCard() {
 
         <AvatarCard.Lines>
           <AvatarCard.FirstLine>
-            <div className="grid grid-cols-[auto_minmax(0px,auto)_auto] items-start justify-start gap-0.5">
+            <div className="grid grid-cols-[auto_minmax(0px,auto)] items-start justify-start gap-1">
               <div
                 className={cn(
-                  "flex h-2 items-center",
+                  "flex h-5.5 items-center",
                   animal.gender === Gender.FEMALE
-                    ? "text-pink-500"
-                    : "text-blue-500",
+                    ? "text-texte-femelle"
+                    : "text-texte-lien",
                 )}
               >
                 <Icon href={GENDER_ICON[animal.gender].solid} />
               </div>
 
               <h1>{animal.name}</h1>
-
-              <StatusBadge status={animal.status} className="ml-0.5" />
             </div>
           </AvatarCard.FirstLine>
 
@@ -286,6 +285,8 @@ function HeaderCard() {
               <p>{animal.alias}</p>
             </AvatarCard.SecondLine>
           ) : null}
+
+          <StatusBadge status={animal.status} className="self-start" />
         </AvatarCard.Lines>
       </AvatarCard.Content>
     </AvatarCard>
@@ -351,7 +352,7 @@ function AgreementsCard() {
       </Card.Header>
 
       <Card.Content>
-        <ul className="grid grid-cols-3 gap-1">
+        <ul className="grid grid-cols-3 gap-2">
           <AgreementItem entity="cats" value={animal.isOkCats} />
           <AgreementItem entity="dogs" value={animal.isOkDogs} />
           <AgreementItem entity="babies" value={animal.isOkChildren} />
@@ -390,7 +391,7 @@ function CommentsCard() {
       </Card.Header>
 
       <Card.Content>
-        <Markdown components={ARTICLE_COMPONENTS}>{animal.comments}</Markdown>
+        <Comment>{animal.comments}</Comment>
       </Card.Content>
     </Card>
   )
@@ -409,7 +410,7 @@ function ActionCard() {
       <Card.Content>
         <Dialog>
           <Dialog.Trigger asChild>
-            <Action variant="secondary" color="red">
+            <Action variant="danger">
               <Action.Icon href="icon-trash-solid" />
               Supprimer
             </Action>
@@ -417,18 +418,33 @@ function ActionCard() {
 
           <Dialog.Content variant="alert">
             <Dialog.Header>
-              Supprimer {getAnimalDisplayName(animal)}
+              Supprimer la fiche de {getAnimalDisplayName(animal)} ?
             </Dialog.Header>
 
             <Dialog.Message>
-              Êtes-vous sûr de vouloir supprimer{" "}
-              <strong className="text-body-emphasis">
-                {getAnimalDisplayName(animal)}
-              </strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
+              À utiliser pour une fiche créée par erreur. Toutes les
+              informations et les photos seront supprimées, c’est définitif.
             </Dialog.Message>
+
+            <Dialog.Alternative
+              action={
+                <Action asChild variant="secondary">
+                  <BaseLink
+                    to={Routes.animals.id(animal.id).edit.situation.toString()}
+                  >
+                    Changer la situation
+                  </BaseLink>
+                </Action>
+              }
+            >
+              <strong className="text-body-emphasis">
+                {animal.gender === Gender.FEMALE
+                  ? "Elle a quitté l’association ?"
+                  : "Il a quitté l’association ?"}
+              </strong>
+              <br />
+              Mieux vaut changer sa situation.
+            </Dialog.Alternative>
 
             <Dialog.Actions>
               <Dialog.CloseAction>Annuler</Dialog.CloseAction>
@@ -448,6 +464,7 @@ function ActionCard() {
 
 function DescriptionCard() {
   const { canEdit, animal } = useLoaderData<typeof loader>()
+  const isDeceased = animal.status === Status.DECEASED
 
   const editLink: BaseLinkProps["to"] = {
     pathname: Routes.animals.id(animal.id).edit.profile.toString(),
@@ -470,11 +487,14 @@ function DescriptionCard() {
         {animal.description == null ? (
           <SimpleEmpty
             isCompact
+            isPollenHidden={isDeceased}
             titleElementType="h3"
-            icon="📝"
-            iconAlt="Memo"
             title="Aucune description"
-            message="Ajoutez une description pour faciliter l’adoption de l’animal."
+            message={
+              isDeceased
+                ? "Cette fiche n’a pas de description."
+                : "Ajoutez une description pour faciliter son adoption."
+            }
             action={
               canEdit ? (
                 <Action asChild variant="secondary">
@@ -516,7 +536,7 @@ function PicturesCard() {
       </Card.Header>
 
       <Card.Content>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] justify-center gap-1 md:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] md:gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] justify-center gap-2 md:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] md:gap-5">
           {allPictures.map((pictureId, index) => (
             <BaseLink
               key={pictureId}
@@ -524,14 +544,14 @@ function PicturesCard() {
                 .id(animal.id)
                 .pictures.pictureId(pictureId)
                 .toString()}
-              className="flex aspect-4/3 rounded-0.5 transition-transform ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95"
+              className="flex aspect-4/3 rounded-2 transition-transform ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95"
             >
               <DynamicImage
                 imageId={pictureId}
                 alt={`Photo ${index + 1} de ${getAnimalDisplayName(animal)}`}
                 sizeMapping={{ md: "200px", default: "160px" }}
                 fallbackSize="512"
-                className="w-full rounded-0.5"
+                className="w-full rounded-2"
               />
             </BaseLink>
           ))}

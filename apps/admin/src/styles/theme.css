@@ -1,5 +1,66 @@
 @theme {
-  --spacing: 10px;
+  /*
+   * Reset entire namespace so only the colors of the design can be used.
+   * Names are the same as the variables of the "Fondations" page in Figma.
+   * See https://tailwindcss.com/docs/theme#overriding-the-default-theme
+   * See https://www.figma.com/design/jkcFAZXzLMGRSPvfa9GcHO
+   */
+  --color-*: initial;
+
+  --color-charte-marine: #00304f;
+  --color-charte-creme: #faf4ed;
+  --color-charte-jaune: #ffbc53;
+  --color-charte-vert: #83df9f;
+  --color-charte-bleu: #0085d1;
+  --color-charte-rose: #d83870;
+  --color-charte-rouge: #ed2a2a;
+
+  --color-fond-blanc: #ffffff;
+
+  --color-texte-secondaire: #48627a;
+  --color-texte-lien: #006ba8;
+  --color-texte-danger: #b71c1c;
+  --color-texte-alerte: #b54708;
+  --color-texte-succes: #1c7f3f;
+  --color-texte-femelle: #b3265a;
+  --color-texte-exclusive: #6b3aa0;
+
+  --color-bordure-champ: #8a98a5;
+  --color-bordure-choix: #c3b7a8;
+  --color-bordure-ligne: #efe5d9;
+
+  --color-doux-bleu: #d6ecfa;
+  --color-doux-bleu-tres-clair: #eef6fc;
+  --color-doux-jaune: #ffe9c4;
+  --color-doux-vert: #d5f5de;
+  --color-doux-rose: #ffd9e4;
+  --color-doux-rouge: #fde4e4;
+  --color-doux-gris: #ece7e0;
+  --color-doux-violet: #f0e4fa;
+
+  --color-statut-vert: #2f9e55;
+  --color-statut-orange: #e08a00;
+  --color-statut-rouge: #d62828;
+  --color-statut-gris: #7a8794;
+  --color-statut-bleu-clair: #7fb9e6;
+  --color-statut-violet: #8a4fbf;
+
+  --color-graphique-bleu: #0071b3;
+
+  --color-salon-framboise: #db5072;
+  --color-salon-bleu-pale: #bae8f0;
+
+  --color-illustration-jaune: #ffcf83;
+  --color-illustration-vert: #a0feb0;
+  --color-illustration-bleu: #9fd4f5;
+}
+
+@theme {
+  /*
+   * Paddings, margins and gaps should only use the spacings of the design:
+   * 1 (4px), 2 (8px), 3 (12px), 4 (16px), 5 (20px), 6 (24px) and 8 (32px).
+   */
+  --spacing: 4px;
 }
 
 @theme {
@@ -14,10 +75,10 @@
   --radius-*: initial;
 
   --radius-none: 0px;
-  --radius-0\.5: --spacing(0.5);
   --radius-1: --spacing(1);
-  --radius-1\.5: --spacing(1.5);
   --radius-2: --spacing(2);
+  --radius-3: --spacing(3);
+  --radius-4: --spacing(4);
   --radius-full: calc(infinity * 1px);
 }
 
@@ -39,8 +100,8 @@
    */
   --shadow-*: initial;
 
-  --shadow-popover-md: 0px 15px 80px -10px rgba(0, 0, 0, 0.3);
-  --shadow-popover-sm: 0px 10px 40px -10px rgba(0, 0, 0, 0.2);
+  --shadow-popover-md: 0px 15px 80px -10px rgb(0 48 79 / 0.3);
+  --shadow-popover-sm: 0px 10px 40px -10px rgb(0 48 79 / 0.2);
 }
 
 @theme {

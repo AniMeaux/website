@@ -10,19 +10,23 @@ import { Action } from "#i/core/actions.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
 import {
-  CheckboxInput,
-  CheckboxInputList,
+  InputChoice,
+  InputsChoices,
 } from "#i/core/form-elements/input-choice.js"
 import { PasswordInput } from "#i/core/form-elements/password-input.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
-import { Separator } from "#i/core/layout/separator.js"
+import { Card } from "#i/core/layout/card.js"
 import { Icon } from "#i/generated/icon.js"
-import { GROUP_TRANSLATION, SORTED_GROUPS } from "#i/users/groups.js"
+import {
+  GROUP_ICON,
+  GROUP_TRANSLATION,
+  SORTED_GROUPS,
+} from "#i/users/groups.js"
 
 export const ActionFormData = FormDataDelegate.create(
   zu.object({
     displayName: zu.string().trim().min(1, "Veuillez entrer un nom"),
-    email: zu.string().email("Veuillez entrer un email valide"),
+    email: zu.string().email("Veuillez entrer un mail valide"),
     groups: zu.repeatable(
       zu
         .nativeEnum(UserGroup)
@@ -36,7 +40,9 @@ export const ActionFormData = FormDataDelegate.create(
 export function UserForm({
   defaultUser,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultUser?: null | SerializeFrom<
     Pick<User, "displayName" | "email" | "groups">
   >
@@ -68,138 +74,167 @@ export function UserForm({
   }, [fetcher.data?.errors])
 
   return (
-    <Form asChild hasHeader>
+    <Form asChild className="gap-3! md:max-w-190 md:gap-5!">
       <fetcher.Form method="POST" noValidate>
-        <Form.Fields>
-          <Form.Errors errors={fetcher.data?.errors?.formErrors} />
+        <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.displayName}>
-              Nom <RequiredStar />
-            </Form.Label>
+        <div className="flex w-full flex-col gap-3 md:gap-5">
+          <Card>
+            <Card.Header>
+              <Card.Title>Compte</Card.Title>
+            </Card.Header>
 
-            <Input
-              ref={displayNameRef}
-              id={ActionFormData.keys.displayName}
-              type="text"
-              name={ActionFormData.keys.displayName}
-              defaultValue={defaultUser?.displayName}
-              hasError={fetcher.data?.errors?.fieldErrors.displayName != null}
-              aria-describedby="displayName-error"
-              leftAdornment={
-                <Input.Adornment>
-                  <Icon href="icon-user-solid" />
-                </Input.Adornment>
-              }
-            />
+            <Card.Content>
+              <Form.Row>
+                <Form.Field>
+                  <Form.Label htmlFor={ActionFormData.keys.displayName}>
+                    Nom <RequiredStar />
+                  </Form.Label>
 
-            {fetcher.data?.errors?.fieldErrors.displayName != null ? (
-              <Form.ErrorMessage id="displayName-error">
-                {fetcher.data.errors.fieldErrors.displayName}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
+                  <Input
+                    ref={displayNameRef}
+                    id={ActionFormData.keys.displayName}
+                    type="text"
+                    name={ActionFormData.keys.displayName}
+                    defaultValue={defaultUser?.displayName}
+                    hasError={
+                      fetcher.data?.errors?.fieldErrors.displayName != null
+                    }
+                    aria-describedby="displayName-error"
+                  />
 
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.email}>
-              Email <RequiredStar />
-            </Form.Label>
+                  {fetcher.data?.errors?.fieldErrors.displayName != null ? (
+                    <Form.ErrorMessage id="displayName-error">
+                      {fetcher.data.errors.fieldErrors.displayName}
+                    </Form.ErrorMessage>
+                  ) : null}
+                </Form.Field>
 
-            <Input
-              ref={emailRef}
-              id={ActionFormData.keys.email}
-              type="email"
-              name={ActionFormData.keys.email}
-              defaultValue={defaultUser?.email}
-              placeholder="jean@mail.com"
-              hasError={fetcher.data?.errors?.fieldErrors.email != null}
-              aria-describedby="email-error"
-              leftAdornment={
-                <Input.Adornment>
-                  <Icon href="icon-envelope-solid" />
-                </Input.Adornment>
-              }
-            />
+                <Form.Field>
+                  <Form.Label htmlFor={ActionFormData.keys.email}>
+                    Mail <RequiredStar />
+                  </Form.Label>
 
-            {fetcher.data?.errors?.fieldErrors.email != null ? (
-              <Form.ErrorMessage id="email-error">
-                {fetcher.data.errors.fieldErrors.email}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
+                  <Input
+                    ref={emailRef}
+                    id={ActionFormData.keys.email}
+                    type="email"
+                    name={ActionFormData.keys.email}
+                    defaultValue={defaultUser?.email}
+                    placeholder="jean@mail.com"
+                    hasError={fetcher.data?.errors?.fieldErrors.email != null}
+                    aria-describedby="email-error"
+                  />
 
-          <Form.Field>
-            <Form.Label>
-              Groupes <RequiredStar />
-            </Form.Label>
+                  {fetcher.data?.errors?.fieldErrors.email != null ? (
+                    <Form.ErrorMessage id="email-error">
+                      {fetcher.data.errors.fieldErrors.email}
+                    </Form.ErrorMessage>
+                  ) : null}
+                </Form.Field>
+              </Form.Row>
+            </Card.Content>
+          </Card>
 
-            <CheckboxInputList>
-              {SORTED_GROUPS.map((group, index) => (
-                <CheckboxInput
-                  ref={index === 0 ? groupsRef : null}
-                  key={group}
-                  label={GROUP_TRANSLATION[group]}
-                  name={ActionFormData.keys.groups}
-                  value={group}
-                  defaultChecked={
-                    defaultUser?.groups.includes(group) ||
-                    (defaultUser == null && group === UserGroup.VOLUNTEER)
+          <Card>
+            <Card.Header>
+              <Card.Title>
+                <span id="groups-label">Groupes</span>
+              </Card.Title>
+            </Card.Header>
+
+            <Card.Content>
+              <Form.Field role="group" aria-labelledby="groups-label">
+                {/* Columns are never narrower than the longest word. */}
+                <InputsChoices className="[--choice-min-width:10rem]">
+                  {SORTED_GROUPS.map((group, index) => (
+                    <InputChoice.Root key={group}>
+                      <InputChoice.Checkbox
+                        ref={index === 0 ? groupsRef : null}
+                        name={ActionFormData.keys.groups}
+                        value={group}
+                        defaultChecked={
+                          defaultUser?.groups.includes(group) ||
+                          (defaultUser == null && group === UserGroup.VOLUNTEER)
+                        }
+                        aria-describedby="groups-helper groups-error"
+                      />
+
+                      <InputChoice.Icon>
+                        <Icon href={GROUP_ICON[group]} />
+                      </InputChoice.Icon>
+
+                      <InputChoice.Label>
+                        {GROUP_TRANSLATION[group]}
+                      </InputChoice.Label>
+                    </InputChoice.Root>
+                  ))}
+                </InputsChoices>
+
+                <Form.HelperMessage id="groups-helper">
+                  Les groupes décident de ce que la personne voit. Plusieurs
+                  choix possibles.
+                </Form.HelperMessage>
+
+                {fetcher.data?.errors?.fieldErrors.groups != null ? (
+                  <Form.ErrorMessage id="groups-error">
+                    {fetcher.data.errors.fieldErrors.groups}
+                  </Form.ErrorMessage>
+                ) : null}
+              </Form.Field>
+            </Card.Content>
+          </Card>
+
+          <Card>
+            <Card.Header>
+              <Card.Title>Mot de passe</Card.Title>
+            </Card.Header>
+
+            <Card.Content>
+              <Form.Field>
+                <Form.Label htmlFor={ActionFormData.keys.temporaryPassword}>
+                  Mot de passe temporaire {isCreate ? <RequiredStar /> : null}
+                </Form.Label>
+
+                <PasswordInput
+                  ref={temporaryPasswordRef}
+                  id={ActionFormData.keys.temporaryPassword}
+                  name={ActionFormData.keys.temporaryPassword}
+                  placeholder={
+                    isCreate ? undefined : "Laisser vide pour ne pas le changer"
                   }
-                  aria-describedby="groups-error"
+                  hasError={
+                    fetcher.data?.errors?.fieldErrors.temporaryPassword != null
+                  }
+                  aria-describedby={
+                    fetcher.data?.errors?.fieldErrors.temporaryPassword != null
+                      ? "password-error"
+                      : "password-helper"
+                  }
                 />
-              ))}
-            </CheckboxInputList>
 
-            {fetcher.data?.errors?.fieldErrors.groups != null ? (
-              <Form.ErrorMessage id="groups-error">
-                {fetcher.data.errors.fieldErrors.groups}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
+                <Form.HelperMessage id="password-helper">
+                  La personne le change à sa première connexion.
+                </Form.HelperMessage>
 
-          <Separator />
+                {fetcher.data?.errors?.fieldErrors.temporaryPassword != null ? (
+                  <Form.ErrorMessage id="password-error">
+                    {fetcher.data.errors.fieldErrors.temporaryPassword}
+                  </Form.ErrorMessage>
+                ) : null}
+              </Form.Field>
+            </Card.Content>
+          </Card>
+        </div>
 
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.temporaryPassword}>
-              Mot de passe temporaire {isCreate ? <RequiredStar /> : null}
-            </Form.Label>
+        <Form.Actions className="px-4 md:px-0">
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
 
-            <PasswordInput
-              ref={temporaryPasswordRef}
-              id={ActionFormData.keys.temporaryPassword}
-              name={ActionFormData.keys.temporaryPassword}
-              hasError={
-                fetcher.data?.errors?.fieldErrors.temporaryPassword != null
-              }
-              aria-describedby={
-                fetcher.data?.errors?.fieldErrors.temporaryPassword != null
-                  ? "password-error"
-                  : "password-helper"
-              }
-              leftAdornment={
-                <PasswordInput.Adornment>
-                  <Icon href="icon-lock-solid" />
-                </PasswordInput.Adornment>
-              }
-            />
-
-            {!isCreate ? (
-              <Form.HelperMessage id="password-helper">
-                Laisser vide pour ne pas changer.
-              </Form.HelperMessage>
-            ) : null}
-
-            {fetcher.data?.errors?.fieldErrors.temporaryPassword != null ? (
-              <Form.ErrorMessage id="password-error">
-                {fetcher.data.errors.fieldErrors.temporaryPassword}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
-        </Form.Fields>
-
-        <Form.Action asChild>
-          <Action>{isCreate ? "Créer" : "Enregistrer"}</Action>
-        </Form.Action>
+          <Action type="submit">
+            {isCreate ? "Créer" : "Enregistrer"}
+            <Action.Loader isLoading={fetcher.state !== "idle"} />
+          </Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

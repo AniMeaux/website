@@ -55,7 +55,7 @@ export const Input = Object.assign(
           hideFocusRing={hideFocusRing}
           leftAdornmentCount={ensureArray(leftAdornment).length}
           rightAdornmentCount={ensureArray(rightAdornment).length}
-          className={type === "date" ? "gap-0.5" : undefined}
+          className={type === "date" ? "gap-1" : undefined}
         />
 
         <BaseTextInput.AdornmentContainer

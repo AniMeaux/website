@@ -14,10 +14,9 @@ import { AnimalAvatar } from "#i/animals/avatar.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Avatar } from "#i/core/data-display/avatar.js"
-import { Chip } from "#i/core/data-display/chip.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -26,6 +25,7 @@ import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 import { FosterFamilyFilters } from "#i/foster-families/filter-form.js"
 import { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
@@ -98,8 +98,12 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
-        <section className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
+        <SortAndFiltersAction totalCount={totalCount}>
+          <FosterFamilyFilters possibleCities={possibleCities} />
+        </SortAndFiltersAction>
+
+        <section className="flex flex-col gap-3 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <Card>
               <Card.Header>
@@ -108,8 +112,9 @@ export default function Route() {
                   {totalCount > 1 ? "familles d’accueil" : "famille d’accueil"}
                 </Card.Title>
 
-                <Action asChild variant="text">
+                <Action asChild>
                   <BaseLink to={Routes.fosterFamilies.new.toString()}>
+                    <Action.Icon href="icon-plus-solid" />
                     Créer
                   </BaseLink>
                 </Action>
@@ -119,7 +124,10 @@ export default function Route() {
                 {fosterFamilies.length > 0 ? (
                   <ul className="grid grid-cols-1">
                     {fosterFamilies.map((fosterFamily) => (
-                      <li key={fosterFamily.id} className="flex">
+                      <li
+                        key={fosterFamily.id}
+                        className="flex border-t border-bordure-ligne first:border-t-0"
+                      >
                         <FosterFamilyItem
                           fosterFamily={fosterFamily}
                           className="w-full"
@@ -128,21 +136,16 @@ export default function Route() {
                     ))}
                   </ul>
                 ) : (
-                  <SimpleEmpty
-                    isCompact
-                    icon="🏡"
-                    iconAlt="Maison avec jardin"
+                  <SearchEmpty
+                    isFiltered={!FosterFamilySearchParams.isEmpty(searchParams)}
                     title="Aucune famille d’accueil trouvée"
-                    message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                    titleElementType="h3"
+                    message="Les familles d’accueil s’afficheront ici."
                     action={
-                      !FosterFamilySearchParams.isEmpty(searchParams) ? (
-                        <Action asChild>
-                          <BaseLink to={{ search: "" }}>
-                            Effacer les filtres
-                          </BaseLink>
-                        </Action>
-                      ) : null
+                      <Action asChild variant="secondary">
+                        <BaseLink to={Routes.fosterFamilies.new.toString()}>
+                          Créer une famille d’accueil
+                        </BaseLink>
+                      </Action>
                     }
                   />
                 )}
@@ -156,7 +159,7 @@ export default function Route() {
             </Card>
           </section>
 
-          <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+          <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
             <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
               <Card.Header>
                 <Card.Title>Filtrer</Card.Title>
@@ -168,10 +171,6 @@ export default function Route() {
             </Card>
           </aside>
         </section>
-
-        <SortAndFiltersFloatingAction totalCount={totalCount}>
-          <FosterFamilyFilters possibleCities={possibleCities} />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )
@@ -202,7 +201,7 @@ function FosterFamilyItem({
       restCount,
       <Avatar
         key="ellipsis"
-        color="gray-light"
+        color="gray"
         size="sm"
         className={ANIMAL_AVATAR_CLASS_NAME}
       >
@@ -216,33 +215,19 @@ function FosterFamilyItem({
       to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
       className={cn(
         className,
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-1 rounded-0.5 bg-white px-0.5 py-1 inherit-bg-white hover:bg-gray-100 hover:inherit-bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:gap-2 md:px-1",
+        "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",
       )}
     >
-      <FosterFamilyAvatar size="sm" availability={fosterFamily.availability} />
+      <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
 
-      <span className="flex flex-col md:flex-row md:gap-2">
+      <span className="flex flex-col md:flex-row md:gap-5">
         <span className="text-body-emphasis">{fosterFamily.displayName}</span>
-        <span className="text-gray-500">{getShortLocation(fosterFamily)}</span>
+        <span className="text-texte-secondaire">
+          {getShortLocation(fosterFamily)}
+        </span>
       </span>
 
-      {fosterFamily.isArchived ? (
-        <Chip
-          variant="primary"
-          color="grey"
-          icon="icon-ban-solid"
-          title="Archivé"
-        />
-      ) : null}
-
-      {fosterFamily.isBanned ? (
-        <Chip
-          variant="primary"
-          color="orange"
-          icon="icon-ban-solid"
-          title="Bloqué"
-        />
-      ) : null}
+      <FosterFamilyVisibilityChips fosterFamily={fosterFamily} />
 
       {fosterAnimalsAvatars.length > 0 ? (
         <span className="flex self-center">{fosterAnimalsAvatars}</span>
@@ -254,5 +239,5 @@ function FosterFamilyItem({
 const MAX_ANIMAL_AVATAR_COUNT = 5
 
 const ANIMAL_AVATAR_CLASS_NAME = cn(
-  "-ml-0.5 flex-none ring-2 ring-inherit-bg first:ml-0",
+  "-ml-1 flex-none ring-2 ring-inherit-bg first:ml-0",
 )

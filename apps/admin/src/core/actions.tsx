@@ -5,13 +5,30 @@ import { forwardRef } from "react"
 import { Spinner } from "#i/core/loaders/spinner.js"
 import { Icon } from "#i/generated/icon.js"
 
-type ActionVariant = "primary" | "secondary" | "text" | "translucid"
+/**
+ * - `primary`: main action, there should be only one per screen.
+ * - `danger`: opens the confirmation of a destructive action.
+ * - `delete`: confirms a destructive action.
+ * - `floating`: round button displayed on top of an image.
+ * - `ghost`: round button without background.
+ * - `text`: link of a card or a helper.
+ */
+type ActionVariant =
+  | "danger"
+  | "delete"
+  | "floating"
+  | "ghost"
+  | "primary"
+  | "secondary"
+  | "soft"
+  | "text"
 
-export type ActionColor = "black" | "blue" | "gray" | "green" | "orange" | "red"
+export type ActionColor = "blue" | "gray" | "green" | "orange" | "red"
 
 export type ActionProps = React.ComponentPropsWithoutRef<
   typeof Primitive.button
 > & {
+  /** Only used by `ghost` and `text` variants. */
   color?: ActionColor
   isIconOnly?: boolean
   variant?: ActionVariant
@@ -33,10 +50,22 @@ export const Action = Object.assign(
         <Primitive.button
           {...rest}
           ref={ref}
+          data-icon-only={isIconOnly}
           className={cn(
-            "relative flex flex-none items-center justify-center gap-0.5 ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95 disabled:opacity-disabled",
-            VARIANT_CLASS_NAME[variant]({ isIconOnly }),
-            COLOR_CLASS_NAMES[variant][color],
+            "group/action relative flex flex-none items-center justify-center text-center text-body-emphasis transition-[background-color,color,scale] ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95 disabled:opacity-disabled",
+            variant === "text"
+              ? cn(
+                  "h-5.5 min-w-5 gap-1 rounded-2",
+                  // Extend the touch area to 40px without changing the layout.
+                  "before:absolute before:-inset-x-2 before:-inset-y-2.25",
+                )
+              : isIconOnly
+                ? "size-11 rounded-full"
+                : "min-h-11 gap-2 rounded-full px-4",
+            VARIANT_CLASS_NAMES[variant],
+            variant === "ghost" || variant === "text"
+              ? COLOR_CLASS_NAMES[color]
+              : undefined,
             className,
           )}
         />
@@ -52,7 +81,7 @@ export const Action = Object.assign(
             isLoading ? "opacity-100" : "opacity-0",
           )}
         >
-          <Spinner className="icon-2" />
+          <Spinner className="icon-5" />
         </span>
       )
     },
@@ -61,67 +90,40 @@ export const Action = Object.assign(
       className,
       ...props
     }: React.ComponentPropsWithoutRef<typeof Icon>) {
-      return <Icon {...props} className={cn("icon-2", className)} />
+      return (
+        <Icon
+          {...props}
+          className={cn(
+            "icon-4 group-data-[icon-only=true]/action:icon-5",
+            className,
+          )}
+        />
+      )
     },
   },
 )
 
-const VARIANT_CLASS_NAME: Record<
-  ActionVariant,
-  (args: { isIconOnly: boolean }) => string
-> = {
-  primary: ({ isIconOnly }) =>
-    cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
-    ),
-  secondary: ({ isIconOnly }) =>
-    cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
-    ),
-  text: () =>
-    cn("h-2 min-w-2 rounded-0.5 text-body-emphasis transition-[color,scale]"),
-  translucid: ({ isIconOnly }) =>
-    cn(
-      "h-4 min-w-4 rounded-0.5 text-body-emphasis transition-[background-color,scale]",
-      isIconOnly ? "px-1" : "px-2",
-    ),
+const VARIANT_CLASS_NAMES: Record<ActionVariant, string> = {
+  danger: cn(
+    "bg-fond-blanc text-texte-danger inset-ring-[1.5px] inset-ring-texte-danger hover:bg-doux-rouge",
+  ),
+  delete: cn("bg-texte-danger text-fond-blanc hover:bg-texte-danger/90"),
+  floating: cn("bg-fond-blanc text-charte-marine hover:bg-charte-creme"),
+  ghost: cn("hover:bg-charte-creme"),
+  primary: cn("bg-charte-marine text-fond-blanc hover:bg-charte-marine/90"),
+  secondary: cn(
+    "bg-fond-blanc text-charte-marine inset-ring-[1.5px] inset-ring-bordure-champ hover:bg-charte-creme",
+  ),
+  soft: cn("bg-charte-creme text-charte-marine hover:bg-doux-gris"),
+  text: cn(""),
 }
 
-const COLOR_CLASS_NAMES: Record<ActionVariant, Record<ActionColor, string>> = {
-  primary: {
-    black: cn(""),
-    blue: cn("bg-blue-500 text-white hover:bg-blue-400"),
-    gray: cn(""),
-    green: cn(""),
-    orange: cn(""),
-    red: cn(""),
-  },
-  secondary: {
-    black: cn(""),
-    blue: cn("bg-blue-50 text-blue-500 hover:bg-blue-100"),
-    gray: cn("bg-gray-100 text-gray-800 hover:bg-gray-200"),
-    green: cn("bg-green-50 text-green-600 hover:bg-green-100"),
-    orange: cn("bg-orange-50 text-orange-500 hover:bg-orange-100"),
-    red: cn("bg-red-50 text-red-500 hover:bg-red-100"),
-  },
-  text: {
-    black: cn(""),
-    blue: cn("text-blue-500 hover:text-blue-600"),
-    gray: cn("text-gray-500 hover:text-gray-800"),
-    green: cn("text-green-600 hover:text-green-500"),
-    orange: cn("text-orange-500 hover:text-orange-600"),
-    red: cn("text-red-500 hover:text-red-600"),
-  },
-  translucid: {
-    black: cn("bg-gray-700/50 text-white hover:bg-gray-700/70"),
-    blue: cn(""),
-    gray: cn(""),
-    green: cn(""),
-    orange: cn(""),
-    red: cn(""),
-  },
+const COLOR_CLASS_NAMES: Record<ActionColor, string> = {
+  blue: cn("text-texte-lien hover:text-charte-marine"),
+  gray: cn("text-texte-secondaire hover:text-charte-marine"),
+  green: cn("text-texte-succes hover:text-charte-marine"),
+  orange: cn("text-texte-alerte hover:text-charte-marine"),
+  red: cn("text-texte-danger hover:text-charte-marine"),
 }
 
 export const ProseInlineAction = forwardRef<
@@ -135,7 +137,9 @@ export const ProseInlineAction = forwardRef<
       {...rest}
       ref={ref}
       className={cn(
-        "relative focus-ring-spaced after:absolute after:bottom-0 after:left-0 after:w-full after:border-b after:border-blue-500 focus-visible:focus-ring",
+        // Use a text decoration instead of a border so every line of a long text
+        // is underlined.
+        "text-left decoration-texte-lien underline-offset-4 focus-ring-spaced focus-visible:focus-ring",
         CLASS_NAME_BY_VARIANT[variant],
         className,
       )}
@@ -146,6 +150,6 @@ export const ProseInlineAction = forwardRef<
 type ProseInlineActionVariant = "subtle" | "normal"
 
 const CLASS_NAME_BY_VARIANT: Record<ProseInlineActionVariant, string> = {
-  normal: cn("text-body-emphasis hover:after:border-b-2"),
-  subtle: cn("text-body-default after:opacity-0 hover:after:opacity-100"),
+  normal: cn("text-body-emphasis underline decoration-1 hover:decoration-2"),
+  subtle: cn("text-body-default decoration-1 hover:underline"),
 }

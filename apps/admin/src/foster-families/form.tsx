@@ -14,7 +14,11 @@ import { useLocation } from "@remix-run/react"
 import { DateTime } from "luxon"
 import { useEffect, useRef, useState } from "react"
 
-import { SORTED_SPECIES, SPECIES_TRANSLATION } from "#i/animals/species.js"
+import {
+  SORTED_SPECIES,
+  SPECIES_ICON,
+  SPECIES_TRANSLATION,
+} from "#i/animals/species.js"
 import { Action } from "#i/core/actions.js"
 import { toIsoDateValue } from "#i/core/dates.js"
 import { Form } from "#i/core/form-elements/form.js"
@@ -117,7 +121,9 @@ type DefaultFosterFamily = null | SerializeFrom<
 export function FosterFamilyForm({
   defaultFosterFamily,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultFosterFamily?: DefaultFosterFamily
   fetcher: FetcherWithComponents<{
     errors?:
@@ -484,6 +490,7 @@ export function FosterFamilyForm({
                 <CheckboxInput
                   ref={index === 0 ? speciesToHostRef : null}
                   key={species}
+                  icon={<Icon href={SPECIES_ICON[species]} />}
                   label={SPECIES_TRANSLATION[species]}
                   name={ActionFormData.keys.speciesToHost}
                   value={species}
@@ -509,6 +516,7 @@ export function FosterFamilyForm({
               {SORTED_SPECIES.map((species) => (
                 <CheckboxInput
                   key={species}
+                  icon={<Icon href={SPECIES_ICON[species]} />}
                   label={SPECIES_TRANSLATION[species]}
                   name={ActionFormData.keys.speciesAlreadyPresent}
                   value={species}
@@ -607,9 +615,11 @@ export function FosterFamilyForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Créer" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
+          <Action type="submit">{isCreate ? "Créer" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

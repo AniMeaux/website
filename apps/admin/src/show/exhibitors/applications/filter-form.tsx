@@ -37,15 +37,16 @@ export function ApplicationFilters({
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>
         </Action>
       </Filters.Actions>
 
+      <FilterSort />
+
       <Filters.Content>
-        <FilterSort />
         <FilterName />
         <FilterStatus />
         <FilterActivity />
@@ -192,54 +193,16 @@ function FilterSort() {
   const applicationSearchParams = ApplicationSearchParams.parse(searchParams)
 
   return (
-    <Filters.Filter
-      value={ApplicationSearchParams.keys.sort}
-      label="Trier"
-      count={
-        applicationSearchParams.sort === ApplicationSearchParamsN.DEFAULT_SORT
-          ? 0
-          : 1
-      }
-      hiddenContent={
-        applicationSearchParams.sort !==
-        ApplicationSearchParamsN.DEFAULT_SORT ? (
-          <input
-            type="hidden"
-            name={ApplicationSearchParams.keys.sort}
-            value={applicationSearchParams.sort}
-          />
-        ) : null
-      }
+    <Filters.Sort
+      name={ApplicationSearchParams.keys.sort}
+      value={applicationSearchParams.sort}
     >
-      <ToggleInputList>
-        <ToggleInput
-          type="radio"
-          label="Date de candidature"
-          name={ApplicationSearchParams.keys.sort}
-          value={ApplicationSearchParamsN.Sort.CREATED_AT}
-          icon={<Icon href="icon-clock-light" />}
-          iconChecked={<Icon href="icon-clock-solid" />}
-          checked={
-            applicationSearchParams.sort ===
-            ApplicationSearchParamsN.Sort.CREATED_AT
-          }
-          onChange={() => {}}
-        />
+      <option value={ApplicationSearchParamsN.Sort.CREATED_AT}>
+        Date de candidature
+      </option>
 
-        <ToggleInput
-          type="radio"
-          label="Alphabétique"
-          name={ApplicationSearchParams.keys.sort}
-          value={ApplicationSearchParamsN.Sort.NAME}
-          icon={<Icon href="icon-arrow-down-a-z-light" />}
-          iconChecked={<Icon href="icon-arrow-down-a-z-solid" />}
-          checked={
-            applicationSearchParams.sort === ApplicationSearchParamsN.Sort.NAME
-          }
-          onChange={() => {}}
-        />
-      </ToggleInputList>
-    </Filters.Filter>
+      <option value={ApplicationSearchParamsN.Sort.NAME}>Alphabétique</option>
+    </Filters.Sort>
   )
 }
 

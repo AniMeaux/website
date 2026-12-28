@@ -1,7 +1,8 @@
 import type { NavigateFunction } from "@remix-run/react"
-import { useNavigate as useBaseNavigate } from "@remix-run/react"
+import { useNavigate as useBaseNavigate, useParams } from "@remix-run/react"
 import { useCallback, useEffect } from "react"
 import type { NavigateOptions, To } from "react-router"
+import invariant from "tiny-invariant"
 
 import type { LocationState } from "#i/core/location-state.js"
 import { useLocationState } from "#i/core/location-state.js"
@@ -68,9 +69,13 @@ export const Routes = {
     changePassword: { toString: () => "/me/change-password" as const },
     editProfile: { toString: () => "/me/edit-profile" as const },
   },
+  menu: { toString: () => "/menu" as const },
   pressArticles: {
     toString: () => "/press-articles" as const,
     add: { toString: () => "/press-articles/add" as const },
+    id: (id: string) => ({
+      edit: { toString: () => `/press-articles/${id}/edit` as const },
+    }),
   },
   show: {
     toString: () => "/show" as const,
@@ -228,6 +233,11 @@ export const Routes = {
   },
 }
 
+/** Whether the page is about an existing animal. */
+export function isAnimalPage(pathname = "") {
+  return /^\/animals\/(?!new(\/|$))./.test(pathname)
+}
+
 export function useBackIfPossible({
   fallbackRedirectTo,
 }: {
@@ -245,6 +255,14 @@ export function useBackIfPossible({
       }
     }
   }, [fallbackRedirectTo, navigate, fromApp])
+}
+
+/** Returns the `$id` of the current route. */
+export function useRouteId() {
+  const { id } = useParams()
+  invariant(id != null, "The route must have an $id param")
+
+  return id
 }
 
 export function useNavigate() {

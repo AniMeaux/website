@@ -16,7 +16,7 @@ export const FileItem = {
         {...props}
         ref={ref}
         className={cn(
-          "group/item relative grid aspect-3/4 grid-cols-1 rounded-2 border border-gray-200",
+          "group/item relative grid aspect-3/4 grid-cols-1 rounded-4 border border-bordure-ligne",
           className,
         )}
       />
@@ -89,7 +89,7 @@ export const FileItem = {
         {...props}
         ref={ref}
         className={cn(
-          "absolute inset-x-0 bottom-0 rounded-b-[inherit] border-t border-inherit bg-white p-1 text-center text-caption-default",
+          "absolute inset-x-0 bottom-0 rounded-b-[inherit] border-t border-inherit bg-fond-blanc p-3 text-center text-caption-default",
           className,
         )}
       >

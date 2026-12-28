@@ -7,20 +7,18 @@ export const AuthPage = {
     return (
       <main className="grid w-full grid-cols-[minmax(0px,500px)] justify-center justify-items-center md:min-h-screen md:grid-cols-[1fr_minmax(500px,1fr)]">
         <section
-          className="hidden w-full bg-blue-500 bg-repeat md:block"
+          className="hidden w-full bg-charte-marine bg-repeat md:block"
           style={{ backgroundImage: `url(${backgroundPattern})` }}
         />
 
-        <section className="flex w-full max-w-50 flex-col justify-start py-safe-2 px-safe-1.5 md:py-safe-4 md:pr-safe-4 md:pl-4">
+        <section className="flex w-full max-w-125 flex-col justify-start py-safe-5 px-safe-4 md:py-safe-8 md:pr-safe-8 md:pl-8">
           <img
             src={nameAndLogo}
             alt={getPageTitle()}
-            className="h-3 self-start md:h-4"
+            className="h-7.5 self-start md:h-10"
           />
 
-          <section className="mt-4 flex flex-col gap-2 md:mt-[10vh]">
-            {children}
-          </section>
+          <section className="mt-8 flex flex-col gap-5">{children}</section>
         </section>
       </main>
     )

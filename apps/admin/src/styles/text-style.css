@@ -4,75 +4,75 @@
    * See https://tailwindcss.com/docs/theme#default-theme-variable-reference
    */
   --font-sans:
-    Roboto, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    Quicksand, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-serif:
-    "Open Sans", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-title: "Nerko One", Quicksand, ui-sans-serif, system-ui, sans-serif;
 
   /*
-   * In order to preserve a nice vertical rhythm, all text must have a
-   * line-height multiple of this value.
+   * In order to preserve a nice vertical rhythm, body texts must
+   * have a line-height multiple of this value.
    */
-  --base-line-height: 20px;
+  --base-line-height: 22px;
+  --title-line-height: 1.05;
 }
 
 @utility text-body-default {
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: var(--font-weight-normal);
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
   line-height: var(--base-line-height);
 }
 
 @utility text-body-emphasis {
   @apply text-body-default;
 
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
 }
 
 @utility text-caption-default {
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: var(--font-weight-normal);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
   line-height: var(--base-line-height);
 }
 
 @utility text-caption-emphasis {
   @apply text-caption-default;
 
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
 }
 
 @utility text-code-default {
   font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: var(--font-weight-semibold);
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
   line-height: var(--base-line-height);
 }
 
 @utility text-title-hero-small {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: var(--font-weight-bold);
-  line-height: calc(var(--base-line-height) * 2);
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--title-line-height);
 }
 
 @utility text-title-hero-large {
-  font-family: var(--font-serif);
-  font-size: 32px;
-  font-weight: var(--font-weight-bold);
-  line-height: calc(var(--base-line-height) * 2);
+  font-family: var(--font-title);
+  font-size: 34px;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--title-line-height);
 }
 
-@utility text-title-section-small {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: var(--font-weight-bold);
-  line-height: var(--base-line-height);
+@utility text-title-section {
+  font-family: var(--font-title);
+  font-size: 23px;
+  font-weight: var(--font-weight-normal);
+  line-height: var(--title-line-height);
 }
 
-@utility text-title-section-large {
-  font-family: var(--font-serif);
+@utility text-title-subsection {
+  font-family: var(--font-title);
   font-size: 18px;
-  font-weight: var(--font-weight-bold);
-  line-height: var(--base-line-height);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--title-line-height);
 }

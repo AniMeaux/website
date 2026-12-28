@@ -16,6 +16,7 @@ import { Settings } from "luxon"
 
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { useRouteHandles } from "#i/core/handles.js"
+import { NavigationLoader } from "#i/core/loaders/navigation-loader.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Color } from "#i/generated/theme.js"
 import appleTouchIcon from "#i/images/apple-touch-icon.png"
@@ -56,11 +57,7 @@ export const links: LinksFunction = () => {
     },
     {
       rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap",
-    },
-    {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap",
+      href: "https://fonts.googleapis.com/css2?family=Nerko+One&family=Quicksand:wght@300..700&display=swap",
     },
   ]
 }
@@ -80,6 +77,7 @@ function App() {
 
   return (
     <Document>
+      <NavigationLoader />
       <Outlet />
 
       <GlobalClientEnv clientEnv={CLIENT_ENV} />
@@ -105,13 +103,13 @@ function Document({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="fr"
-      className={cn(htmlBackgroundColor ?? "bg-gray-50", {
+      className={cn(htmlBackgroundColor ?? "bg-charte-creme", {
         "h-full": isFullHeight,
       })}
     >
       <head>
         <meta charSet="utf-8" />
-        <meta name="theme-color" content={Color.white} />
+        <meta name="theme-color" content={Color.background} />
 
         {/* We don't want it to be index by search engines. */}
         {/* See https://developers.google.com/search/docs/advanced/crawling/block-indexing */}
@@ -137,7 +135,7 @@ function Document({ children }: { children: React.ReactNode }) {
           "overscroll-y-none",
 
           isFullHeight ? "h-full" : undefined,
-          "flex flex-col text-body-default text-gray-800",
+          "flex flex-col text-body-default text-charte-marine",
 
           // Make line breaks are added mid-word if needed.
           // See https://tailwindcss.com/docs/overflow-wrap#wrapping-mid-word

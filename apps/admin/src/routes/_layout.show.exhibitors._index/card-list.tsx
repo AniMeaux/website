@@ -4,8 +4,9 @@ import { useLoaderData } from "@remix-run/react"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { Card } from "#i/core/layout/card.js"
+import { Routes } from "#i/core/navigation.js"
 import { DownloadExhibitorsTrigger } from "#i/routes/downloads.show.exhibitors/trigger.js"
 import { ExhibitorSearchParams } from "#i/show/exhibitors/search-params.js"
 
@@ -42,19 +43,16 @@ export function CardList() {
             ))}
           </Rows>
         ) : (
-          <SimpleEmpty
-            isCompact
-            icon="🛍️"
-            iconAlt="Sacs de course"
+          <SearchEmpty
+            isFiltered={!ExhibitorSearchParams.io.isEmpty(searchParams)}
             title="Aucun exposant trouvé"
-            message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-            titleElementType="h3"
+            message="Les exposants s’afficheront ici."
             action={
-              !ExhibitorSearchParams.io.isEmpty(searchParams) ? (
-                <Action asChild>
-                  <BaseLink to={{ search: "" }}>Effacer les filtres</BaseLink>
-                </Action>
-              ) : null
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.applications.toString()}>
+                  Voir les candidatures
+                </BaseLink>
+              </Action>
             }
           />
         )}

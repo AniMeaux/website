@@ -41,15 +41,16 @@ export function ExhibitorFilters({
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>
         </Action>
       </Filters.Actions>
 
+      <FilterSort />
+
       <Filters.Content>
-        <FilterSort />
         <FilterName />
         <FilterVisibility />
         <FilterStatuses />
@@ -413,43 +414,16 @@ function FilterSort() {
   const exhibitorSearchParams = ExhibitorSearchParams.io.parse(searchParams)
 
   return (
-    <Filters.Filter
-      value={ExhibitorSearchParams.io.keys.sort}
-      label="Trier"
-      count={
-        exhibitorSearchParams.sort === ExhibitorSearchParams.Sort.defaultValue
-          ? 0
-          : 1
-      }
-      hiddenContent={
-        exhibitorSearchParams.sort !==
-        ExhibitorSearchParams.Sort.defaultValue ? (
-          <input
-            type="hidden"
-            name={ExhibitorSearchParams.io.keys.sort}
-            value={exhibitorSearchParams.sort}
-          />
-        ) : null
-      }
+    <Filters.Sort
+      name={ExhibitorSearchParams.io.keys.sort}
+      value={exhibitorSearchParams.sort}
     >
-      <ToggleInputList>
-        {ExhibitorSearchParams.Sort.values.map((sort) => (
-          <ToggleInput
-            key={sort}
-            type="radio"
-            label={ExhibitorSearchParams.Sort.translations[sort]}
-            name={ExhibitorSearchParams.io.keys.sort}
-            value={sort}
-            icon={<Icon href={ExhibitorSearchParams.Sort.icons[sort].light} />}
-            iconChecked={
-              <Icon href={ExhibitorSearchParams.Sort.icons[sort].solid} />
-            }
-            checked={sort === exhibitorSearchParams.sort}
-            onChange={() => {}}
-          />
-        ))}
-      </ToggleInputList>
-    </Filters.Filter>
+      {ExhibitorSearchParams.Sort.values.map((sort) => (
+        <option key={sort} value={sort}>
+          {ExhibitorSearchParams.Sort.translations[sort]}
+        </option>
+      ))}
+    </Filters.Sort>
   )
 }
 

@@ -23,14 +23,14 @@ export function CardStructure() {
       </Card.Header>
 
       <Card.Content>
-        <div className="grid grid-cols-1 gap-1 md:grid-cols-2 md:gap-2">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-5">
           <DynamicImage
             imageId={ImageUrl.parse(application.structureLogoPath).id}
             alt={application.structureName}
             sizeMapping={{ default: "160px", sm: "100vw", md: "33vw" }}
             fallbackSize="512"
             background="none"
-            className="w-full rounded-2 border border-gray-200"
+            className="w-full rounded-4 border border-bordure-ligne"
           />
 
           <ItemList>

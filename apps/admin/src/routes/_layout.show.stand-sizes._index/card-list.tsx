@@ -20,26 +20,33 @@ export function CardList() {
           {standSizes.length > 1 ? "tailles de stand" : "taille de stand"}
         </Card.Title>
 
-        <Action asChild variant="text">
-          <BaseLink to={Routes.show.standSizes.new.toString()}>Créer</BaseLink>
+        <Action asChild>
+          <BaseLink to={Routes.show.standSizes.new.toString()}>
+            <Action.Icon href="icon-plus-solid" />
+            Créer
+          </BaseLink>
         </Action>
       </Card.Header>
 
       <Card.Content hasListItems>
         {standSizes.length > 0 ? (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
             {standSizes.map((standSize) => (
               <StandSizeItem key={standSize.id} standSize={standSize} />
             ))}
           </div>
         ) : (
           <SimpleEmpty
-            isCompact
-            icon="📐"
-            iconAlt="Équerre"
-            title="Aucune taille de stand trouvée"
-            message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
             titleElementType="h3"
+            title="Aucune taille de stand"
+            message="Les tailles de stand s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.standSizes.new.toString()}>
+                  Créer une taille de stand
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>

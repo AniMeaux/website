@@ -94,7 +94,7 @@ DropdownSheet.Content = forwardRef<
         {...rest}
         ref={ref}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 grid px-safe-1.5 pb-safe-1 animation-duration-slow out-translate-y-full data-opened:animate-enter data-closed:animate-exit",
+          "fixed inset-x-0 bottom-0 z-30 grid px-safe-4 pb-safe-2 animation-duration-slow out-translate-y-full data-opened:animate-enter data-closed:animate-exit",
           className,
         )}
       >
@@ -109,7 +109,7 @@ DropdownSheet.Content = forwardRef<
           // Explained just above.
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
-          className="flex w-full flex-col gap-1 rounded-1 bg-white p-1 shadow-popover-md focus-visible:focus-ring"
+          className="flex w-full flex-col gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-md focus-visible:focus-ring"
         >
           {children}
         </div>
@@ -133,7 +133,7 @@ DropdownSheet.Content = forwardRef<
       sideOffset={sideOffset}
       sticky={sticky}
       className={cn(
-        "z-30 grid w-30 out-opacity-0 data-opened:animate-enter data-closed:animate-exit data-top:out-translate-y-2 data-bottom:-out-translate-y-2",
+        "z-30 grid w-75 out-opacity-0 data-opened:animate-enter data-closed:animate-exit data-top:out-translate-y-5 data-bottom:-out-translate-y-5",
         className,
       )}
     >
@@ -148,7 +148,7 @@ DropdownSheet.Content = forwardRef<
         // Explained just above.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="flex w-full flex-col gap-1 rounded-1 bg-white p-1 shadow-popover-sm focus-visible:focus-ring"
+        className="flex w-full flex-col gap-2 rounded-3 bg-fond-blanc p-3 shadow-popover-sm focus-visible:focus-ring"
       >
         {children}
       </div>

@@ -1,10 +1,11 @@
-import { cn, orderEnumBy } from "@animeaux/core"
+import { orderEnumBy } from "@animeaux/core"
 import { Status } from "@animeaux/prisma"
 import { difference } from "es-toolkit/array"
 
 import type { ChipColor } from "#i/core/data-display/chip.js"
 import { Chip } from "#i/core/data-display/chip.js"
-import { Icon } from "#i/generated/icon.js"
+import type { StatusColor } from "#i/core/data-display/status.js"
+import { StatusDot } from "#i/core/data-display/status.js"
 
 export const STATUS_TRANSLATION: Record<Status, string> = {
   [Status.ADOPTED]: "Adopté",
@@ -59,41 +60,32 @@ export function StatusBadge({
 const STATUS_CHIP_COLOR: Record<Status, ChipColor> = {
   [Status.ADOPTED]: "green",
   [Status.DECEASED]: "black",
-  [Status.FREE]: "black",
+  [Status.FREE]: "grey",
   [Status.LOST]: "red",
   [Status.OPEN_TO_ADOPTION]: "blue",
-  [Status.OPEN_TO_RESERVATION]: "blue",
+  [Status.OPEN_TO_RESERVATION]: "blue-light",
   [Status.RESERVED]: "yellow",
-  [Status.RETIRED]: "black",
-  [Status.RETURNED]: "black",
+  [Status.RETIRED]: "grey",
+  [Status.RETURNED]: "grey",
+  [Status.TRANSFERRED]: "grey",
   [Status.UNAVAILABLE]: "red",
-  [Status.TRANSFERRED]: "black",
 }
 
-export function StatusIcon({
-  status,
-  className,
-}: {
-  status: Status
-  className?: string
-}) {
-  return (
-    <Icon
-      href="icon-status-solid"
-      className={cn(
-        className,
-        CHIP_COLOR_STATUS_ICON_CLASS_NAMES[STATUS_CHIP_COLOR[status]],
-      )}
-    />
-  )
+/** Only next to the name of the status, prefer `StatusBadge` otherwise. */
+export function StatusIcon({ status }: { status: Status }) {
+  return <StatusDot color={STATUS_COLOR[status]} />
 }
 
-const CHIP_COLOR_STATUS_ICON_CLASS_NAMES: Record<ChipColor, string> = {
-  green: cn("text-green-600"),
-  black: cn("text-gray-800"),
-  grey: cn("text-gray-500"),
-  red: cn("text-red-500"),
-  blue: cn("text-blue-500"),
-  yellow: cn("text-yellow-400"),
-  orange: cn("text-orange-500"),
+const STATUS_COLOR: Record<Status, StatusColor> = {
+  [Status.ADOPTED]: "green",
+  [Status.DECEASED]: "navy",
+  [Status.FREE]: "grey",
+  [Status.LOST]: "red",
+  [Status.OPEN_TO_ADOPTION]: "blue",
+  [Status.OPEN_TO_RESERVATION]: "blue-light",
+  [Status.RESERVED]: "yellow",
+  [Status.RETIRED]: "grey",
+  [Status.RETURNED]: "grey",
+  [Status.TRANSFERRED]: "grey",
+  [Status.UNAVAILABLE]: "red",
 }

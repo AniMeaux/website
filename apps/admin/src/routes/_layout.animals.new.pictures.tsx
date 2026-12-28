@@ -23,6 +23,7 @@ import {
 } from "#i/core/cloudinary.server.js"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
+import { Form } from "#i/core/form-elements/form.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
@@ -129,14 +130,21 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-60">
+        <Card className="w-full md:max-w-150">
           <Card.Header isVertical>
             <Card.Title>Nouvel animal</Card.Title>
             <AnimalCreationSteps activeStep="pictures" />
           </Card.Header>
 
           <Card.Content>
-            <AnimalPicturesForm fetcher={fetcher} />
+            <AnimalPicturesForm
+              leaveAction={
+                <Form.PreviousStepAction
+                  to={Routes.animals.new.situation.toString()}
+                />
+              }
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

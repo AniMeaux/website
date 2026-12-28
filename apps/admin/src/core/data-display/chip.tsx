@@ -8,6 +8,7 @@ export type ChipVariant = "primary" | "secondary"
 export type ChipColor =
   | "black"
   | "blue"
+  | "blue-light"
   | "green"
   | "grey"
   | "orange"
@@ -34,11 +35,11 @@ export function Chip({
       title={title}
       className={cn(
         className,
-        "inline-flex h-2 items-center justify-center gap-0.5 rounded-0.5 px-0.5 text-caption-emphasis",
+        "inline-flex h-5.5 items-center justify-center gap-1 rounded-2 px-1 text-caption-emphasis whitespace-nowrap",
         COLOR_CLASS_NAME[variant][color],
       )}
     >
-      {icon != null ? <Icon href={icon} className="text-[14px]" /> : null}
+      {icon != null ? <Icon href={icon} className="icon-3.5" /> : null}
       {children}
     </span>
   )
@@ -46,22 +47,24 @@ export function Chip({
 
 const COLOR_CLASS_NAME: Record<ChipVariant, Record<ChipColor, string>> = {
   primary: {
-    black: cn("bg-gray-800 text-white"),
-    blue: cn("bg-blue-500 text-white"),
-    green: cn("bg-green-600 text-white"),
-    grey: cn("bg-gray-500 text-white"),
-    orange: cn("bg-orange-500 text-white"),
-    red: cn("bg-red-500 text-white"),
-    yellow: cn("bg-yellow-400 text-gray-800"),
+    black: cn("bg-charte-marine text-fond-blanc"),
+    blue: cn("bg-graphique-bleu text-fond-blanc"),
+    "blue-light": cn("bg-statut-bleu-clair text-charte-marine"),
+    green: cn("bg-texte-succes text-fond-blanc"),
+    grey: cn("bg-texte-secondaire text-fond-blanc"),
+    orange: cn("bg-texte-alerte text-fond-blanc"),
+    red: cn("bg-texte-danger text-fond-blanc"),
+    yellow: cn("bg-charte-jaune text-charte-marine"),
   },
 
   secondary: {
-    black: cn("bg-gray-100 text-gray-800"),
-    blue: cn("bg-blue-50 text-blue-500"),
-    green: cn("bg-green-50 text-green-600"),
-    grey: cn("bg-gray-100 text-gray-500"),
-    orange: cn("bg-orange-50 text-orange-500"),
-    red: cn("bg-red-50 text-red-500"),
-    yellow: cn("bg-yellow-50 text-yellow-700"),
+    black: cn("bg-doux-gris text-charte-marine"),
+    blue: cn("bg-doux-bleu text-texte-lien"),
+    "blue-light": cn("bg-doux-bleu-tres-clair text-texte-lien"),
+    green: cn("bg-doux-vert text-texte-succes"),
+    grey: cn("bg-doux-gris text-texte-secondaire"),
+    orange: cn("bg-doux-jaune text-texte-alerte"),
+    red: cn("bg-doux-rouge text-texte-danger"),
+    yellow: cn("bg-doux-jaune text-charte-marine"),
   },
 }

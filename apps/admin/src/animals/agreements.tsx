@@ -35,11 +35,11 @@ export function AgreementItem({
   return (
     <li
       className={cn(
-        "flex flex-col items-center justify-center gap-0.5 rounded-0.5 p-1",
+        "flex flex-col items-center justify-center gap-1 rounded-2 p-3",
         AGREEMENT_CLASS_NAMES[agreement],
       )}
     >
-      <Icon href={ICONS[entity][agreement]} className="icon-3" />
+      <Icon href={ICONS[entity][agreement]} className="icon-7.5" />
       <span className="text-body-emphasis">
         {AGREEMENT_TRANSLATION[agreement]}
       </span>
@@ -48,9 +48,9 @@ export function AgreementItem({
 }
 
 const AGREEMENT_CLASS_NAMES: Record<AgreementValue, string> = {
-  [AgreementValue.TRUE]: cn("bg-green-50 text-green-600"),
-  [AgreementValue.FALSE]: cn("bg-red-50 text-red-500"),
-  [AgreementValue.UNKNOWN]: cn("bg-gray-100 text-gray-700"),
+  [AgreementValue.TRUE]: cn("bg-doux-vert text-texte-succes"),
+  [AgreementValue.FALSE]: cn("bg-doux-rouge text-texte-danger"),
+  [AgreementValue.UNKNOWN]: cn("bg-doux-gris text-texte-secondaire"),
 }
 
 const ICONS: Record<Entity, Record<AgreementValue, IconName>> = {

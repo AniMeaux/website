@@ -101,7 +101,7 @@ export function CardStandConfiguration() {
 
         <StandConfigurationStatusHelper />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 md:gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 md:gap-5">
           <ItemList>
             <ItemStandInfo />
             <ItemDivider />

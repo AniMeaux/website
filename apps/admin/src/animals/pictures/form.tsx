@@ -39,7 +39,10 @@ export const ActionFormData = FormDataDelegate.create(
 export function AnimalPicturesForm({
   defaultAnimal,
   fetcher,
+  leaveAction,
 }: {
+  /** "Annuler" or "Retour", displayed on the left of the submit action. */
+  leaveAction: React.ReactNode
   defaultAnimal?: null | SerializeFrom<Pick<Animal, "avatar" | "pictures">>
   fetcher: FetcherWithComponents<{
     errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
@@ -133,12 +136,14 @@ export function AnimalPicturesForm({
         </DragAndDropContextProvider>
       </Form.Fields>
 
-      <Form.Action asChild>
-        <Action>
+      <Form.Actions>
+        {leaveAction}
+
+        <Action type="submit">
           {isCreate ? "Créer" : "Enregistrer"}
           <Action.Loader isLoading={fetcher.state !== "idle"} />
         </Action>
-      </Form.Action>
+      </Form.Actions>
     </Form>
   )
 }
@@ -189,7 +194,7 @@ function ImagesInput({
   return (
     <ul
       ref={listRef}
-      className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-1 md:gap-2"
+      className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2 md:gap-5"
     >
       {imagesElement}
 
@@ -254,11 +259,11 @@ function ImageItem({
           <div
             ref={handleRef}
             draggable
-            className="absolute top-1/2 left-0 flex size-4 -translate-y-1/2 cursor-move items-center justify-center opacity-75"
+            className="absolute top-1/2 left-0 flex size-10 -translate-y-1/2 cursor-move items-center justify-center opacity-75"
           >
             <Icon
               href="icon-grip-dots-vertical-solid"
-              className="stroke-black icon-2 text-white"
+              className="stroke-charte-marine icon-5 text-fond-blanc"
             />
           </div>
         ) : null}
@@ -272,7 +277,7 @@ function ImageItem({
 }
 
 function ImageItemPlaceholder() {
-  return <li className="aspect-4/3 rounded-1 bg-gray-100" />
+  return <li className="aspect-4/3 rounded-3 bg-charte-creme" />
 }
 
 function ImageItemInput({

@@ -20,7 +20,7 @@ import { UserAvatar } from "#i/users/avatar.js"
 export function ActivityFilters({
   users,
 }: {
-  users: Pick<User, "displayName" | "id">[]
+  users: Pick<User, "displayName" | "groups" | "id">[]
 }) {
   const [searchParams, setSearchParams] = useOptimisticSearchParams()
   const activitySearchParams = ActivitySearchParams.io.parse(searchParams)
@@ -28,7 +28,7 @@ export function ActivityFilters({
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>

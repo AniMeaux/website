@@ -33,7 +33,7 @@ export class EventDbDelegate {
       await prisma.event.update({ where: { id: eventId }, data })
 
       if (event.image !== data.image) {
-        await deleteImage(event.image)
+        await this.deleteImageIfUnused(prisma, event.image)
       }
     })
   }
@@ -45,7 +45,7 @@ export class EventDbDelegate {
         select: { image: true },
       })
 
-      await deleteImage(event.image)
+      await this.deleteImageIfUnused(prisma, event.image)
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === PrismaErrorCodes.NOT_FOUND) {
@@ -54,6 +54,18 @@ export class EventDbDelegate {
       }
 
       throw error
+    }
+  }
+
+  // Duplicated events share the same image.
+  private async deleteImageIfUnused(
+    prisma: Pick<Prisma.TransactionClient, "event">,
+    image: Event["image"],
+  ) {
+    const eventCount = await prisma.event.count({ where: { image } })
+
+    if (eventCount === 0) {
+      await deleteImage(image)
     }
   }
 

@@ -1,6 +1,7 @@
 import { useLoaderData } from "@remix-run/react"
+import { DateTime } from "luxon"
 
-import { ARTICLE_COMPONENTS, Markdown } from "#i/core/data-display/markdown.js"
+import { Comment } from "#i/core/data-display/comment.js"
 import { Card } from "#i/core/layout/card.js"
 
 import type { loader } from "./loader.server.js"
@@ -19,11 +20,16 @@ export function CardComments() {
       </Card.Header>
 
       <Card.Content>
-        <div>
-          <Markdown components={ARTICLE_COMPONENTS}>
-            {application.comments}
-          </Markdown>
-        </div>
+        <Comment
+          author={{
+            name: application.contactFirstname,
+            date: DateTime.fromISO(application.createdAt).toLocaleString(
+              DateTime.DATE_MED,
+            ),
+          }}
+        >
+          {application.comments}
+        </Comment>
       </Card.Content>
     </Card>
   )

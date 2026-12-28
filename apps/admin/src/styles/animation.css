@@ -32,3 +32,17 @@
     }
   }
 }
+
+@theme {
+  --animate-pollen-fly: pollen-fly 1.2s var(--ease-in-out) infinite alternate;
+
+  @keyframes pollen-fly {
+    from {
+      transform: translateY(2px) rotate(-4deg);
+    }
+
+    to {
+      transform: translateY(-2px) rotate(4deg);
+    }
+  }
+}

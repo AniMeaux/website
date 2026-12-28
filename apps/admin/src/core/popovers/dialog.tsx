@@ -2,7 +2,7 @@ import { cn } from "@animeaux/core"
 import * as RadixDialog from "@radix-ui/react-dialog"
 import { createContext, useContext, useMemo } from "react"
 
-import type { ActionColor } from "#i/core/actions.js"
+import type { ActionProps } from "#i/core/actions.js"
 import { Action } from "#i/core/actions.js"
 import { Overlay } from "#i/core/popovers/overlay.js"
 import type { IconName } from "#i/generated/icon.js"
@@ -35,7 +35,7 @@ Dialog.Content = function DialogContent({
           <Overlay />
         </RadixDialog.Overlay>
 
-        <RadixDialog.Content className="fixed inset-x-0 bottom-0 z-30 grid px-safe-1.5 pb-safe-1 animation-duration-slow out-translate-y-full md:top-[10vh] md:right-auto md:bottom-auto md:left-1/2 md:w-55 md:-translate-x-1/2 md:p-0 md:animation-duration-normal md:out-opacity-0 md:out-translate-y-0 data-opened:animate-enter data-closed:animate-exit">
+        <RadixDialog.Content className="fixed inset-x-0 bottom-0 z-30 grid px-safe-4 pb-safe-2 animation-duration-slow out-translate-y-full md:top-[10vh] md:right-auto md:bottom-auto md:left-1/2 md:w-137.5 md:-translate-x-1/2 md:p-0 md:animation-duration-normal md:out-opacity-0 md:out-translate-y-0 data-opened:animate-enter data-closed:animate-exit">
           {/*
            * Because links can't be focused by default, we might focus an
            * element out of order.
@@ -47,7 +47,7 @@ Dialog.Content = function DialogContent({
             // Explained just above.
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
-            className="flex w-full flex-col gap-2 rounded-1 bg-white p-2 shadow-popover-md focus-visible:focus-ring"
+            className="flex w-full flex-col gap-4 rounded-4 bg-fond-blanc p-6 shadow-popover-md focus-visible:focus-ring"
           >
             {children}
           </div>
@@ -65,13 +65,13 @@ Dialog.Header = function DialogHeader({
   const { variant } = useContext(DialogContext)
 
   return (
-    <header className="grid grid-cols-auto-fr gap-1">
+    <header className="grid grid-cols-auto-fr gap-2">
       <Icon
         href={VARIANT_ICON[variant]}
-        className={cn("icon-2", VARIANT_ICON_CLASS_NAME[variant])}
+        className={cn("icon-5", VARIANT_ICON_CLASS_NAME[variant])}
       />
 
-      <RadixDialog.Title className="text-title-section-small md:text-title-section-large">
+      <RadixDialog.Title className="text-title-section">
         {children}
       </RadixDialog.Title>
     </header>
@@ -85,9 +85,9 @@ const VARIANT_ICON: Record<DialogVariant, IconName> = {
 }
 
 const VARIANT_ICON_CLASS_NAME: Record<DialogVariant, string> = {
-  alert: cn("text-red-400"),
-  info: cn("text-blue-500"),
-  warning: cn("text-orange-400"),
+  alert: cn("text-texte-danger"),
+  info: cn("text-texte-lien"),
+  warning: cn("text-texte-alerte"),
 }
 
 Dialog.Message = function DialogMessage({
@@ -98,13 +98,29 @@ Dialog.Message = function DialogMessage({
   return <p>{children}</p>
 }
 
+/** Suggests something less definitive than the action being confirmed. */
+Dialog.Alternative = function DialogAlternative({
+  action,
+  children,
+}: {
+  action: React.ReactNode
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-3 bg-doux-jaune px-3 py-2">
+      <p className="flex-1 basis-50">{children}</p>
+      {action}
+    </div>
+  )
+}
+
 Dialog.Actions = function DialogActions({
   children,
 }: {
   children?: React.ReactNode
 }) {
   return (
-    <footer className="flex items-center justify-between gap-2">
+    <footer className="grid auto-cols-fr grid-flow-col gap-3">
       {children}
     </footer>
   )
@@ -112,12 +128,14 @@ Dialog.Actions = function DialogActions({
 
 Dialog.CloseAction = function DialogCloseAction({
   children,
+  onClick,
 }: {
   children?: React.ReactNode
+  onClick?: React.MouseEventHandler<HTMLButtonElement>
 }) {
   return (
     <RadixDialog.Close asChild>
-      <Action variant="text" color="gray">
+      <Action type="button" variant="secondary" onClick={onClick}>
         {children}
       </Action>
     </RadixDialog.Close>
@@ -126,7 +144,7 @@ Dialog.CloseAction = function DialogCloseAction({
 
 type DialogConfirmActionProps = Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "className"
+  "className" | "color"
 >
 
 Dialog.ConfirmAction = function DialogConfirmAction(
@@ -137,14 +155,17 @@ Dialog.ConfirmAction = function DialogConfirmAction(
   return (
     <Action
       {...props}
-      variant="secondary"
-      color={VARIANT_CONFIRM_ACTION_COLOR[variant]}
+      variant={VARIANT_CONFIRM_ACTION_VARIANT[variant]}
+      className="w-full"
     />
   )
 }
 
-const VARIANT_CONFIRM_ACTION_COLOR: Record<DialogVariant, ActionColor> = {
-  alert: "red",
-  info: "blue",
-  warning: "orange",
+const VARIANT_CONFIRM_ACTION_VARIANT: Record<
+  DialogVariant,
+  ActionProps["variant"]
+> = {
+  alert: "delete",
+  info: "primary",
+  warning: "primary",
 }

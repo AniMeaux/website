@@ -58,11 +58,16 @@ export function CardUntreatedApplications() {
         {show.untreatedApplications.totalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📝"
-            iconAlt="Memo"
-            title="Aucune candidature non traitée"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune candidature non traitée"
+            message="Tout est à jour."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.applications.toString()}>
+                  Voir les candidatures
+                </BaseLink>
+              </Action>
+            }
           />
         ) : (
           <ul className="grid grid-cols-1">
@@ -88,7 +93,7 @@ function ApplicationItem({
   return (
     <BaseLink
       to={Routes.show.applications.id(application.id).toString()}
-      className="grid grid-cols-[auto_minmax(0px,1fr)_auto] items-center gap-1 rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1"
+      className="grid grid-cols-[auto_minmax(0px,1fr)_auto] items-center gap-2 rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <DynamicImage
         imageId={ImageUrl.parse(application.structureLogoPath).id}
@@ -96,7 +101,7 @@ function ApplicationItem({
         sizeMapping={{ default: "60px" }}
         fallbackSize="128"
         background="none"
-        className="h-4 rounded-0.5 border border-gray-200 bg-white"
+        className="h-10 rounded-2 border border-bordure-ligne bg-fond-blanc"
       />
 
       <div className="flex flex-col">
@@ -106,18 +111,18 @@ function ApplicationItem({
 
         <p
           title={`Candidature reçu le ${DateTime.fromISO(application.createdAt).toLocaleString(DateTime.DATETIME_MED)}`}
-          className="text-caption-default text-gray-500"
+          className="text-caption-default text-texte-secondaire"
         >
           {toRoundedRelative(application.createdAt)}
         </p>
       </div>
 
-      <span className="grid grid-flow-col justify-start gap-0.5">
+      <span className="grid grid-flow-col justify-start gap-1">
         {application.structureActivityFields.map((activityField) => (
           <ActivityFieldIcon
             key={activityField}
             activityField={activityField}
-            className="icon-2"
+            className="icon-5"
           />
         ))}
       </span>

@@ -5,11 +5,7 @@ import {
   SPECIES_ICON,
   SPECIES_TRANSLATION,
 } from "#i/animals/species.js"
-import {
-  BREED_DEFAULT_SORT,
-  BreedSearchParams,
-  BreedSort,
-} from "#i/breeds/search-params.js"
+import { BreedSearchParams, BreedSort } from "#i/breeds/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
@@ -27,51 +23,23 @@ export function BreedFilterForm() {
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>
         </Action>
       </Filters.Actions>
 
+      <Filters.Sort
+        name={BreedSearchParams.keys.sort}
+        value={breedSearchParams.sort}
+      >
+        <option value={BreedSort.NAME}>Alphabétique</option>
+
+        <option value={BreedSort.ANIMAL_COUNT}>Nombre d’animaux</option>
+      </Filters.Sort>
+
       <Filters.Content>
-        <Filters.Filter
-          value={BreedSearchParams.keys.sort}
-          label="Trier"
-          count={breedSearchParams.sort === BREED_DEFAULT_SORT ? 0 : 1}
-          hiddenContent={
-            breedSearchParams.sort !== BREED_DEFAULT_SORT ? (
-              <input
-                type="hidden"
-                name={BreedSearchParams.keys.sort}
-                value={breedSearchParams.sort}
-              />
-            ) : null
-          }
-        >
-          <ToggleInputList>
-            <ToggleInput
-              type="radio"
-              label="Alphabétique"
-              name={BreedSearchParams.keys.sort}
-              value={BreedSort.NAME}
-              icon={<Icon href="icon-arrow-down-a-z-solid" />}
-              checked={breedSearchParams.sort === BreedSort.NAME}
-              onChange={() => {}}
-            />
-
-            <ToggleInput
-              type="radio"
-              label="Nombre d’animaux"
-              name={BreedSearchParams.keys.sort}
-              value={BreedSort.ANIMAL_COUNT}
-              icon={<Icon href="icon-arrow-down-9-1-solid" />}
-              checked={breedSearchParams.sort === BreedSort.ANIMAL_COUNT}
-              onChange={() => {}}
-            />
-          </ToggleInputList>
-        </Filters.Filter>
-
         <Filters.Filter
           value={BreedSearchParams.keys.species}
           label="Espèces"

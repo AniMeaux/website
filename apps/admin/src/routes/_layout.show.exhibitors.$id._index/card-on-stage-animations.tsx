@@ -50,8 +50,8 @@ type Animation = SerializeFrom<typeof loader>["exhibitor"]["animations"][number]
 
 function AnimationListItem({ animation }: { animation: Animation }) {
   return (
-    <div className="grid grid-cols-1 gap-1">
-      <div className="grid grid-cols-1 md:grid-cols-2 md:gap-2">
+    <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 md:gap-5">
         <ItemList>
           <ItemDates animation={animation} />
           <ItemZone animation={animation} />
@@ -64,7 +64,7 @@ function AnimationListItem({ animation }: { animation: Animation }) {
         </ItemList>
       </div>
 
-      <p className="px-1">
+      <p className="px-3">
         <Markdown components={SENTENCE_COMPONENTS}>
           {animation.description}
         </Markdown>

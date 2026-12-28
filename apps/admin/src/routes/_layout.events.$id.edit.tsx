@@ -21,9 +21,8 @@ import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
-import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
-import { Routes, useBackIfPossible } from "#i/core/navigation.js"
+import { Routes, useBackIfPossible, useRouteId } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
@@ -122,7 +121,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       endDate: formData.data.endDate,
       image: formData.data.image,
       isFullDay: formData.data.isFullDay,
-      isVisible: !formData.data.isDraft,
+      isVisible: formData.data.isVisible,
       location: formData.data.location,
       startDate: formData.data.startDate,
       title: formData.data.title,
@@ -149,7 +148,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
       return json<ActionData>(
         {
           errors: {
-            formErrors: ["L'évènement est introuvable."],
+            formErrors: ["L’événement est introuvable."],
             fieldErrors: {},
           },
         },
@@ -164,7 +163,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               endDate: [
-                "Veuillez choisir une date de fin postérieur à la date de début.",
+                "Veuillez choisir une date de fin postérieure à la date de début.",
               ],
             },
           },
@@ -186,22 +185,28 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
+  const id = useRouteId()
   const { event } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
   useBackIfPossible({ fallbackRedirectTo: fetcher.data?.redirectTo })
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-60">
-          <Card.Header>
-            <Card.Title>Modifier {event.title}</Card.Title>
-          </Card.Header>
+      <PageLayout.Header.Root className="flex flex-col gap-2">
+        <PageLayout.Header.BackLink to={Routes.events.id(id).toString()}>
+          {event.title}
+        </PageLayout.Header.BackLink>
 
-          <Card.Content>
-            <EventForm defaultEvent={event} fetcher={fetcher} />
-          </Card.Content>
-        </Card>
+        <PageLayout.Header.Title>Modifier l’événement</PageLayout.Header.Title>
+      </PageLayout.Header.Root>
+
+      <PageLayout.Content>
+        <EventForm
+          submitLabel="Enregistrer"
+          cancelFallbackTo={Routes.events.id(id).toString()}
+          defaultEvent={event}
+          fetcher={fetcher}
+        />
       </PageLayout.Content>
     </PageLayout.Root>
   )

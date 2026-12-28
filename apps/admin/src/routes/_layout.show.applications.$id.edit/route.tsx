@@ -22,7 +22,7 @@ import { Textarea } from "#i/core/form-elements/textarea.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
-import { Routes, useBackIfPossible } from "#i/core/navigation.js"
+import { Routes, useBackIfPossible, useRouteId } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
@@ -161,7 +161,7 @@ export default function Route() {
 
   return (
     <PageLayout.Content className="flex flex-col items-center">
-      <Card className="w-full md:max-w-60">
+      <Card className="w-full md:max-w-150">
         <Card.Header>
           <Card.Title>
             Modifier la candidature de {application.structureName}
@@ -177,6 +177,7 @@ export default function Route() {
 }
 
 function ApplicationForm() {
+  const id = useRouteId()
   const { application } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
   useBackIfPossible({ fallbackRedirectTo: fetcher.data?.redirectTo })
@@ -256,12 +257,16 @@ function ApplicationForm() {
           ) : null}
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>
+        <Form.Actions>
+          <Form.CancelAction
+            fallbackTo={Routes.show.applications.id(id).toString()}
+          />
+
+          <Action type="submit">
             Enregistrer
             <Action.Loader isLoading={fetcher.state !== "idle"} />
           </Action>
-        </Form.Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

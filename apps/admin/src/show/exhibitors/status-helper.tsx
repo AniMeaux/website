@@ -12,7 +12,7 @@ export const StatusHelper = {
         {...props}
         ref={ref}
         className={cn(
-          "grid grid-cols-1 gap-2 rounded-0.5 bg-gray-100 p-1",
+          "grid grid-cols-1 gap-5 rounded-2 bg-charte-creme p-3",
           className,
         )}
       />
@@ -27,7 +27,7 @@ export const StatusHelper = {
       <Primitive.header
         {...props}
         ref={ref}
-        className={cn("grid grid-cols-auto-fr items-center gap-1", className)}
+        className={cn("grid grid-cols-auto-fr items-center gap-2", className)}
       />
     )
   }),
@@ -40,7 +40,7 @@ export const StatusHelper = {
       <Primitive.span
         {...props}
         ref={ref}
-        className={cn("icon-2", className)}
+        className={cn("icon-5", className)}
       />
     )
   }),

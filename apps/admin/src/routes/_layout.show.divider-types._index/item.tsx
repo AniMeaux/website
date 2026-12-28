@@ -13,16 +13,16 @@ export function DividerTypeItem({ dividerType }: { dividerType: DividerType }) {
   return (
     <BaseLink
       to={Routes.show.dividerTypes.id(dividerType.id).toString()}
-      className="col-span-full grid grid-cols-subgrid items-center rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1"
+      className="col-span-full grid min-h-10 grid-cols-subgrid items-center border-t border-bordure-ligne px-1 py-2 first:border-t-0 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <DividerTypeAvailabilityIcon
         dividerType={dividerType}
-        className="icon-2"
+        className="icon-5"
       />
 
       <div>{dividerType.label}</div>
 
-      <div className="grid auto-cols-auto grid-flow-col items-center justify-end gap-1">
+      <div className="grid auto-cols-auto grid-flow-col items-center justify-end gap-2">
         <DividerTypeAvailabilityChip dividerType={dividerType} />
       </div>
     </BaseLink>

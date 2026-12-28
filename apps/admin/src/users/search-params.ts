@@ -10,6 +10,34 @@ export enum UserSort {
   NAME = "N",
 }
 
+export enum UserTab {
+  ACTIVE = "A",
+  BLOCKED = "B",
+}
+
+/** Not a filter: it's kept when the filters are cleared. */
+export const UserTabSearchParams = SearchParamsIO.create({
+  keys: { tab: "tab" },
+
+  parseFunction: (searchParams, keys) => {
+    return TabSchema.parse({
+      tab: SearchParamsIO.getValue(searchParams, keys.tab),
+    })
+  },
+
+  setFunction: (searchParams, data, keys) => {
+    SearchParamsIO.setValue(
+      searchParams,
+      keys.tab,
+      data.tab === UserTab.ACTIVE ? undefined : data.tab,
+    )
+  },
+})
+
+const TabSchema = zu.object({
+  tab: zu.searchParams.nativeEnum(UserTab).default(UserTab.ACTIVE),
+})
+
 export const USER_DEFAULT_SORT = UserSort.NAME
 
 export const UserSearchParams = SearchParamsIO.create({
