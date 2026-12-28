@@ -476,6 +476,9 @@ export function FosterFamilyForm({
                 defaultFosterFamily?.speciesAlreadyPresent
               }
               errors={fetcher.data?.errors?.fieldErrors.familyAnimals}
+              speciesErrors={
+                fetcher.data?.errors?.fieldErrors.speciesAlreadyPresent
+              }
             />
           </div>
 

@@ -12,7 +12,7 @@ import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   InvalidAvailabilityDateError,
   MissingChildError,
-  MissingFamilyAnimalError,
+  MissingSpeciesAlreadyPresentError,
   MissingSpeciesToHostError,
 } from "#i/foster-families/db.server.js"
 
@@ -130,13 +130,13 @@ export async function action({ request }: ActionFunctionArgs) {
       )
     }
 
-    if (error instanceof MissingFamilyAnimalError) {
+    if (error instanceof MissingSpeciesAlreadyPresentError) {
       return json<ActionData>(
         {
           errors: {
             formErrors: [],
             fieldErrors: {
-              familyAnimals: ["Veuillez ajouter au moins un animal"],
+              speciesAlreadyPresent: ["Veuillez choisir au moins une espèce"],
             },
           },
         },

@@ -15,6 +15,7 @@ import { SPECIES_ICON, SPECIES_TRANSLATION } from "#i/animals/species.js"
 import { InlineHelper } from "#i/core/data-display/helper.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { ANSWER_TRANSLATION } from "#i/foster-families/answer.js"
+import { getSpeciesWithoutDetails } from "#i/foster-families/capacity.js"
 import {
   getYoungChildCount,
   getYoungChildrenLabel,
@@ -36,6 +37,8 @@ export function HouseholdCard() {
   const { fosterFamily } = useLoaderData<typeof loader>()
 
   const youngChildCount = getYoungChildCount(fosterFamily)
+
+  const speciesWithoutDetails = getSpeciesWithoutDetails(fosterFamily)
 
   const facts: {
     icon: React.ReactNode
@@ -105,13 +108,19 @@ export function HouseholdCard() {
           ? `${fosterFamily.childrenBirthYears.length} (${fosterFamily.childrenBirthYears.length > 1 ? "nés" : "né"} en ${fosterFamily.childrenBirthYears.join(", ")})`
           : getAnswer(fosterFamily.hasChildren),
     },
-    ...(fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.YES
+    ...(fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.YES &&
+    speciesWithoutDetails.length === 0
       ? []
       : [
           {
             icon: <Icon href="icon-house-chimney-paw-solid" />,
             label: "Ses propres animaux",
-            value: getAnswer(fosterFamily.hasFamilyAnimals),
+            value:
+              fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.YES
+                ? `${speciesWithoutDetails
+                    .map((species) => SPECIES_TRANSLATION[species])
+                    .join(", ")} (à détailler)`
+                : getAnswer(fosterFamily.hasFamilyAnimals),
           },
         ]),
   ]
@@ -137,18 +146,6 @@ export function HouseholdCard() {
             </SimpleItem>
           ),
         )}
-
-        {fosterFamily.hasFamilyAnimals === FosterFamilyAnswer.UNKNOWN &&
-        fosterFamily.speciesAlreadyPresent.length > 0 ? (
-          <SimpleItem icon={<Icon href="icon-house-chimney-paw-solid" />}>
-            Espèces déjà présentes :{" "}
-            <StrongList
-              values={fosterFamily.speciesAlreadyPresent.map(
-                (species) => SPECIES_TRANSLATION[species],
-              )}
-            />
-          </SimpleItem>
-        ) : null}
       </ItemList>
 
       {fosterFamily.familyAnimals.length > 0 ? (

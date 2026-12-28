@@ -24,6 +24,7 @@ import { DateTime } from "luxon"
 import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
+import { SORTED_SPECIES } from "#i/animals/species.js"
 import {
   EmailAlreadyUsedError,
   NotFoundError,
@@ -43,7 +44,7 @@ import {
 } from "#i/foster-families/search-params.js"
 
 export class ArchiveBannedFosterFamilyError extends Error {}
-export class MissingFamilyAnimalError extends Error {}
+export class MissingSpeciesAlreadyPresentError extends Error {}
 export class MissingSpeciesToHostError extends Error {}
 export class MissingChildError extends Error {}
 export class InvalidAvailabilityDateError extends Error {}
@@ -298,12 +299,18 @@ export class FosterFamilyDbDelegate {
             )
           : []
 
-      // The species are only chosen by hand while the animals are unknown.
-      if (data.hasFamilyAnimals !== FosterFamilyAnswer.UNKNOWN) {
-        data.speciesAlreadyPresent = Array.from(
-          new Set(data.familyAnimals.map((animal) => animal.species)),
-        )
-      }
+      // Species can be present without knowing each animal.
+      const speciesAlreadyPresent = new Set([
+        ...(data.speciesAlreadyPresent ?? []),
+        ...data.familyAnimals.map((animal) => animal.species),
+      ])
+
+      data.speciesAlreadyPresent =
+        data.hasFamilyAnimals === FosterFamilyAnswer.YES
+          ? SORTED_SPECIES.filter((species) =>
+              speciesAlreadyPresent.has(species),
+            )
+          : []
     }
   }
 
@@ -317,9 +324,9 @@ export class FosterFamilyDbDelegate {
 
     if (
       data.hasFamilyAnimals === FosterFamilyAnswer.YES &&
-      data.familyAnimals?.length === 0
+      data.speciesAlreadyPresent?.length === 0
     ) {
-      throw new MissingFamilyAnimalError()
+      throw new MissingSpeciesAlreadyPresentError()
     }
   }
 
