@@ -56,14 +56,15 @@ function FosterFamilyTable({
   listSearch,
 }: FosterFamilyListProps) {
   return (
-    <table className="hidden w-full text-left @xl/card-content:table">
+    // Fixed so columns don't move from one page to another.
+    <table className="hidden w-full table-fixed text-left @xl/card-content:table">
       <thead>
         <tr className="border-b border-bordure-ligne text-caption-emphasis text-texte-secondaire">
-          <th className="py-2 pr-2">Nom</th>
+          <th className="w-[25%] py-2 pr-2">Nom</th>
           <th className="py-2 pr-2">Ville</th>
-          <th className="py-2 pr-2">Accueille</th>
-          <th className="py-2 pr-2">À savoir</th>
-          <th className="py-2">Chez elle</th>
+          <th className="w-28 py-2 pr-2">Accueille</th>
+          <th className="w-[18%] py-2 pr-2">À savoir</th>
+          <th className="w-29 py-2">Chez elle</th>
         </tr>
       </thead>
 
@@ -80,14 +81,14 @@ function FosterFamilyTable({
                 <BaseLink
                   to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
                   listSearch={listSearch}
-                  className="rounded-1 text-body-emphasis wrap-normal underline decoration-texte-lien underline-offset-4 before:absolute before:inset-0 focus-visible:focus-ring"
+                  className="rounded-1 text-body-emphasis wrap-break-word underline decoration-texte-lien underline-offset-4 before:absolute before:inset-0 focus-visible:focus-ring"
                 >
                   {fosterFamily.displayName}
                 </BaseLink>
               </span>
             </td>
 
-            <td className="py-1 pr-2 wrap-normal">
+            <td className="py-1 pr-2 wrap-break-word">
               {getShortLocation(fosterFamily)}
             </td>
 
@@ -95,7 +96,7 @@ function FosterFamilyTable({
               <SpeciesToHost fosterFamily={fosterFamily} />
             </td>
 
-            <td className="py-1 pr-2 wrap-normal">
+            <td className="py-1 pr-2 wrap-break-word">
               {getDetails(fosterFamily).map((detail) => (
                 <span key={detail} className="block">
                   {detail}

@@ -6,9 +6,15 @@ import {
   ActivityResource,
   AdoptionOption,
   Diagnosis,
+  FosterFamilyAge,
+  FosterFamilyAnswer,
   FosterFamilyAvailability,
+  FosterFamilyCare,
+  FosterFamilyDuration,
   FosterFamilyGarden,
   FosterFamilyHousing,
+  FosterFamilyTemperament,
+  FosterFamilyType,
   Gender,
   PickUpReason,
   PrismaClient,
@@ -226,21 +232,102 @@ async function seedFosterFamilies() {
         garden: faker.helpers.arrayElement(Object.values(FosterFamilyGarden)),
         housing: faker.helpers.arrayElement(Object.values(FosterFamilyHousing)),
         phone: faker.phone.number(),
-        speciesAlreadyPresent: faker.helpers.maybe(() =>
-          faker.helpers.arrayElements(Object.values(Species)),
-        ),
         speciesToHost: faker.helpers.maybe(() =>
           faker.helpers.arrayElements(Object.values(Species)),
         ),
         address: faker.location.streetAddress(),
         city: faker.location.city(),
         zipCode: faker.location.zipCode(),
+        ...createHousehold(),
       }
     }),
   })
 
+  await seedFosterFamilyAnimals()
+
   const count = await prisma.fosterFamily.count()
   console.log(`- 👍 ${count} foster families`)
+}
+
+function createHousehold() {
+  const answers = Object.values(FosterFamilyAnswer)
+  const hasChildren = faker.helpers.arrayElement(answers)
+  const currentYear = DateTime.now().year
+
+  return {
+    agesToHost: faker.helpers.arrayElements(Object.values(FosterFamilyAge)),
+    careToProvide: faker.helpers.arrayElements(Object.values(FosterFamilyCare)),
+    durationsToHost: faker.helpers.arrayElements(
+      Object.values(FosterFamilyDuration),
+    ),
+    gendersToHost: faker.helpers.arrayElements(Object.values(Gender)),
+    hasBalcony: faker.helpers.arrayElement(answers),
+    hasSecuredWindows: faker.helpers.arrayElement(answers),
+    hasSupplyAccess: faker.helpers.arrayElement(answers),
+    hasVehicle: faker.helpers.arrayElement(answers),
+    hasVetAccess: faker.helpers.arrayElement(answers),
+    hasChildren,
+    surface: faker.helpers.maybe(() => faker.number.int({ min: 20, max: 200 })),
+    temperamentsToHost: faker.helpers.arrayElements(
+      Object.values(FosterFamilyTemperament),
+    ),
+    type: faker.helpers.arrayElement(Object.values(FosterFamilyType)),
+    childrenBirthYears:
+      hasChildren === FosterFamilyAnswer.YES
+        ? repeate({ min: 1, max: 3 }, () =>
+            faker.number.int({ min: currentYear - 17, max: currentYear }),
+          ).sort((a, b) => a - b)
+        : [],
+  }
+}
+
+async function seedFosterFamilyAnimals() {
+  const fosterFamilies = await prisma.fosterFamily.findMany({
+    select: { id: true },
+  })
+
+  await Promise.all(
+    fosterFamilies.map(async ({ id }) => {
+      const hasFamilyAnimals = faker.helpers.arrayElement(
+        Object.values(FosterFamilyAnswer),
+      )
+
+      const animals =
+        hasFamilyAnimals === FosterFamilyAnswer.YES
+          ? repeate({ min: 0, max: 5 }, () => ({
+              birthYear: faker.helpers.maybe(() =>
+                faker.number.int({ min: 2010, max: DateTime.now().year }),
+              ),
+              gender: faker.helpers.arrayElement(Object.values(Gender)),
+              isSterilized: faker.helpers.arrayElement(
+                Object.values(FosterFamilyAnswer),
+              ),
+              isVaccinated: faker.helpers.arrayElement(
+                Object.values(FosterFamilyAnswer),
+              ),
+              species: faker.helpers.arrayElement([Species.CAT, Species.DOG]),
+            }))
+          : []
+
+      await prisma.fosterFamily.update({
+        where: { id },
+        data: {
+          hasFamilyAnimals,
+          familyAnimals: { create: animals },
+          speciesAlreadyPresent:
+            hasFamilyAnimals === FosterFamilyAnswer.YES
+              ? Array.from(
+                  new Set([
+                    // Not every animal is known.
+                    faker.helpers.arrayElement(Object.values(Species)),
+                    ...animals.map((animal) => animal.species),
+                  ]),
+                )
+              : [],
+        },
+      })
+    }),
+  )
 }
 
 async function seedBreeds() {

@@ -8,11 +8,12 @@ import { EmailAlreadyUsedError } from "#i/core/errors.server.js"
 import { Routes } from "#i/core/navigation.js"
 import { NextSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   InvalidAvailabilityDateError,
+  MissingSpeciesAlreadyPresentError,
   MissingSpeciesToHostError,
 } from "#i/foster-families/db.server.js"
-import { ActionFormData } from "#i/foster-families/form.js"
 
 export async function action({ request }: ActionFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -37,6 +38,22 @@ export async function action({ request }: ActionFunctionArgs) {
     const fosterFamilyId = await db.fosterFamily.create(
       {
         address: formData.data.address,
+        agesToHost: formData.data.agesToHost,
+        careToProvide: formData.data.careToProvide,
+        durationsToHost: formData.data.durationsToHost,
+        familyAnimals: formData.data.familyAnimals,
+        gendersToHost: formData.data.gendersToHost,
+        hasBalcony: formData.data.hasBalcony,
+        hasFamilyAnimals: formData.data.hasFamilyAnimals,
+        hasSecuredWindows: formData.data.hasSecuredWindows,
+        hasSupplyAccess: formData.data.hasSupplyAccess,
+        hasVehicle: formData.data.hasVehicle,
+        hasVetAccess: formData.data.hasVetAccess,
+        hasChildren: formData.data.hasChildren,
+        temperamentsToHost: formData.data.temperamentsToHost,
+        type: formData.data.type,
+        childrenBirthYears: formData.data.childrenBirthYears,
+        surface: formData.data.surface ?? null,
         availability: formData.data.availability,
         availabilityExpirationDate:
           formData.data.availabilityExpirationDate ?? null,
@@ -91,6 +108,20 @@ export async function action({ request }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               speciesToHost: ["Veuillez choisir au moins une espèces"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof MissingSpeciesAlreadyPresentError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              speciesAlreadyPresent: ["Veuillez choisir au moins une espèce"],
             },
           },
         },
