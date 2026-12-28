@@ -147,14 +147,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
         birthdate: true,
         gender: true,
         id: true,
-        manager: { select: { displayName: true } },
         name: true,
         species: true,
         status: true,
 
         ...(isCurrentUserAnimalAdmin
           ? {
-              fosterFamily: { select: { city: true, displayName: true } },
               isSterilizationMandatory: true,
               isSterilized: true,
               nextVaccinationDate: true,
@@ -290,12 +288,7 @@ export default function Route() {
                   {animals.map((animal, index) => (
                     <li key={animal.id} className="flex">
                       <AnimalItem
-                        // Every animal of this tab has the same manager.
-                        animal={
-                          tab === AnimalTab.MINE
-                            ? { ...animal, manager: null }
-                            : animal
-                        }
+                        animal={animal}
                         imageSizeMapping={{ default: "300px" }}
                         hasImagePlaceholder
                         listSearch={searchParams.toString()}

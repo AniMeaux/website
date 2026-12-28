@@ -1,5 +1,5 @@
 import { cn } from "@animeaux/core"
-import type { Animal, FosterFamily, Species, User } from "@animeaux/prisma"
+import type { Animal, Species } from "@animeaux/prisma"
 import { Gender } from "@animeaux/prisma"
 import type { SerializeFrom } from "@remix-run/node"
 import { forwardRef } from "react"
@@ -48,10 +48,7 @@ export function AnimalItem({
           Animal,
           "isSterilizationMandatory" | "isSterilized" | "nextVaccinationDate"
         >
-      > & {
-        fosterFamily?: null | Pick<FosterFamily, "city" | "displayName">
-        manager?: null | Pick<User, "displayName">
-      }
+      >
   >
   hasImagePlaceholder?: DynamicImageProps["hasPlaceholder"]
   imageSizeMapping: DynamicImageProps["sizeMapping"]
@@ -144,23 +141,6 @@ export function AnimalItem({
             {getAnimalDisplayName(animal)}
           </span>
         </p>
-
-        <div className="flex flex-col">
-          {animal.fosterFamily != null ? (
-            <p
-              title={`${animal.fosterFamily.displayName}, ${animal.fosterFamily.city}`}
-              className="truncate text-caption-default text-texte-secondaire"
-            >
-              {animal.fosterFamily.displayName}
-            </p>
-          ) : null}
-
-          {animal.manager != null ? (
-            <p className="truncate text-caption-default text-texte-secondaire">
-              {animal.manager.displayName}
-            </p>
-          ) : null}
-        </div>
       </div>
     </BaseLink>
   )
