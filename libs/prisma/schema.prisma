@@ -23,8 +23,8 @@ model User {
   isDisabled           Boolean     @default(false)
   shouldChangePassword Boolean     @default(true)
 
-  draft               AnimalDraft?  @relation("Draft_ownerToUser")
-  draftManagedAnimals AnimalDraft[] @relation("Draft_managerToUser")
+  draft               AnimalDraft?   @relation("Draft_ownerToUser")
+  draftManagedAnimals AnimalDraft[]  @relation("Draft_managerToUser")
   managedAnimals      Animal[]
   password            Password?
   activities          Activity[]
@@ -84,24 +84,40 @@ model FosterFamily {
   updatedAt  DateTime   @updatedAt
   activities Activity[]
 
-  emergencies                Boolean                  @default(false)
-  availability               FosterFamilyAvailability @default(UNKNOWN)
+  agesToHost                 FosterFamilyAge[]         @default([])
+  careToProvide              FosterFamilyCare[]        @default([])
+  durationsToHost            FosterFamilyDuration[]    @default([])
+  emergencies                Boolean                   @default(false)
+  availability               FosterFamilyAvailability  @default(UNKNOWN)
   availabilityExpirationDate DateTime?
   comments                   String?
-  displayName                String                   @db.VarChar(255)
-  email                      String                   @unique @db.VarChar(255)
-  garden                     FosterFamilyGarden       @default(UNKNOWN)
-  housing                    FosterFamilyHousing      @default(UNKNOWN)
-  isArchived                 Boolean                  @default(false)
-  isBanned                   Boolean                  @default(false)
+  displayName                String                    @db.VarChar(255)
+  email                      String                    @unique @db.VarChar(255)
+  gendersToHost              Gender[]                  @default([])
+  garden                     FosterFamilyGarden        @default(UNKNOWN)
+  hasBalcony                 FosterFamilyAnswer        @default(UNKNOWN)
+  hasFamilyAnimals           FosterFamilyAnswer        @default(UNKNOWN)
+  hasSecuredWindows          FosterFamilyAnswer        @default(UNKNOWN)
+  hasSupplyAccess            FosterFamilyAnswer        @default(UNKNOWN)
+  hasVehicle                 FosterFamilyAnswer        @default(UNKNOWN)
+  hasVetAccess               FosterFamilyAnswer        @default(UNKNOWN)
+  hasYoungChildren           FosterFamilyAnswer        @default(UNKNOWN)
+  housing                    FosterFamilyHousing       @default(UNKNOWN)
+  isArchived                 Boolean                   @default(false)
+  isBanned                   Boolean                   @default(false)
   preVisitDate               DateTime?
-  preVisitExternalName       String?                  @db.VarChar(255)
+  preVisitExternalName       String?                   @db.VarChar(255)
   preVisitType               FosterFamilyPreVisitType?
-  preVisitUser               User?                    @relation(fields: [preVisitUserId], references: [id], onDelete: Restrict)
-  preVisitUserId             String?
-  phone                      String                   @db.VarChar(255)
-  speciesAlreadyPresent      Species[]                @default([])
-  speciesToHost              Species[]                @default([])
+  preVisitUser               User?                     @relation(fields: [preVisitUserId], references: [id], onDelete: Restrict)
+  preVisitUserId             String?                   @db.VarChar(255)
+  phone                      String                    @db.VarChar(255)
+  speciesAlreadyPresent      Species[]                 @default([])
+  speciesToHost              Species[]                 @default([])
+  // In square meters.
+  surface                    Int?
+  temperamentsToHost         FosterFamilyTemperament[] @default([])
+  type                       FosterFamilyType          @default(UNKNOWN)
+  youngChildrenBirthYears    Int[]                     @default([])
 
   address String @db.VarChar(255)
   city    String @db.VarChar(255)
@@ -109,6 +125,71 @@ model FosterFamily {
 
   draftFosterAnimals AnimalDraft[]
   fosterAnimals      Animal[]
+  familyAnimals      FosterFamilyAnimal[]
+}
+
+// An animal owned by the foster family, not one of ours.
+model FosterFamilyAnimal {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fosterFamily   FosterFamily @relation(fields: [fosterFamilyId], references: [id], onDelete: Cascade)
+  fosterFamilyId String       @db.VarChar(255)
+
+  birthYear     Int?
+  gender        Gender
+  isSterilized  FosterFamilyAnswer @default(UNKNOWN)
+  isVaccinated  FosterFamilyAnswer @default(UNKNOWN)
+  screeningFelv ScreeningResult    @default(UNKNOWN)
+  screeningFiv  ScreeningResult    @default(UNKNOWN)
+  species       Species
+
+  @@index([fosterFamilyId])
+}
+
+enum FosterFamilyAge {
+  ADULT
+  JUNIOR
+  MOTHER_WITH_BABIES
+  SENIOR
+}
+
+enum FosterFamilyAnswer {
+  NO
+  UNKNOWN
+  YES
+}
+
+enum FosterFamilyCare {
+  BOTTLE_FEEDING
+  CORYZA
+  DIABETES
+  FREE_CAT_CONVALESCENCE
+  GIARDIASIS
+  QUARANTINE
+  RINGWORM
+}
+
+enum FosterFamilyDuration {
+  FEW_WEEKS
+  RETIREMENT
+  UNTIL_ADOPTION
+}
+
+enum FosterFamilyTemperament {
+  AGGRESSIVE
+  CATEGORIZED_DOG
+  FEARFUL
+  FERAL
+  RUNAWAY
+}
+
+enum FosterFamilyType {
+  BOARDING_KENNEL
+  INDIVIDUAL
+  OTHER
+  UNKNOWN
 }
 
 enum FosterFamilyAvailability {
