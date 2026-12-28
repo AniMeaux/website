@@ -5,10 +5,7 @@ import { difference } from "es-toolkit/array"
 import type { ChipColor } from "#i/core/data-display/chip.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import type { StatusColor } from "#i/core/data-display/status.js"
-import {
-  Status as StatusLabel,
-  StatusDot,
-} from "#i/core/data-display/status.js"
+import { StatusDot } from "#i/core/data-display/status.js"
 
 export const STATUS_TRANSLATION: Record<Status, string> = {
   [Status.ADOPTED]: "Adopté",
@@ -50,21 +47,31 @@ export function StatusBadge({
   className?: string
 }) {
   return (
-    <StatusLabel color={STATUS_COLOR[status]} className={className}>
-      {STATUS_TRANSLATION[status]}
-    </StatusLabel>
-  )
-}
-
-/** Filled version of `StatusBadge`, to stay readable on top of a picture. */
-export function StatusChip({ status }: { status: Status }) {
-  return (
-    <Chip variant="primary" color={STATUS_CHIP_COLOR[status]}>
+    <Chip
+      variant="primary"
+      color={STATUS_CHIP_COLOR[status]}
+      className={className}
+    >
       {STATUS_TRANSLATION[status]}
     </Chip>
   )
 }
 
+const STATUS_CHIP_COLOR: Record<Status, ChipColor> = {
+  [Status.ADOPTED]: "green",
+  [Status.DECEASED]: "black",
+  [Status.FREE]: "grey",
+  [Status.LOST]: "red",
+  [Status.OPEN_TO_ADOPTION]: "blue",
+  [Status.OPEN_TO_RESERVATION]: "blue-light",
+  [Status.RESERVED]: "yellow",
+  [Status.RETIRED]: "grey",
+  [Status.RETURNED]: "grey",
+  [Status.TRANSFERRED]: "grey",
+  [Status.UNAVAILABLE]: "red",
+}
+
+/** Only next to the name of the status, prefer `StatusBadge` otherwise. */
 export function StatusIcon({ status }: { status: Status }) {
   return <StatusDot color={STATUS_COLOR[status]} />
 }
@@ -72,20 +79,6 @@ export function StatusIcon({ status }: { status: Status }) {
 const STATUS_COLOR: Record<Status, StatusColor> = {
   [Status.ADOPTED]: "green",
   [Status.DECEASED]: "navy",
-  [Status.FREE]: "grey",
-  [Status.LOST]: "red",
-  [Status.OPEN_TO_ADOPTION]: "blue",
-  [Status.OPEN_TO_RESERVATION]: "blue-light",
-  [Status.RESERVED]: "orange",
-  [Status.RETIRED]: "grey",
-  [Status.RETURNED]: "grey",
-  [Status.TRANSFERRED]: "grey",
-  [Status.UNAVAILABLE]: "red",
-}
-
-const STATUS_CHIP_COLOR: Record<Status, ChipColor> = {
-  [Status.ADOPTED]: "green",
-  [Status.DECEASED]: "black",
   [Status.FREE]: "grey",
   [Status.LOST]: "red",
   [Status.OPEN_TO_ADOPTION]: "blue",

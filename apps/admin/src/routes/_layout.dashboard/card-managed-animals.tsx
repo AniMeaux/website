@@ -71,7 +71,7 @@ export function CardManagedAnimals() {
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-40 md:w-42.5"
+                  className="w-40 md:w-45"
                 />
               </li>
             ))}

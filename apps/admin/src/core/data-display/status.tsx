@@ -6,34 +6,9 @@ export type StatusColor =
   | "green"
   | "grey"
   | "navy"
-  | "orange"
   | "red"
   | "violet"
-
-export function Status({
-  color,
-  children,
-  className,
-}: {
-  color: StatusColor
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-grid grid-cols-auto-fr items-start gap-2 text-caption-default text-charte-marine",
-        className,
-      )}
-    >
-      <span className="flex h-5.5 items-center">
-        <StatusDot color={color} />
-      </span>
-
-      {children}
-    </span>
-  )
-}
+  | "yellow"
 
 export function StatusDot({ color }: { color: StatusColor }) {
   return (
@@ -50,7 +25,7 @@ const COLOR_CLASS_NAME: Record<StatusColor, string> = {
   green: cn("bg-statut-vert"),
   grey: cn("bg-statut-gris"),
   navy: cn("bg-charte-marine"),
-  orange: cn("bg-statut-orange"),
   red: cn("bg-statut-rouge"),
   violet: cn("bg-statut-violet"),
+  yellow: cn("bg-charte-jaune"),
 }

@@ -228,7 +228,7 @@ export default function Route() {
 
             <Card.Content hasListItems>
               {animals.length > 0 ? (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start md:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
                   {animals.map((animal, index) => (
                     <li key={animal.id} className="flex">
                       <AnimalItem

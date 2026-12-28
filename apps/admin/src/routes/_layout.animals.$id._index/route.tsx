@@ -286,7 +286,7 @@ function HeaderCard() {
             </AvatarCard.SecondLine>
           ) : null}
 
-          <StatusBadge status={animal.status} />
+          <StatusBadge status={animal.status} className="self-start" />
         </AvatarCard.Lines>
       </AvatarCard.Content>
     </AvatarCard>
