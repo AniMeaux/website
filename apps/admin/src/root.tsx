@@ -107,7 +107,7 @@ function Document({ children }: { children: React.ReactNode }) {
     >
       <head>
         <meta charSet="utf-8" />
-        <meta name="theme-color" content={Color.white} />
+        <meta name="theme-color" content={Color.background} />
 
         {/* We don't want it to be index by search engines. */}
         {/* See https://developers.google.com/search/docs/advanced/crawling/block-indexing */}

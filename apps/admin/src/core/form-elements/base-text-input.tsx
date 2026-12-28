@@ -31,7 +31,7 @@ export const BaseTextInput = Object.assign(
         {...rest}
         ref={ref}
         className={cn(
-          "min-h-11 w-full min-w-0 appearance-none rounded-3 py-2 text-left inset-ring-[1.5px] transition-colors ease-in-out placeholder:text-texte-secondaire aria-invalid:inset-ring-texte-danger data-invalid:inset-ring-texte-danger",
+          "min-h-11 w-full min-w-0 appearance-none py-2 text-left inset-ring-[1.5px] transition-colors ease-in-out placeholder:text-texte-secondaire aria-invalid:inset-ring-texte-danger data-invalid:inset-ring-texte-danger",
           hideFocusRing
             ? "focus-visible:outline-hidden"
             : "focus-visible:focus-ring",
@@ -153,7 +153,7 @@ export const BaseTextInput = Object.assign(
 )
 
 const INPUT_VARIANT_CLASS_NAMES: Record<BaseTextInputVariant, string> = {
-  outlined: cn("bg-fond-blanc inset-ring-bordure-champ"),
-  search: cn("bg-charte-creme inset-ring-charte-creme"),
-  transparent: cn("bg-transparent inset-ring-transparent"),
+  outlined: cn("rounded-3 bg-fond-blanc inset-ring-bordure-champ"),
+  search: cn("rounded-full bg-fond-blanc inset-ring-fond-blanc"),
+  transparent: cn("rounded-3 bg-transparent inset-ring-transparent"),
 }

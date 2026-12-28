@@ -17,11 +17,12 @@ export function SideBar({
   children,
 }: SideBarProps) {
   return (
-    <nav className="sticky top-0 hidden h-screen bg-charte-marine pt-safe-2 pr-5 pb-safe-5 pl-safe-5 md:flex">
+    <nav className="sticky top-0 hidden h-screen bg-charte-marine py-safe-4 pr-3 pl-safe-3 md:flex">
       <div
+        data-collapsed={!isOpened}
         className={cn(
-          "flex h-full flex-col gap-8 transition-[width] duration-slow ease-in-out",
-          isOpened ? "w-52.5" : "w-10",
+          "group/side-bar flex h-full flex-col gap-1 transition-[width] duration-slow ease-in-out",
+          isOpened ? "w-53.25" : "w-11",
         )}
       >
         {children}
@@ -44,18 +45,19 @@ export function SideBar({
 SideBar.RootItem = function SideBarRootItem({
   to,
   logo,
-  alt,
+  name,
 }: {
   to: BaseLinkProps["to"]
   logo: string
-  alt: string
+  name: string
 }) {
   return (
     <BaseLink
       to={to}
-      className="flex flex-none overflow-hidden rounded-2 p-1 transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring active:bg-fond-blanc/10"
+      className="mb-5 flex flex-none items-center gap-2 overflow-hidden rounded-2 pl-2 transition-[background-color,padding] ease-in-out group-data-[collapsed=true]/side-bar:pl-0.5 hover:bg-fond-blanc/10 focus-visible:focus-ring active:bg-fond-blanc/10"
     >
-      <img src={logo} alt={alt} className="h-7.5 object-cover object-left" />
+      <img src={logo} alt="" className="size-11 flex-none object-contain" />
+      <span className="text-title-hero-small text-fond-blanc">{name}</span>
     </BaseLink>
   )
 }
@@ -66,7 +68,10 @@ SideBar.Content = function SideBarContent({
   children?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-1 flex-col justify-start gap-2">{children}</div>
+    // The negative margin keeps the focus ring of the items visible.
+    <div className="-m-1 scrollbars-none flex flex-1 flex-col justify-start gap-1 overflow-y-auto p-1">
+      {children}
+    </div>
   )
 }
 
@@ -78,7 +83,7 @@ SideBar.Item = function SideBarItem({
     <Primitive.span
       {...rest}
       className={cn(
-        "flex flex-none items-center overflow-hidden rounded-2 text-left text-fond-blanc transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring aria-[current=page]:bg-charte-jaune aria-[current=page]:text-charte-marine aria-[current=page]:hover:bg-charte-jaune",
+        "flex flex-none items-center overflow-hidden rounded-full text-left text-fond-blanc transition-colors ease-in-out hover:bg-fond-blanc/10 focus-visible:focus-ring aria-[current=page]:bg-charte-jaune aria-[current=page]:text-charte-marine aria-[current=page]:hover:bg-charte-jaune",
       )}
     />
   )
@@ -88,7 +93,7 @@ SideBar.ItemIcon = function SideBarItemIcon(
   props: React.ComponentPropsWithoutRef<typeof Icon>,
 ) {
   return (
-    <span className="flex size-10 flex-none items-center justify-center icon-5">
+    <span className="flex size-11 flex-none items-center justify-center icon-5">
       <Icon {...props} />
     </span>
   )
