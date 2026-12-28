@@ -12,7 +12,7 @@ import {
   hasUpCommingSterilisation,
 } from "#i/animals/situation/health.js"
 import { getSpeciesLabels } from "#i/animals/species.js"
-import { StatusBadge } from "#i/animals/status.js"
+import { StatusBadge, StatusChip } from "#i/animals/status.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import type { DynamicImageProps } from "#i/core/data-display/image.js"
@@ -107,7 +107,7 @@ export function AnimalItem({
           className="w-full flex-none rounded-3"
         />
 
-        <span className="absolute bottom-0 left-0 flex w-full items-end p-1">
+        <span className="absolute bottom-0 left-0 flex w-full flex-wrap items-end justify-end gap-1 p-1">
           <span className="mr-auto flex gap-1">
             {vaccinationChip}
 
@@ -121,10 +121,7 @@ export function AnimalItem({
             ) : null}
           </span>
 
-          <StatusBadge
-            status={animal.status}
-            className="rounded-full bg-fond-blanc px-2"
-          />
+          <StatusChip status={animal.status} />
         </span>
       </span>
 

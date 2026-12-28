@@ -2,6 +2,8 @@ import { orderEnumBy } from "@animeaux/core"
 import { Status } from "@animeaux/prisma"
 import { difference } from "es-toolkit/array"
 
+import type { ChipColor } from "#i/core/data-display/chip.js"
+import { Chip } from "#i/core/data-display/chip.js"
 import type { StatusColor } from "#i/core/data-display/status.js"
 import {
   Status as StatusLabel,
@@ -54,6 +56,15 @@ export function StatusBadge({
   )
 }
 
+/** Filled version of `StatusBadge`, to stay readable on top of a picture. */
+export function StatusChip({ status }: { status: Status }) {
+  return (
+    <Chip variant="primary" color={STATUS_CHIP_COLOR[status]}>
+      {STATUS_TRANSLATION[status]}
+    </Chip>
+  )
+}
+
 export function StatusIcon({ status }: { status: Status }) {
   return <StatusDot color={STATUS_COLOR[status]} />
 }
@@ -66,6 +77,20 @@ const STATUS_COLOR: Record<Status, StatusColor> = {
   [Status.OPEN_TO_ADOPTION]: "blue",
   [Status.OPEN_TO_RESERVATION]: "blue-light",
   [Status.RESERVED]: "orange",
+  [Status.RETIRED]: "grey",
+  [Status.RETURNED]: "grey",
+  [Status.TRANSFERRED]: "grey",
+  [Status.UNAVAILABLE]: "red",
+}
+
+const STATUS_CHIP_COLOR: Record<Status, ChipColor> = {
+  [Status.ADOPTED]: "green",
+  [Status.DECEASED]: "black",
+  [Status.FREE]: "grey",
+  [Status.LOST]: "red",
+  [Status.OPEN_TO_ADOPTION]: "blue",
+  [Status.OPEN_TO_RESERVATION]: "blue-light",
+  [Status.RESERVED]: "yellow",
   [Status.RETIRED]: "grey",
   [Status.RETURNED]: "grey",
   [Status.TRANSFERRED]: "grey",

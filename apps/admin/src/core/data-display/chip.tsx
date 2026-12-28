@@ -8,6 +8,7 @@ export type ChipVariant = "primary" | "secondary"
 export type ChipColor =
   | "black"
   | "blue"
+  | "blue-light"
   | "green"
   | "grey"
   | "orange"
@@ -34,7 +35,7 @@ export function Chip({
       title={title}
       className={cn(
         className,
-        "inline-flex h-5.5 items-center justify-center gap-1 rounded-2 px-1 text-caption-emphasis",
+        "inline-flex h-5.5 items-center justify-center gap-1 rounded-2 px-1 text-caption-emphasis whitespace-nowrap",
         COLOR_CLASS_NAME[variant][color],
       )}
     >
@@ -48,6 +49,7 @@ const COLOR_CLASS_NAME: Record<ChipVariant, Record<ChipColor, string>> = {
   primary: {
     black: cn("bg-charte-marine text-fond-blanc"),
     blue: cn("bg-graphique-bleu text-fond-blanc"),
+    "blue-light": cn("bg-statut-bleu-clair text-charte-marine"),
     green: cn("bg-texte-succes text-fond-blanc"),
     grey: cn("bg-texte-secondaire text-fond-blanc"),
     orange: cn("bg-texte-alerte text-fond-blanc"),
@@ -58,6 +60,7 @@ const COLOR_CLASS_NAME: Record<ChipVariant, Record<ChipColor, string>> = {
   secondary: {
     black: cn("bg-doux-gris text-charte-marine"),
     blue: cn("bg-doux-bleu text-texte-lien"),
+    "blue-light": cn("bg-doux-bleu-tres-clair text-texte-lien"),
     green: cn("bg-doux-vert text-texte-succes"),
     grey: cn("bg-doux-gris text-texte-secondaire"),
     orange: cn("bg-doux-jaune text-texte-alerte"),
