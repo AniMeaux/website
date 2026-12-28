@@ -73,6 +73,9 @@ export const Routes = {
   pressArticles: {
     toString: () => "/press-articles" as const,
     add: { toString: () => "/press-articles/add" as const },
+    id: (id: string) => ({
+      edit: { toString: () => `/press-articles/${id}/edit` as const },
+    }),
   },
   show: {
     toString: () => "/show" as const,
