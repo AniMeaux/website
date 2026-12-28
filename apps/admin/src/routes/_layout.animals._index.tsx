@@ -7,6 +7,7 @@ import { useLoaderData } from "@remix-run/react"
 import { promiseHash } from "remix-utils/promise"
 import invariant from "tiny-invariant"
 
+import { AnimalAppliedFilters } from "#i/animals/applied-filters.js"
 import { AnimalFilters } from "#i/animals/filter-form.js"
 import { AnimalItem } from "#i/animals/item.js"
 import {
@@ -198,27 +199,41 @@ export const meta: MetaFunction = () => {
 }
 
 export default function Route() {
-  const { totalCount, pageCount, animals, canCreate, canExport, currentUser } =
-    useLoaderData<typeof loader>()
+  const {
+    totalCount,
+    pageCount,
+    animals,
+    canCreate,
+    canExport,
+    currentUser,
+    managers,
+    fosterFamilies,
+  } = useLoaderData<typeof loader>()
   const [searchParams] = useOptimisticSearchParams()
   const tab = getAnimalTab(searchParams, currentUser)
+  const clearSearch = AnimalTabSearchParams.format({ tab })
 
   return (
     <PageLayout.Root>
-      <PageLayout.Header.Root className="flex flex-wrap items-center justify-between gap-2">
-        <PageLayout.Header.Title>Animaux</PageLayout.Header.Title>
+      <PageLayout.Header.Root className="flex flex-wrap items-end gap-x-2 gap-y-3">
+        <PageLayout.Header.Title className="mr-auto">
+          Animaux
+        </PageLayout.Header.Title>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label="Animaux affichés" className="flex gap-1">
-            <TabLink tab={AnimalTab.ACTIVE}>En charge</TabLink>
+        <nav
+          aria-label="Animaux affichés"
+          className="order-last scrollbars-none flex w-full gap-1 overflow-x-auto p-1 lg:order-0 lg:w-auto"
+        >
+          <TabLink tab={AnimalTab.ACTIVE}>En charge</TabLink>
 
-            {canSeeMyAnimalsTab(currentUser) ? (
-              <TabLink tab={AnimalTab.MINE}>Les miens</TabLink>
-            ) : null}
+          {canSeeMyAnimalsTab(currentUser) ? (
+            <TabLink tab={AnimalTab.MINE}>Les miens</TabLink>
+          ) : null}
 
-            <TabLink tab={AnimalTab.ALL}>Toutes les fiches</TabLink>
-          </nav>
+          <TabLink tab={AnimalTab.ALL}>Toutes les fiches</TabLink>
+        </nav>
 
+        <div className="flex items-center gap-2 lg:pb-0.5">
           {canCreate ? (
             <Action asChild>
               <BaseLink to={Routes.animals.new.profile.toString()}>
@@ -244,20 +259,34 @@ export default function Route() {
         </div>
       </PageLayout.Header.Root>
 
-      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
-        <SortAndFiltersAction hasSort totalCount={totalCount}>
+      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-4">
+        <SortAndFiltersAction
+          hasSort
+          totalCount={totalCount}
+          listLabel="Animaux"
+          clearSearch={clearSearch}
+          resultsLabel={`Voir ${getCountLabel(totalCount)}`}
+        >
           <SortAndFilters />
         </SortAndFiltersAction>
 
-        <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
+        <section className="flex flex-col gap-3 md:min-w-0 md:flex-1 md:gap-4">
+          <AnimalAppliedFilters
+            currentUser={currentUser}
+            managers={managers}
+            fosterFamilies={fosterFamilies ?? []}
+          />
+
           <Card>
-            <Card.Header className="md:hidden">
-              <Card.Title>{getCountLabel(totalCount)}</Card.Title>
-            </Card.Header>
+            {animals.length > 0 ? (
+              <p className="px-5 pt-5 pb-2 text-body-emphasis">
+                {getCountLabel(totalCount)}
+              </p>
+            ) : null}
 
             <Card.Content hasListItems>
               {animals.length > 0 ? (
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] items-start md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(135px,1fr))] items-start">
                   {animals.map((animal, index) => (
                     <li key={animal.id} className="flex">
                       <AnimalItem
@@ -277,7 +306,7 @@ export default function Route() {
                     searchParams,
                   ).statuses.has(Status.DECEASED)}
                   isFiltered={!AnimalSearchParams.isEmpty(searchParams)}
-                  clearSearch={AnimalTabSearchParams.format({ tab })}
+                  clearSearch={clearSearch}
                   filteredAction={
                     tab !== AnimalTab.ALL ? (
                       <Action asChild variant="secondary">
@@ -317,15 +346,19 @@ export default function Route() {
           </Card>
         </section>
 
-        <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
+        <aside className="hidden w-62.5 flex-none flex-col md:flex lg:w-87">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
               <Card.Title>Trier et filtrer</Card.Title>
+
+              <Action asChild variant="text">
+                <BaseLink replace to={{ search: clearSearch }}>
+                  Tout effacer
+                </BaseLink>
+              </Action>
             </Card.Header>
 
             <Card.Content hasVerticalScroll>
-              <p className="text-body-emphasis">{getCountLabel(totalCount)}</p>
-
               <SortAndFilters />
             </Card.Content>
           </Card>
@@ -336,9 +369,7 @@ export default function Route() {
 }
 
 function getCountLabel(totalCount: number) {
-  return totalCount > 1
-    ? `${totalCount} animaux trouvés`
-    : `${totalCount} animal trouvé`
+  return totalCount > 1 ? `${totalCount} animaux` : `${totalCount} animal`
 }
 
 function TabLink({
@@ -358,7 +389,7 @@ function TabLink({
       to={{ search: createAnimalTabSearchParams(searchParams, tab).toString() }}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex min-h-10 items-center rounded-full px-3 text-body-emphasis transition-colors ease-in-out focus-ring-spaced focus-visible:focus-ring",
+        "flex min-h-10 flex-none items-center rounded-full px-3 text-body-emphasis transition-colors ease-in-out focus-ring-spaced focus-visible:focus-ring",
         isActive ? "bg-charte-marine text-fond-blanc" : "hover:bg-doux-gris",
       )}
     >

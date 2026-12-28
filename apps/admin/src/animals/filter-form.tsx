@@ -52,8 +52,6 @@ import {
   StatusIcon,
 } from "#i/animals/status.js"
 import { getAnimalTab } from "#i/animals/tab.js"
-import { Action } from "#i/core/actions.js"
-import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
 import { toIsoDateValue } from "#i/core/dates.js"
 import { Checkbox } from "#i/core/form-elements/checkbox.js"
@@ -94,20 +92,12 @@ export function AnimalFilters({
     UserGroup.VETERINARIAN,
   ])
 
+  // All the animals of the "Les miens" tab have the same manager.
+  const canFilterManagers = tab !== AnimalTab.MINE
+
   return (
     <Filters>
       <input type="hidden" name={AnimalTabSearchParams.keys.tab} value={tab} />
-
-      <Filters.Actions>
-        <Action asChild variant="secondary">
-          <BaseLink
-            replace
-            to={{ search: AnimalTabSearchParams.format({ tab }) }}
-          >
-            Tout effacer
-          </BaseLink>
-        </Action>
-      </Filters.Actions>
 
       <Filters.Sort
         name={AnimalSortSearchParams.keys.sort}
@@ -124,7 +114,7 @@ export function AnimalFilters({
         ) : null}
       </Filters.Sort>
 
-      <Filters.Content>
+      <Filters.Content defaultOpenedFilter={AnimalSearchParams.keys.species}>
         <Filters.Filter
           value={AnimalSearchParams.keys.species}
           label="Espèces"
@@ -150,6 +140,42 @@ export function AnimalFilters({
                 value={species}
                 icon={<Icon href={SPECIES_ICON[species]} />}
                 checked={animalSearchParams.species.has(species)}
+                onChange={() => {}}
+              />
+            ))}
+          </ToggleInputList>
+        </Filters.Filter>
+
+        <Filters.Filter
+          value={AnimalSearchParams.keys.statuses}
+          label="Statuts"
+          count={animalSearchParams.statuses.size}
+          hiddenContent={Array.from(animalSearchParams.statuses).map(
+            (status) => (
+              <input
+                key={status}
+                type="hidden"
+                name={AnimalSearchParams.keys.statuses}
+                value={status}
+              />
+            ),
+          )}
+        >
+          <ToggleInputList>
+            {(tab === AnimalTab.ALL
+              ? SORTED_STATUS
+              : SORTED_STATUS.filter((status) =>
+                  ACTIVE_ANIMAL_STATUS.includes(status),
+                )
+            ).map((status) => (
+              <ToggleInput
+                key={status}
+                type="checkbox"
+                label={STATUS_TRANSLATION[status]}
+                name={AnimalSearchParams.keys.statuses}
+                value={status}
+                icon={<StatusIcon status={status} />}
+                checked={animalSearchParams.statuses.has(status)}
                 onChange={() => {}}
               />
             ))}
@@ -287,7 +313,7 @@ export function AnimalFilters({
 
         <Filters.Filter
           value={AnimalSearchParams.keys.genders}
-          label="Genres"
+          label="Genre"
           count={animalSearchParams.genders.size}
           hiddenContent={Array.from(animalSearchParams.genders).map(
             (gender) => (
@@ -314,101 +340,6 @@ export function AnimalFilters({
               />
             ))}
           </ToggleInputList>
-        </Filters.Filter>
-
-        <Filters.Filter
-          value={AnimalSearchParams.keys.statuses}
-          label="Statuts"
-          count={animalSearchParams.statuses.size}
-          hiddenContent={Array.from(animalSearchParams.statuses).map(
-            (status) => (
-              <input
-                key={status}
-                type="hidden"
-                name={AnimalSearchParams.keys.statuses}
-                value={status}
-              />
-            ),
-          )}
-        >
-          <ToggleInputList>
-            {(tab === AnimalTab.ALL
-              ? SORTED_STATUS
-              : SORTED_STATUS.filter((status) =>
-                  ACTIVE_ANIMAL_STATUS.includes(status),
-                )
-            ).map((status) => (
-              <ToggleInput
-                key={status}
-                type="checkbox"
-                label={STATUS_TRANSLATION[status]}
-                name={AnimalSearchParams.keys.statuses}
-                value={status}
-                icon={<StatusIcon status={status} />}
-                checked={animalSearchParams.statuses.has(status)}
-                onChange={() => {}}
-              />
-            ))}
-          </ToggleInputList>
-        </Filters.Filter>
-
-        <Filters.Filter
-          value={AnimalSearchParams.keys.iCadNumber}
-          label="Identification"
-          count={animalSearchParams.iCadNumber == null ? 0 : 1}
-          hiddenContent={
-            animalSearchParams.iCadNumber == null ? null : (
-              <input
-                type="hidden"
-                name={AnimalSearchParams.keys.iCadNumber}
-                value={animalSearchParams.iCadNumber}
-              />
-            )
-          }
-        >
-          <Form.Fields>
-            <Form.Field>
-              <Checkbox
-                label="Numéro I-CAD manquant"
-                name={AnimalSearchParams.keys.identification}
-                value={AnimalIdentification.NO_ICAD_NUMBER}
-                checked={animalSearchParams.identification.has(
-                  AnimalIdentification.NO_ICAD_NUMBER,
-                )}
-                onChange={() => {}}
-              />
-            </Form.Field>
-
-            <Form.Field>
-              <Form.Label htmlFor={AnimalSearchParams.keys.iCadNumber}>
-                Numéro I-CAD
-              </Form.Label>
-
-              <ControlledInput
-                name={AnimalSearchParams.keys.iCadNumber}
-                value={animalSearchParams.iCadNumber ?? ""}
-                rightAdornment={
-                  animalSearchParams.iCadNumber != null ? (
-                    <ControlledInput.ActionAdornment
-                      onClick={() => {
-                        setSearchParams((searchParams) => {
-                          return AnimalSearchParams.set(
-                            searchParams,
-                            (animalSearchParams) => ({
-                              ...animalSearchParams,
-                              iCadNumber: undefined,
-                            }),
-                          )
-                        })
-                      }}
-                    >
-                      <Icon href="icon-x-mark-solid" />
-                    </ControlledInput.ActionAdornment>
-                  ) : null
-                }
-              />
-            </Form.Field>
-          </Form.Fields>
         </Filters.Filter>
 
         <Filters.Filter
@@ -560,231 +491,81 @@ export function AnimalFilters({
           </Form.Fields>
         </Filters.Filter>
 
-        {isCurrentUserAnimalAdmin ? (
-          <Filters.Filter
-            value={AnimalSearchParams.keys.sterilizations}
-            label="Stérilisé"
-            count={animalSearchParams.sterilizations.size}
-            hiddenContent={Array.from(animalSearchParams.sterilizations).map(
-              (isSterilized) => (
+        <HealthFilter currentUser={currentUser} />
+
+        <Filters.Filter
+          value={AnimalSearchParams.keys.iCadNumber}
+          label="Identification"
+          count={
+            animalSearchParams.identification.size +
+            (animalSearchParams.iCadNumber == null ? 0 : 1)
+          }
+          hiddenContent={
+            <>
+              {Array.from(animalSearchParams.identification).map(
+                (identification) => (
+                  <input
+                    key={identification}
+                    type="hidden"
+                    name={AnimalSearchParams.keys.identification}
+                    value={identification}
+                  />
+                ),
+              )}
+              {animalSearchParams.iCadNumber == null ? null : (
                 <input
-                  key={isSterilized}
                   type="hidden"
-                  name={AnimalSearchParams.keys.sterilizations}
-                  value={isSterilized}
+                  name={AnimalSearchParams.keys.iCadNumber}
+                  value={animalSearchParams.iCadNumber}
                 />
-              ),
-            )}
-          >
-            <ToggleInputList>
-              <ToggleInput
-                type="checkbox"
-                label="Oui"
-                name={AnimalSearchParams.keys.sterilizations}
-                value={AnimalSterilization.YES}
-                icon={<Icon href="icon-scissors-solid" />}
-                checked={animalSearchParams.sterilizations.has(
-                  AnimalSterilization.YES,
+              )}
+            </>
+          }
+        >
+          <Form.Fields>
+            <Form.Field>
+              <Checkbox
+                label="Numéro I-CAD manquant"
+                name={AnimalSearchParams.keys.identification}
+                value={AnimalIdentification.NO_ICAD_NUMBER}
+                checked={animalSearchParams.identification.has(
+                  AnimalIdentification.NO_ICAD_NUMBER,
                 )}
                 onChange={() => {}}
               />
+            </Form.Field>
 
-              <ToggleInput
-                type="checkbox"
-                label="Non"
-                name={AnimalSearchParams.keys.sterilizations}
-                value={AnimalSterilization.NO}
-                icon={<Icon href="icon-scissors-solid" />}
-                checked={animalSearchParams.sterilizations.has(
-                  AnimalSterilization.NO,
-                )}
-                onChange={() => {}}
+            <Form.Field>
+              <Form.Label htmlFor={AnimalSearchParams.keys.iCadNumber}>
+                Numéro I-CAD
+              </Form.Label>
+
+              <ControlledInput
+                name={AnimalSearchParams.keys.iCadNumber}
+                value={animalSearchParams.iCadNumber ?? ""}
+                rightAdornment={
+                  animalSearchParams.iCadNumber != null ? (
+                    <ControlledInput.ActionAdornment
+                      onClick={() => {
+                        setSearchParams((searchParams) => {
+                          return AnimalSearchParams.set(
+                            searchParams,
+                            (animalSearchParams) => ({
+                              ...animalSearchParams,
+                              iCadNumber: undefined,
+                            }),
+                          )
+                        })
+                      }}
+                    >
+                      <Icon href="icon-x-mark-solid" />
+                    </ControlledInput.ActionAdornment>
+                  ) : null
+                }
               />
-
-              <ToggleInput
-                type="checkbox"
-                label="À prévoir"
-                name={AnimalSearchParams.keys.sterilizations}
-                value={AnimalSterilization.TO_PLAN}
-                icon={<Icon href="icon-scissors-solid" />}
-                checked={animalSearchParams.sterilizations.has(
-                  AnimalSterilization.TO_PLAN,
-                )}
-                onChange={() => {}}
-              />
-
-              <ToggleInput
-                type="checkbox"
-                label="Non, et ne le sera pas"
-                name={AnimalSearchParams.keys.sterilizations}
-                value={AnimalSterilization.NOT_MANDATORY}
-                icon={<Icon href="icon-scissors-solid" />}
-                checked={animalSearchParams.sterilizations.has(
-                  AnimalSterilization.NOT_MANDATORY,
-                )}
-                onChange={() => {}}
-              />
-            </ToggleInputList>
-          </Filters.Filter>
-        ) : null}
-
-        {isCurrentUserAnimalAdmin ? (
-          <Filters.Filter
-            value={AnimalSearchParams.keys.vaccinations}
-            label="Prochaine vaccination"
-            count={
-              animalSearchParams.vaccinations.size +
-              (animalSearchParams.nextVaccinationDateStart == null ? 0 : 1) +
-              (animalSearchParams.nextVaccinationDateEnd == null ? 0 : 1)
-            }
-            hiddenContent={
-              <>
-                {Array.from(animalSearchParams.vaccinations).map(
-                  (vaccination) => (
-                    <input
-                      key={vaccination}
-                      type="hidden"
-                      name={AnimalSearchParams.keys.vaccinations}
-                      value={vaccination}
-                    />
-                  ),
-                )}
-                {animalSearchParams.nextVaccinationDateStart == null ? null : (
-                  <input
-                    type="hidden"
-                    name={AnimalSearchParams.keys.nextVaccinationDateStart}
-                    value={toIsoDateValue(
-                      animalSearchParams.nextVaccinationDateStart,
-                    )}
-                  />
-                )}
-                {animalSearchParams.nextVaccinationDateEnd == null ? null : (
-                  <input
-                    type="hidden"
-                    name={AnimalSearchParams.keys.nextVaccinationDateEnd}
-                    value={toIsoDateValue(
-                      animalSearchParams.nextVaccinationDateEnd,
-                    )}
-                  />
-                )}
-              </>
-            }
-          >
-            <Form.Fields>
-              <Form.Field>
-                <ToggleInputList>
-                  <ToggleInput
-                    type="checkbox"
-                    label="Aucune prévue"
-                    name={AnimalSearchParams.keys.vaccinations}
-                    value={AnimalVaccination.NONE_PLANNED}
-                    icon={<Icon href="icon-syringe-solid" />}
-                    checked={animalSearchParams.vaccinations.has(
-                      AnimalVaccination.NONE_PLANNED,
-                    )}
-                    onChange={() => {}}
-                  />
-
-                  <ToggleInput
-                    type="checkbox"
-                    label="Ne sera pas vacciné"
-                    name={AnimalSearchParams.keys.vaccinations}
-                    value={AnimalVaccination.NOT_MANDATORY}
-                    icon={<Icon href="icon-syringe-solid" />}
-                    checked={animalSearchParams.vaccinations.has(
-                      AnimalVaccination.NOT_MANDATORY,
-                    )}
-                    onChange={() => {}}
-                  />
-                </ToggleInputList>
-              </Form.Field>
-
-              <Form.Field>
-                <Form.Label
-                  htmlFor={AnimalSearchParams.keys.nextVaccinationDateStart}
-                >
-                  Après le et incluant
-                </Form.Label>
-
-                <ControlledInput
-                  type="date"
-                  id={AnimalSearchParams.keys.nextVaccinationDateStart}
-                  name={AnimalSearchParams.keys.nextVaccinationDateStart}
-                  value={toIsoDateValue(
-                    animalSearchParams.nextVaccinationDateStart,
-                  )}
-                  leftAdornment={
-                    <ControlledInput.Adornment>
-                      <Icon href="icon-calendar-days-solid" />
-                    </ControlledInput.Adornment>
-                  }
-                  rightAdornment={
-                    animalSearchParams.nextVaccinationDateStart != null ? (
-                      <ControlledInput.ActionAdornment
-                        onClick={() => {
-                          setSearchParams((searchParams) => {
-                            return AnimalSearchParams.set(
-                              searchParams,
-                              (animalSearchParams) => ({
-                                ...animalSearchParams,
-                                nextVaccinationDateStart: undefined,
-                              }),
-                            )
-                          })
-                        }}
-                      >
-                        <Icon href="icon-x-mark-solid" />
-                      </ControlledInput.ActionAdornment>
-                    ) : null
-                  }
-                />
-              </Form.Field>
-
-              <Form.Field>
-                <Form.Label
-                  htmlFor={AnimalSearchParams.keys.nextVaccinationDateEnd}
-                >
-                  Avant le et incluant
-                </Form.Label>
-
-                <ControlledInput
-                  type="date"
-                  id={AnimalSearchParams.keys.nextVaccinationDateEnd}
-                  name={AnimalSearchParams.keys.nextVaccinationDateEnd}
-                  value={toIsoDateValue(
-                    animalSearchParams.nextVaccinationDateEnd,
-                  )}
-                  leftAdornment={
-                    <ControlledInput.Adornment>
-                      <Icon href="icon-calendar-days-solid" />
-                    </ControlledInput.Adornment>
-                  }
-                  rightAdornment={
-                    animalSearchParams.nextVaccinationDateEnd != null ? (
-                      <ControlledInput.ActionAdornment
-                        onClick={() => {
-                          setSearchParams((searchParams) => {
-                            return AnimalSearchParams.set(
-                              new URLSearchParams(searchParams),
-                              (animalSearchParams) => ({
-                                ...animalSearchParams,
-                                nextVaccinationDateEnd: undefined,
-                              }),
-                            )
-                          })
-                        }}
-                      >
-                        <Icon href="icon-x-mark-solid" />
-                      </ControlledInput.ActionAdornment>
-                    ) : null
-                  }
-                />
-              </Form.Field>
-            </Form.Fields>
-          </Filters.Filter>
-        ) : null}
-
-        <ScreeningAndDiagnosisFilter currentUser={currentUser} />
+            </Form.Field>
+          </Form.Fields>
+        </Filters.Filter>
 
         {tab === AnimalTab.ALL ? (
           <Filters.Filter
@@ -923,73 +704,87 @@ export function AnimalFilters({
           </Filters.Filter>
         ) : null}
 
-        {fosterFamilies.length > 0 ? (
+        {fosterFamilies.length > 0 || canFilterManagers ? (
           <Filters.Filter
             value={AnimalSearchParams.keys.fosterFamiliesId}
-            label="Familles d’accueil"
-            count={animalSearchParams.fosterFamiliesId.size}
-            hiddenContent={Array.from(animalSearchParams.fosterFamiliesId).map(
-              (fosterFamilyId) => (
-                <input
-                  key={fosterFamilyId}
-                  type="hidden"
-                  name={AnimalSearchParams.keys.fosterFamiliesId}
-                  value={fosterFamilyId}
-                />
-              ),
-            )}
+            label={getFamilyAndManagerLabel({
+              hasFosterFamilies: fosterFamilies.length > 0,
+              hasManagers: canFilterManagers,
+            })}
+            count={
+              animalSearchParams.fosterFamiliesId.size +
+              animalSearchParams.managersId.size
+            }
+            hiddenContent={
+              <>
+                {Array.from(animalSearchParams.fosterFamiliesId).map(
+                  (fosterFamilyId) => (
+                    <input
+                      key={fosterFamilyId}
+                      type="hidden"
+                      name={AnimalSearchParams.keys.fosterFamiliesId}
+                      value={fosterFamilyId}
+                    />
+                  ),
+                )}
+                {Array.from(animalSearchParams.managersId).map((managerId) => (
+                  <input
+                    key={managerId}
+                    type="hidden"
+                    name={AnimalSearchParams.keys.managersId}
+                    value={managerId}
+                  />
+                ))}
+              </>
+            }
           >
-            <ToggleInputList>
-              {fosterFamilies.map((fosterFamily) => (
-                <ToggleInput
-                  key={fosterFamily.id}
-                  type="checkbox"
-                  label={fosterFamily.displayName}
-                  name={AnimalSearchParams.keys.fosterFamiliesId}
-                  value={fosterFamily.id}
-                  icon={
-                    <FosterFamilyAvatar fosterFamily={fosterFamily} size="sm" />
-                  }
-                  checked={animalSearchParams.fosterFamiliesId.has(
-                    fosterFamily.id,
-                  )}
-                  onChange={() => {}}
-                />
-              ))}
-            </ToggleInputList>
-          </Filters.Filter>
-        ) : null}
-
-        {tab !== AnimalTab.MINE ? (
-          <Filters.Filter
-            value={AnimalSearchParams.keys.managersId}
-            label="Responsables"
-            count={animalSearchParams.managersId.size}
-            hiddenContent={Array.from(animalSearchParams.managersId).map(
-              (managerId) => (
-                <input
-                  key={managerId}
-                  type="hidden"
-                  name={AnimalSearchParams.keys.managersId}
-                  value={managerId}
-                />
-              ),
-            )}
-          >
-            <ToggleInputList>
-              {managers.map((manager) => (
-                <ToggleInput
-                  key={manager.id}
-                  type="checkbox"
-                  label={manager.displayName}
-                  name={AnimalSearchParams.keys.managersId}
-                  value={manager.id}
-                  icon={<UserAvatar user={manager} size="sm" />}
-                  checked={animalSearchParams.managersId.has(manager.id)}
-                  onChange={() => {}}
-                />
-              ))}
-            </ToggleInputList>
+            <Form.Fields>
+              {fosterFamilies.length > 0 ? (
+                <Form.Field>
+                  <Form.Label>Famille d’accueil</Form.Label>
+                  <ToggleInputList>
+                    {fosterFamilies.map((fosterFamily) => (
+                      <ToggleInput
+                        key={fosterFamily.id}
+                        type="checkbox"
+                        label={fosterFamily.displayName}
+                        name={AnimalSearchParams.keys.fosterFamiliesId}
+                        value={fosterFamily.id}
+                        icon={
+                          <FosterFamilyAvatar
+                            fosterFamily={fosterFamily}
+                            size="sm"
+                          />
+                        }
+                        checked={animalSearchParams.fosterFamiliesId.has(
+                          fosterFamily.id,
+                        )}
+                        onChange={() => {}}
+                      />
+                    ))}
+                  </ToggleInputList>
+                </Form.Field>
+              ) : null}
+              {canFilterManagers ? (
+                <Form.Field>
+                  <Form.Label>Gestionnaire</Form.Label>
+                  <ToggleInputList>
+                    {managers.map((manager) => (
+                      <ToggleInput
+                        key={manager.id}
+                        type="checkbox"
+                        label={manager.displayName}
+                        name={AnimalSearchParams.keys.managersId}
+                        value={manager.id}
+                        icon={<UserAvatar user={manager} size="sm" />}
+                        checked={animalSearchParams.managersId.has(manager.id)}
+                        onChange={() => {}}
+                      />
+                    ))}
+                  </ToggleInputList>
+                </Form.Field>
+              ) : null}
+            </Form.Fields>
           </Filters.Filter>
         ) : null}
 
@@ -1036,12 +831,26 @@ export function AnimalFilters({
   )
 }
 
-function ScreeningAndDiagnosisFilter({
+function getFamilyAndManagerLabel({
+  hasFosterFamilies,
+  hasManagers,
+}: {
+  hasFosterFamilies: boolean
+  hasManagers: boolean
+}) {
+  if (hasFosterFamilies && hasManagers) {
+    return "Famille d’accueil et gestionnaire"
+  }
+
+  return hasFosterFamilies ? "Famille d’accueil" : "Gestionnaire"
+}
+
+function HealthFilter({
   currentUser,
 }: {
   currentUser: Pick<User, "groups" | "id">
 }) {
-  const [searchParams] = useOptimisticSearchParams()
+  const [searchParams, setSearchParams] = useOptimisticSearchParams()
   const animalSearchParams = AnimalSearchParams.parse(searchParams)
 
   const isCurrentUserAnimalAdmin = hasGroups(currentUser, [
@@ -1053,14 +862,52 @@ function ScreeningAndDiagnosisFilter({
   return (
     <Filters.Filter
       value={AnimalSearchParams.keys.fivResults}
-      label="Dépistage et Diagnose"
+      label="Santé"
       count={
+        animalSearchParams.sterilizations.size +
+        animalSearchParams.vaccinations.size +
+        (animalSearchParams.nextVaccinationDateStart == null ? 0 : 1) +
+        (animalSearchParams.nextVaccinationDateEnd == null ? 0 : 1) +
         animalSearchParams.fivResults.size +
         animalSearchParams.felvResults.size +
         animalSearchParams.diagnosis.size
       }
       hiddenContent={
         <>
+          {Array.from(animalSearchParams.sterilizations).map((isSterilized) => (
+            <input
+              key={isSterilized}
+              type="hidden"
+              name={AnimalSearchParams.keys.sterilizations}
+              value={isSterilized}
+            />
+          ))}
+
+          {Array.from(animalSearchParams.vaccinations).map((vaccination) => (
+            <input
+              key={vaccination}
+              type="hidden"
+              name={AnimalSearchParams.keys.vaccinations}
+              value={vaccination}
+            />
+          ))}
+          {animalSearchParams.nextVaccinationDateStart == null ? null : (
+            <input
+              type="hidden"
+              name={AnimalSearchParams.keys.nextVaccinationDateStart}
+              value={toIsoDateValue(
+                animalSearchParams.nextVaccinationDateStart,
+              )}
+            />
+          )}
+          {animalSearchParams.nextVaccinationDateEnd == null ? null : (
+            <input
+              type="hidden"
+              name={AnimalSearchParams.keys.nextVaccinationDateEnd}
+              value={toIsoDateValue(animalSearchParams.nextVaccinationDateEnd)}
+            />
+          )}
+
           {Array.from(animalSearchParams.fivResults).map((result) => (
             <input
               key={result}
@@ -1091,6 +938,174 @@ function ScreeningAndDiagnosisFilter({
       }
     >
       <Form.Fields>
+        {isCurrentUserAnimalAdmin ? (
+          <>
+            <Form.Field>
+              <Form.Label>Stérilisé</Form.Label>
+              <ToggleInputList>
+                <ToggleInput
+                  type="checkbox"
+                  label="Oui"
+                  name={AnimalSearchParams.keys.sterilizations}
+                  value={AnimalSterilization.YES}
+                  icon={<Icon href="icon-scissors-solid" />}
+                  checked={animalSearchParams.sterilizations.has(
+                    AnimalSterilization.YES,
+                  )}
+                  onChange={() => {}}
+                />
+
+                <ToggleInput
+                  type="checkbox"
+                  label="Non"
+                  name={AnimalSearchParams.keys.sterilizations}
+                  value={AnimalSterilization.NO}
+                  icon={<Icon href="icon-scissors-solid" />}
+                  checked={animalSearchParams.sterilizations.has(
+                    AnimalSterilization.NO,
+                  )}
+                  onChange={() => {}}
+                />
+
+                <ToggleInput
+                  type="checkbox"
+                  label="À prévoir"
+                  name={AnimalSearchParams.keys.sterilizations}
+                  value={AnimalSterilization.TO_PLAN}
+                  icon={<Icon href="icon-scissors-solid" />}
+                  checked={animalSearchParams.sterilizations.has(
+                    AnimalSterilization.TO_PLAN,
+                  )}
+                  onChange={() => {}}
+                />
+
+                <ToggleInput
+                  type="checkbox"
+                  label="Non, et ne le sera pas"
+                  name={AnimalSearchParams.keys.sterilizations}
+                  value={AnimalSterilization.NOT_MANDATORY}
+                  icon={<Icon href="icon-scissors-solid" />}
+                  checked={animalSearchParams.sterilizations.has(
+                    AnimalSterilization.NOT_MANDATORY,
+                  )}
+                  onChange={() => {}}
+                />
+              </ToggleInputList>
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label>Prochaine vaccination</Form.Label>
+              <ToggleInputList>
+                <ToggleInput
+                  type="checkbox"
+                  label="Aucune prévue"
+                  name={AnimalSearchParams.keys.vaccinations}
+                  value={AnimalVaccination.NONE_PLANNED}
+                  icon={<Icon href="icon-syringe-solid" />}
+                  checked={animalSearchParams.vaccinations.has(
+                    AnimalVaccination.NONE_PLANNED,
+                  )}
+                  onChange={() => {}}
+                />
+
+                <ToggleInput
+                  type="checkbox"
+                  label="Ne sera pas vacciné"
+                  name={AnimalSearchParams.keys.vaccinations}
+                  value={AnimalVaccination.NOT_MANDATORY}
+                  icon={<Icon href="icon-syringe-solid" />}
+                  checked={animalSearchParams.vaccinations.has(
+                    AnimalVaccination.NOT_MANDATORY,
+                  )}
+                  onChange={() => {}}
+                />
+              </ToggleInputList>
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label
+                htmlFor={AnimalSearchParams.keys.nextVaccinationDateStart}
+              >
+                Prochaine vaccination après le et incluant
+              </Form.Label>
+
+              <ControlledInput
+                type="date"
+                id={AnimalSearchParams.keys.nextVaccinationDateStart}
+                name={AnimalSearchParams.keys.nextVaccinationDateStart}
+                value={toIsoDateValue(
+                  animalSearchParams.nextVaccinationDateStart,
+                )}
+                leftAdornment={
+                  <ControlledInput.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </ControlledInput.Adornment>
+                }
+                rightAdornment={
+                  animalSearchParams.nextVaccinationDateStart != null ? (
+                    <ControlledInput.ActionAdornment
+                      onClick={() => {
+                        setSearchParams((searchParams) => {
+                          return AnimalSearchParams.set(
+                            searchParams,
+                            (animalSearchParams) => ({
+                              ...animalSearchParams,
+                              nextVaccinationDateStart: undefined,
+                            }),
+                          )
+                        })
+                      }}
+                    >
+                      <Icon href="icon-x-mark-solid" />
+                    </ControlledInput.ActionAdornment>
+                  ) : null
+                }
+              />
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label
+                htmlFor={AnimalSearchParams.keys.nextVaccinationDateEnd}
+              >
+                Prochaine vaccination avant le et incluant
+              </Form.Label>
+
+              <ControlledInput
+                type="date"
+                id={AnimalSearchParams.keys.nextVaccinationDateEnd}
+                name={AnimalSearchParams.keys.nextVaccinationDateEnd}
+                value={toIsoDateValue(
+                  animalSearchParams.nextVaccinationDateEnd,
+                )}
+                leftAdornment={
+                  <ControlledInput.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </ControlledInput.Adornment>
+                }
+                rightAdornment={
+                  animalSearchParams.nextVaccinationDateEnd != null ? (
+                    <ControlledInput.ActionAdornment
+                      onClick={() => {
+                        setSearchParams((searchParams) => {
+                          return AnimalSearchParams.set(
+                            new URLSearchParams(searchParams),
+                            (animalSearchParams) => ({
+                              ...animalSearchParams,
+                              nextVaccinationDateEnd: undefined,
+                            }),
+                          )
+                        })
+                      }}
+                    >
+                      <Icon href="icon-x-mark-solid" />
+                    </ControlledInput.ActionAdornment>
+                  ) : null
+                }
+              />
+            </Form.Field>
+          </>
+        ) : null}
+
         <Form.Field>
           <Form.Label>FIV</Form.Label>
 

@@ -15,12 +15,12 @@ import { getSpeciesLabels } from "#i/animals/species.js"
 import { StatusBadge } from "#i/animals/status.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
-import { Chip } from "#i/core/data-display/chip.js"
 import type { DynamicImageProps } from "#i/core/data-display/image.js"
 import { DynamicImage } from "#i/core/data-display/image.js"
 import type { SuggestionItemProps } from "#i/core/form-elements/resource-input.js"
 import { SuggestionItem } from "#i/core/form-elements/resource-input.js"
 import { Routes } from "#i/core/navigation.js"
+import type { IconName } from "#i/generated/icon.js"
 import { Icon } from "#i/generated/icon.js"
 
 export function AnimalItem({
@@ -59,7 +59,7 @@ export function AnimalItem({
   listSearch?: BaseLinkProps["listSearch"]
   className?: string
 }) {
-  let vaccinationChip: React.ReactNode
+  let vaccinationBadge: React.ReactNode
 
   if (animal.nextVaccinationDate != null) {
     const state = getNextVaccinationState(
@@ -69,10 +69,9 @@ export function AnimalItem({
 
     switch (state) {
       case "past": {
-        vaccinationChip = (
-          <Chip
-            variant="primary"
-            color="red"
+        vaccinationBadge = (
+          <HealthBadge
+            isUrgent
             icon="icon-syringe-solid"
             title="Date de vaccination passée"
           />
@@ -82,13 +81,8 @@ export function AnimalItem({
       }
 
       case "up-comming": {
-        vaccinationChip = (
-          <Chip
-            variant="primary"
-            color="orange"
-            icon="icon-syringe-solid"
-            title="Vaccination prévue"
-          />
+        vaccinationBadge = (
+          <HealthBadge icon="icon-syringe-solid" title="Vaccination prévue" />
         )
         break
       }
@@ -101,7 +95,7 @@ export function AnimalItem({
       listSearch={listSearch}
       className={cn(
         className,
-        "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
+        "flex flex-col gap-1 rounded-4 bg-fond-blanc p-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring",
       )}
     >
       <span className="relative flex flex-col">
@@ -115,25 +109,24 @@ export function AnimalItem({
           className="w-full flex-none rounded-3"
         />
 
-        <span className="absolute bottom-0 left-0 flex w-full flex-wrap items-end justify-end gap-1 p-1">
-          <span className="mr-auto flex gap-1">
-            {vaccinationChip}
+        <span className="absolute top-0 left-0 flex gap-1 p-1.75">
+          {hasUpCommingSterilisation(animal) ? (
+            <HealthBadge
+              icon="icon-scissors-solid"
+              title="Stérilisation à prévoir"
+            />
+          ) : null}
 
-            {hasUpCommingSterilisation(animal) ? (
-              <Chip
-                variant="primary"
-                color="orange"
-                icon="icon-scissors-solid"
-                title="Stérilisation à prévoir"
-              />
-            ) : null}
-          </span>
-
-          <StatusBadge status={animal.status} />
+          {vaccinationBadge}
         </span>
+
+        <StatusBadge
+          status={animal.status}
+          className="absolute right-1 bottom-1"
+        />
       </span>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-1">
         <p className="flex items-start gap-1">
           <span
             className={cn(
@@ -154,7 +147,7 @@ export function AnimalItem({
 
         {animal.fosterFamily != null ? (
           <p className="text-caption-default text-texte-secondaire">
-            {animal.fosterFamily.displayName} ({animal.fosterFamily.city})
+            {animal.fosterFamily.displayName}, {animal.fosterFamily.city}
           </p>
         ) : null}
 
@@ -165,6 +158,28 @@ export function AnimalItem({
         ) : null}
       </div>
     </BaseLink>
+  )
+}
+
+function HealthBadge({
+  icon,
+  isUrgent = false,
+  title,
+}: {
+  icon: IconName
+  isUrgent?: boolean
+  title: string
+}) {
+  return (
+    <span
+      title={title}
+      className={cn(
+        "flex size-6.5 items-center justify-center rounded-full bg-fond-blanc icon-4",
+        isUrgent ? "text-texte-danger" : "text-texte-alerte",
+      )}
+    >
+      <Icon href={icon} />
+    </span>
   )
 }
 
