@@ -142,12 +142,16 @@ export default function Route() {
               </ul>
             ) : (
               <SimpleEmpty
-                isCompact
-                icon="📰"
-                iconAlt="Journal"
-                title="Aucun article de presse"
-                message="Pour l’instant ;)"
                 titleElementType="h3"
+                title="Aucun article de presse"
+                message="Les articles qui parlent de l’association s’afficheront ici."
+                action={
+                  <Action asChild variant="secondary">
+                    <BaseLink to={Routes.pressArticles.add.toString()}>
+                      Ajouter un article
+                    </BaseLink>
+                  </Action>
+                }
               />
             )}
           </Card.Content>

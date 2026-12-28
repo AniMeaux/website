@@ -16,6 +16,7 @@ import { Settings } from "luxon"
 
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { useRouteHandles } from "#i/core/handles.js"
+import { NavigationLoader } from "#i/core/loaders/navigation-loader.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Color } from "#i/generated/theme.js"
 import appleTouchIcon from "#i/images/apple-touch-icon.png"
@@ -76,6 +77,7 @@ function App() {
 
   return (
     <Document>
+      <NavigationLoader />
       <Outlet />
 
       <GlobalClientEnv clientEnv={CLIENT_ENV} />

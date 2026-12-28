@@ -76,12 +76,10 @@ export function CardAnimalsToSterilize() {
         {animal.toSterilizeCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="✂️"
-            iconAlt="Ciseaux"
-            title="Aucun animal à stériliser"
-            message="À leur 6 mois, chiens et chats doivent être stérilisés."
-            titleElementType="h3"
             className="h-full"
+            titleElementType="h3"
+            title="Aucun animal à stériliser"
+            message="Chiens et chats doivent être stérilisés à 6 mois."
           />
         ) : (
           <ul className="grid grid-cols-1">

@@ -52,11 +52,16 @@ export function CardApplicationList() {
         ) : (
           <SimpleEmpty
             isCompact
-            icon="📝"
-            iconAlt="Memo"
-            title="Aucune candidature"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune candidature"
+            message="Les candidatures avec cette taille de stand s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.applications.toString()}>
+                  Voir les candidatures
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>

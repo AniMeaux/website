@@ -25,7 +25,7 @@ import type {
 import { BaseImage, createCloudinaryUrl } from "#i/core/data-display/image.js"
 import { db } from "#i/core/db.server.js"
 import type { RouteHandle } from "#i/core/handles.js"
-import { Spinner } from "#i/core/loaders/spinner.js"
+import { Pollen } from "#i/core/illustrations/pollen.js"
 import { useCurrentUserForMonitoring } from "#i/core/monitoring.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
@@ -111,7 +111,13 @@ export default function Route() {
           <PageSection>
             <CardList>
               <li>
-                <Spinner className="icon-10" />
+                <div
+                  role="status"
+                  className="flex flex-col items-center gap-2 text-body-emphasis"
+                >
+                  <Pollen isFlying className="h-27.5" />
+                  Chargement…
+                </div>
               </li>
             </CardList>
           </PageSection>

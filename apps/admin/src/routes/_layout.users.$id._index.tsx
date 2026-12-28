@@ -417,13 +417,11 @@ function ManagedAnimalsCard() {
         {managedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🦤"
-            iconAlt="Dodo bird"
             title="Aucun animal à sa charge"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux que cette personne gère s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}
@@ -433,6 +431,15 @@ function ManagedAnimalsCard() {
                   peuvent avoir des animaux à leur charge.
                 </>
               )
+            }
+            action={
+              isManager ? (
+                <Action asChild variant="secondary">
+                  <BaseLink to={Routes.animals.toString()}>
+                    Voir les animaux
+                  </BaseLink>
+                </Action>
+              ) : null
             }
           />
         ) : (
@@ -493,13 +500,11 @@ function NonActiveManagedAnimalsCard() {
         {nonActiveManagedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📭"
-            iconAlt="Boîte aux lettres ouverte avec drapeau abaissé"
             title="Aucun animal géré et sorti"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux gérés puis sortis s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}

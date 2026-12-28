@@ -212,10 +212,10 @@ function ManagedAnimalsCard() {
       <Card.Header>
         <Card.Title>
           {managedAnimalCount === 0
-            ? "À votre charge"
+            ? "À ta charge"
             : managedAnimalCount > 1
-              ? `${managedAnimalCount} animaux à votre charge`
-              : "1 animal à votre charge"}
+              ? `${managedAnimalCount} animaux à ta charge`
+              : "1 animal à ta charge"}
         </Card.Title>
 
         {managedAnimalCount > 0 ? (
@@ -239,13 +239,11 @@ function ManagedAnimalsCard() {
         {managedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🦤"
-            iconAlt="Dodo bird"
-            title="Aucun animal à votre charge"
+            title="Aucun animal à ta charge"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux que tu gères s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}
@@ -255,6 +253,15 @@ function ManagedAnimalsCard() {
                   peuvent avoir des animaux à leur charge.
                 </>
               )
+            }
+            action={
+              isManager ? (
+                <Action asChild variant="secondary">
+                  <BaseLink to={Routes.animals.toString()}>
+                    Voir les animaux
+                  </BaseLink>
+                </Action>
+              ) : null
             }
           />
         ) : (
@@ -315,13 +322,11 @@ function NonActiveManagedAnimalsCard() {
         {nonActiveManagedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📭"
-            iconAlt="Boîte aux lettres ouverte avec drapeau abaissé"
             title="Aucun animal géré et sorti"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux gérés puis sortis s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}

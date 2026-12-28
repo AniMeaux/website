@@ -27,11 +27,10 @@ export function CardStandSizeBooking() {
         {show.standSizes.length === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📐"
-            iconAlt="Équerre"
-            title="Aucune taille de stand"
+            isPollenHidden
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune taille de stand"
+            message="Le remplissage des stands s’affichera ici."
           />
         ) : (
           <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
