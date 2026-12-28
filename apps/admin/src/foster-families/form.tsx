@@ -636,6 +636,7 @@ export function FosterFamilyForm({
           <MultipleChoicesField
             label="Caractères acceptés"
             getIcon={(temperament) => TEMPERAMENT_TO_HOST_ICON[temperament]}
+            className="[--choice-min-width:10rem]"
             name={ActionFormData.keys.temperamentsToHost}
             values={SORTED_TEMPERAMENTS_TO_HOST}
             translation={TEMPERAMENT_TO_HOST_TRANSLATION}

@@ -32,6 +32,7 @@ export const SORTED_TEMPERAMENTS_TO_HOST = [
   FosterFamilyTemperament.FEARFUL,
   FosterFamilyTemperament.RUNAWAY,
   FosterFamilyTemperament.AGGRESSIVE,
+  FosterFamilyTemperament.DESTRUCTIVE,
   FosterFamilyTemperament.FERAL,
   FosterFamilyTemperament.CATEGORIZED_DOG,
 ]
@@ -42,6 +43,7 @@ export const TEMPERAMENT_TO_HOST_TRANSLATION: Record<
 > = {
   [FosterFamilyTemperament.AGGRESSIVE]: "Agressif",
   [FosterFamilyTemperament.CATEGORIZED_DOG]: "Chien catégorisé",
+  [FosterFamilyTemperament.DESTRUCTIVE]: "Destructeur",
   [FosterFamilyTemperament.FEARFUL]: "Craintif",
   [FosterFamilyTemperament.FERAL]: "Sauvage",
   [FosterFamilyTemperament.RUNAWAY]: "Fugueur",
@@ -90,6 +92,7 @@ export const TEMPERAMENT_TO_HOST_ICON: Record<
 > = {
   [FosterFamilyTemperament.AGGRESSIVE]: "icon-bolt-solid",
   [FosterFamilyTemperament.CATEGORIZED_DOG]: "icon-shield-dog-solid",
+  [FosterFamilyTemperament.DESTRUCTIVE]: "icon-bomb-solid",
   [FosterFamilyTemperament.FEARFUL]: "icon-face-frown-open-solid",
   [FosterFamilyTemperament.FERAL]: "icon-scratches-solid",
   [FosterFamilyTemperament.RUNAWAY]: "icon-person-running-solid",
