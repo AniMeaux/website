@@ -3,12 +3,7 @@ import invariant from "tiny-invariant"
 import type { AvatarColor } from "#i/core/data-display/avatar.js"
 import { simpleHash } from "#i/core/simple-hash.js"
 
-const COLORS = [
-  "blue-light",
-  "green-light",
-  "red-light",
-  "yellow-light",
-] satisfies AvatarColor[]
+const COLORS = ["blue", "green", "pink", "yellow"] satisfies AvatarColor[]
 
 export type InstanceColor = (typeof COLORS)[number]
 

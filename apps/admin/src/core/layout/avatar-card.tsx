@@ -49,15 +49,10 @@ AvatarCard.BackgroundColor = function AvatarCardBackgroundColor({
 
 const BACKGROUND_CLASS_NAME_BY_AVATAR_COLOR: Record<AvatarColor, string> = {
   blue: cn("bg-doux-bleu-tres-clair"),
-  "blue-light": cn("bg-doux-bleu-tres-clair"),
   gray: cn("bg-charte-creme"),
-  "gray-light": cn("bg-charte-creme"),
   green: cn("bg-doux-vert"),
-  "green-light": cn("bg-doux-vert"),
-  red: cn("bg-doux-rouge"),
-  "red-light": cn("bg-doux-rouge"),
+  pink: cn("bg-doux-rose"),
   yellow: cn("bg-doux-jaune"),
-  "yellow-light": cn("bg-doux-jaune"),
 }
 
 AvatarCard.Content = function AvatarCardContent({

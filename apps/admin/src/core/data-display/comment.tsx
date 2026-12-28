@@ -18,7 +18,7 @@ export function Comment({
 
   return (
     <div className="grid grid-cols-auto-fr items-start gap-2">
-      <Avatar isRound size="md" color="yellow-light">
+      <Avatar isRound size="md" color="yellow">
         {author.name[0]?.toUpperCase()}
       </Avatar>
 

@@ -43,7 +43,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         actorId: true,
         user: { select: { id: true, displayName: true } },
         animal: { select: { name: true, alias: true, avatar: true } },
-        fosterFamily: { select: { displayName: true, availability: true } },
+        fosterFamily: { select: { displayName: true } },
       },
     }),
   })

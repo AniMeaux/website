@@ -107,7 +107,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
             },
           },
           select: {
-            availability: true,
             displayName: true,
             id: true,
           },

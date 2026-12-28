@@ -90,14 +90,7 @@ function ItemResource() {
 
   if (activity.fosterFamily != null) {
     return (
-      <SimpleItem
-        icon={
-          <FosterFamilyAvatar
-            size="sm"
-            availability={activity.fosterFamily.availability}
-          />
-        }
-      >
+      <SimpleItem icon={<FosterFamilyAvatar size="sm" />}>
         <ProseInlineAction asChild>
           <BaseLink
             to={Routes.fosterFamilies.id(activity.fosterFamily.id).toString()}

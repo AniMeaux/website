@@ -1,28 +1,24 @@
-import { FosterFamilyAvailability } from "@animeaux/prisma"
 import type { Except } from "type-fest"
 
 import type { AvatarColor } from "#i/core/data-display/avatar.js"
 import { Avatar } from "#i/core/data-display/avatar.js"
 import { Icon } from "#i/generated/icon.js"
 
-export function FosterFamilyAvatar({
-  availability,
-  ...props
-}: Except<React.ComponentPropsWithoutRef<typeof Avatar>, "color"> & {
-  availability: FosterFamilyAvailability
-}) {
+export function FosterFamilyAvatar(
+  props: Except<
+    React.ComponentPropsWithoutRef<typeof Avatar>,
+    "children" | "color"
+  >,
+) {
   return (
-    <Avatar {...props} color={AVATAR_COLOR_BY_AVAILABILITY[availability]}>
+    <Avatar {...props} color={FOSTER_FAMILY_AVATAR_COLOR}>
       <Icon href="icon-house-solid" />
     </Avatar>
   )
 }
 
-export const AVATAR_COLOR_BY_AVAILABILITY: Record<
-  FosterFamilyAvailability,
-  AvatarColor
-> = {
-  [FosterFamilyAvailability.AVAILABLE]: "green-light",
-  [FosterFamilyAvailability.UNAVAILABLE]: "red-light",
-  [FosterFamilyAvailability.UNKNOWN]: "gray-light",
-}
+/**
+ * Same colour for every foster family, and not one used by their statuses:
+ * the availability is only told by `FosterFamilyStatus`.
+ */
+export const FOSTER_FAMILY_AVATAR_COLOR: AvatarColor = "blue"

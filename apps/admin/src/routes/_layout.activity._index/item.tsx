@@ -62,10 +62,7 @@ export function ActivityItem({
         </span>
       ) : activity.fosterFamily != null ? (
         <span className="grid grid-cols-auto-auto items-center justify-start gap-2">
-          <FosterFamilyAvatar
-            size="sm"
-            availability={activity.fosterFamily.availability}
-          />
+          <FosterFamilyAvatar size="sm" />
 
           {activity.fosterFamily.displayName}
         </span>

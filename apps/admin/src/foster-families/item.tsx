@@ -1,8 +1,9 @@
 import { getShortLocation } from "@animeaux/core"
-import type { FosterFamilyAvailability } from "@animeaux/prisma"
+import type { FosterFamily } from "@animeaux/prisma"
 import { forwardRef } from "react"
 
 import { SuggestionItem } from "#i/core/form-elements/resource-input.js"
+import { FosterFamilyStatus } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 
 export const FosterFamilySuggestionItem = forwardRef<
@@ -11,27 +12,29 @@ export const FosterFamilySuggestionItem = forwardRef<
     React.ComponentPropsWithoutRef<typeof SuggestionItem>,
     "leftAdornment" | "label" | "secondaryLabel"
   > & {
-    fosterFamily: {
-      id: string
-      displayName: string
-      availability: FosterFamilyAvailability
-      city: string
-      zipCode: string
-    }
+    fosterFamily: Pick<
+      FosterFamily,
+      | "availability"
+      | "city"
+      | "displayName"
+      | "isArchived"
+      | "isBanned"
+      | "zipCode"
+    >
   }
 >(function FosterFamilySuggestionItem({ fosterFamily, ...rest }, ref) {
   return (
     <SuggestionItem
       {...rest}
       ref={ref}
-      leftAdornment={
-        <FosterFamilyAvatar
-          size="sm"
-          availability={fosterFamily.availability}
-        />
-      }
+      leftAdornment={<FosterFamilyAvatar size="sm" />}
       label={fosterFamily.displayName}
-      secondaryLabel={getShortLocation(fosterFamily)}
+      secondaryLabel={
+        <>
+          {getShortLocation(fosterFamily)}{" "}
+          <FosterFamilyStatus fosterFamily={fosterFamily} className="ml-1" />
+        </>
+      }
     />
   )
 })

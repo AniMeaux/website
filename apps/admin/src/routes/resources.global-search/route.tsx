@@ -99,6 +99,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
             availability: true,
             city: true,
             displayName: true,
+            isArchived: true,
+            isBanned: true,
             zipCode: true,
           },
           take: MAX_HIT_COUNT,

@@ -5,17 +5,8 @@ import type { Merge } from "type-fest"
 
 export type AvatarSize = "sm" | "base" | "md" | "lg"
 
-export type AvatarColor =
-  | "blue"
-  | "blue-light"
-  | "gray"
-  | "gray-light"
-  | "green"
-  | "green-light"
-  | "red"
-  | "red-light"
-  | "yellow"
-  | "yellow-light"
+/** Decorative colours only: they must never carry a meaning. */
+export type AvatarColor = "blue" | "gray" | "green" | "pink" | "yellow"
 
 export const Avatar = forwardRef<
   React.ComponentRef<typeof Primitive.span>,
@@ -58,14 +49,9 @@ const RADIUS_CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
 }
 
 const CLASS_NAME_BY_COLOR: Record<AvatarColor, string> = {
-  blue: cn("bg-graphique-bleu text-fond-blanc"),
-  "blue-light": cn("bg-doux-bleu text-texte-lien"),
-  gray: cn("bg-charte-marine text-fond-blanc"),
-  "gray-light": cn("bg-charte-creme text-charte-marine"),
-  green: cn("bg-texte-succes text-fond-blanc"),
-  "green-light": cn("bg-doux-vert text-texte-succes"),
-  red: cn("bg-texte-danger text-fond-blanc"),
-  "red-light": cn("bg-doux-rouge text-texte-danger"),
-  yellow: cn("bg-charte-jaune text-charte-marine"),
-  "yellow-light": cn("bg-doux-jaune text-texte-alerte"),
+  blue: cn("bg-doux-bleu text-charte-marine"),
+  gray: cn("bg-charte-creme text-charte-marine"),
+  green: cn("bg-doux-vert text-charte-marine"),
+  pink: cn("bg-doux-rose text-charte-marine"),
+  yellow: cn("bg-doux-jaune text-charte-marine"),
 }

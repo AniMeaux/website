@@ -74,9 +74,7 @@ export function AnimalFilters({
 }: {
   currentUser: Pick<User, "groups" | "id">
   managers: Pick<User, "displayName" | "id">[]
-  fosterFamilies: SerializeFrom<
-    Pick<FosterFamily, "availability" | "displayName" | "id">
-  >[]
+  fosterFamilies: SerializeFrom<Pick<FosterFamily, "displayName" | "id">>[]
   possiblePickUpLocations: string[]
 }) {
   const [searchParams, setSearchParams] = useOptimisticSearchParams()
@@ -926,12 +924,7 @@ export function AnimalFilters({
                   label={fosterFamily.displayName}
                   name={AnimalSearchParams.keys.fosterFamiliesId}
                   value={fosterFamily.id}
-                  icon={
-                    <FosterFamilyAvatar
-                      size="sm"
-                      availability={fosterFamily.availability}
-                    />
-                  }
+                  icon={<FosterFamilyAvatar size="sm" />}
                   checked={animalSearchParams.fosterFamiliesId.has(
                     fosterFamily.id,
                   )}

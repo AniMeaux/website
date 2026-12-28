@@ -51,13 +51,26 @@ export function FosterFamilyStatus({
   }
 
   return (
-    <Status
-      color={AVAILABILITY_COLOR[fosterFamily.availability]}
+    <AvailabilityStatus
+      availability={fosterFamily.availability}
       className={className}
-    >
-      {fosterFamily.availability === FosterFamilyAvailability.UNKNOWN
+    />
+  )
+}
+
+/** Prefer `FosterFamilyStatus` when banned and archived can be displayed. */
+export function AvailabilityStatus({
+  availability,
+  className,
+}: {
+  availability: FosterFamilyAvailability
+  className?: string
+}) {
+  return (
+    <Status color={AVAILABILITY_COLOR[availability]} className={className}>
+      {availability === FosterFamilyAvailability.UNKNOWN
         ? "Disponibilité inconnue"
-        : AVAILABILITY_TRANSLATION[fosterFamily.availability]}
+        : AVAILABILITY_TRANSLATION[availability]}
     </Status>
   )
 }

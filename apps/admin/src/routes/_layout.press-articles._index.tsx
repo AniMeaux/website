@@ -198,7 +198,7 @@ function PressArticleItem({
           <BaseLink
             shouldOpenInNewTarget
             to={pressArticle.url}
-            className="rounded-1 text-body-emphasis wrap-anywhere group-hover/item:underline before:absolute before:inset-0 focus-visible:focus-ring"
+            className="rounded-1 text-body-emphasis wrap-anywhere decoration-texte-lien underline-offset-4 group-hover/item:underline before:absolute before:inset-0 focus-visible:focus-ring"
           >
             {pressArticle.title}
           </BaseLink>

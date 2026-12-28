@@ -29,7 +29,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         select: { id: true, name: true, alias: true, avatar: true },
       },
       fosterFamily: {
-        select: { id: true, displayName: true, availability: true },
+        select: { id: true, displayName: true },
       },
 
       actorType: true,
