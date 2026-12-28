@@ -34,6 +34,9 @@ export const SORTED_TEMPERAMENTS_TO_HOST = [
   FosterFamilyTemperament.AGGRESSIVE,
   FosterFamilyTemperament.DESTRUCTIVE,
   FosterFamilyTemperament.FERAL,
+  FosterFamilyTemperament.NOT_HOUSE_TRAINED,
+  FosterFamilyTemperament.NOISY,
+  FosterFamilyTemperament.SEPARATION_ANXIETY,
   FosterFamilyTemperament.CATEGORIZED_DOG,
 ]
 
@@ -46,7 +49,10 @@ export const TEMPERAMENT_TO_HOST_TRANSLATION: Record<
   [FosterFamilyTemperament.DESTRUCTIVE]: "Destructeur",
   [FosterFamilyTemperament.FEARFUL]: "Craintif",
   [FosterFamilyTemperament.FERAL]: "Sauvage",
+  [FosterFamilyTemperament.NOISY]: "Bruyant",
+  [FosterFamilyTemperament.NOT_HOUSE_TRAINED]: "Malpropre",
   [FosterFamilyTemperament.RUNAWAY]: "Fugueur",
+  [FosterFamilyTemperament.SEPARATION_ANXIETY]: "Supporte mal la solitude",
 }
 
 export const SORTED_CARE_TO_PROVIDE = [
@@ -95,7 +101,10 @@ export const TEMPERAMENT_TO_HOST_ICON: Record<
   [FosterFamilyTemperament.DESTRUCTIVE]: "icon-bomb-solid",
   [FosterFamilyTemperament.FEARFUL]: "icon-face-frown-open-solid",
   [FosterFamilyTemperament.FERAL]: "icon-scratches-solid",
+  [FosterFamilyTemperament.NOISY]: "icon-volume-high-solid",
+  [FosterFamilyTemperament.NOT_HOUSE_TRAINED]: "icon-toilet-solid",
   [FosterFamilyTemperament.RUNAWAY]: "icon-person-running-solid",
+  [FosterFamilyTemperament.SEPARATION_ANXIETY]: "icon-heart-crack-solid",
 }
 
 export const CARE_TO_PROVIDE_ICON: Record<FosterFamilyCare, IconName> = {
