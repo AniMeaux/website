@@ -19,7 +19,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
 import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError, ReferencedError } from "#i/core/errors.server.js"
 import { Card } from "#i/core/layout/card.js"
@@ -157,21 +157,16 @@ export default function Route() {
                   ))}
                 </ul>
               ) : (
-                <SimpleEmpty
-                  isCompact
-                  icon="🎨"
-                  iconAlt="Palette d’artiste"
+                <SearchEmpty
+                  isFiltered={!ColorSearchParams.isEmpty(searchParams)}
                   title="Aucune couleur trouvée"
-                  message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                  titleElementType="h3"
+                  message="Les couleurs s’afficheront ici."
                   action={
-                    !ColorSearchParams.isEmpty(searchParams) ? (
-                      <Action asChild variant="secondary">
-                        <BaseLink to={{ search: "" }}>
-                          Effacer les filtres
-                        </BaseLink>
-                      </Action>
-                    ) : null
+                    <Action asChild variant="secondary">
+                      <BaseLink to={Routes.colors.new.toString()}>
+                        Créer une couleur
+                      </BaseLink>
+                    </Action>
                   }
                 />
               )}

@@ -456,11 +456,16 @@ function FosterAnimalsCard() {
         {fosterAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🏡"
-            iconAlt="Maison avec jardin"
-            title="Aucun animal accueilli"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucun animal accueilli"
+            message="Les animaux placés dans cette famille s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.animals.toString()}>
+                  Voir les animaux
+                </BaseLink>
+              </Action>
+            }
           />
         ) : (
           <>

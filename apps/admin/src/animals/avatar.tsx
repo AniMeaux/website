@@ -38,6 +38,7 @@ export function AnimalAvatar({
 
 const SIZE_VALUE: Record<AvatarSize, string> = {
   sm: "20px",
+  base: "32px",
   md: "40px",
   lg: "80px",
 }
