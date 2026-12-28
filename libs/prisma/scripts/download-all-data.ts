@@ -43,6 +43,7 @@ const DOWNLOADERS: Record<TableName, () => Promise<object[]>> = {
   event: () => prisma.event.findMany(),
   fosterFamily: () => prisma.fosterFamily.findMany(),
   fosterFamilyAnimal: () => prisma.fosterFamilyAnimal.findMany(),
+  likedAnimalName: () => prisma.likedAnimalName.findMany(),
   password: () => prisma.password.findMany(),
   pressArticle: () => prisma.pressArticle.findMany(),
   showAnimation: () => prisma.showAnimation.findMany(),
