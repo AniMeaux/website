@@ -1,12 +1,9 @@
 import type { Except } from "type-fest"
 
-import {
-  InputChoice,
-  InputsChoices,
-} from "#i/core/form-elements/input-choice.js"
+import { InputChoice } from "#i/core/form-elements/input-choice.js"
 
 export function ToggleInputList({ children }: { children?: React.ReactNode }) {
-  return <InputsChoices>{children}</InputsChoices>
+  return <div className="flex flex-wrap gap-2">{children}</div>
 }
 
 export function ToggleInput({

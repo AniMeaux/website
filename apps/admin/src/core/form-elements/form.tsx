@@ -96,7 +96,10 @@ Form.Fields = function FormFields({
   return (
     <Primitive.div
       {...rest}
-      className={cn("flex w-full flex-col gap-5", className)}
+      className={cn(
+        "flex w-full flex-col gap-5 md:[--pair-gap:1.25rem]",
+        className,
+      )}
     />
   )
 }
@@ -115,7 +118,7 @@ Form.Row = function FormRow({
     <Primitive.div
       {...rest}
       className={cn(
-        "grid auto-cols-fr gap-5 md:grid-flow-col md:grid-rows-[repeat(3,auto)] md:gap-y-0",
+        "grid auto-cols-fr gap-5 md:grid-flow-col md:grid-rows-[repeat(3,auto)] md:gap-y-0 md:[--pair-gap:0.5rem]",
         "md:*:row-span-3 md:*:grid md:*:grid-cols-1 md:*:grid-rows-subgrid md:*:gap-y-0",
         "md:[&>*>:first-child]:self-end md:[&>*>:not(:first-child)]:mt-1",
         className,

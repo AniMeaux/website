@@ -156,7 +156,7 @@ export function EventForm({
   return (
     <Form
       noValidate
-      className="gap-4"
+      className="gap-3! md:gap-5!"
       onSubmit={(event) => {
         // Because we manually create the FormData to send, we need to manually
         // submit the form.
@@ -186,8 +186,8 @@ export function EventForm({
     >
       <Form.Errors errors={formErrors} />
 
-      <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-[minmax(0px,3fr)_minmax(0px,2fr)] md:items-start md:gap-4">
-        <div className="flex flex-col gap-3 md:gap-4">
+      <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-[minmax(0px,3fr)_minmax(0px,2fr)] md:items-start md:gap-5">
+        <div className="flex flex-col gap-3 md:gap-5">
           <Card>
             <Card.Header>
               <Card.Title>L’événement</Card.Title>
@@ -312,7 +312,7 @@ export function EventForm({
             <Card.Content>
               <Form.Fields>
                 <InputsChoices role="radiogroup" aria-label="Durée">
-                  <InputChoice.Root className="basis-0">
+                  <InputChoice.Root>
                     <InputChoice.Radio
                       name={ActionFormData.keys.isFullDay}
                       value="false"
@@ -322,7 +322,7 @@ export function EventForm({
                     <InputChoice.Label>Avec des horaires</InputChoice.Label>
                   </InputChoice.Root>
 
-                  <InputChoice.Root className="basis-0">
+                  <InputChoice.Root>
                     <InputChoice.Radio
                       name={ActionFormData.keys.isFullDay}
                       value="true"
@@ -333,7 +333,7 @@ export function EventForm({
                   </InputChoice.Root>
                 </InputsChoices>
 
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-3">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <DateTimeField
                     ref={startDateRef}
                     name={ActionFormData.keys.startDate}
@@ -361,7 +361,7 @@ export function EventForm({
           </Card>
         </div>
 
-        <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex flex-col gap-3 md:gap-5">
           <Card>
             <Card.Header>
               <Card.Title>
@@ -452,7 +452,7 @@ export function EventForm({
         </div>
       </div>
 
-      <Form.Actions>
+      <Form.Actions className="px-4 md:px-0">
         <Form.CancelAction fallbackTo={cancelFallbackTo} />
 
         <Action type="submit">
@@ -486,7 +486,7 @@ const DateTimeField = forwardRef<
     <Form.Field>
       <div
         className={cn(
-          "grid gap-3",
+          "grid gap-2",
           hasTime
             ? "grid-cols-[minmax(0px,2fr)_minmax(0px,1fr)] md:grid-cols-2"
             : "grid-cols-1",

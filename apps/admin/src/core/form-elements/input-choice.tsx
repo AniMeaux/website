@@ -3,6 +3,13 @@ import { Primitive } from "@animeaux/react-primitives"
 import { forwardRef } from "react"
 import type { Except } from "type-fest"
 
+/**
+ * Choices share the width equally, on a single row when they fit. Long lists are
+ * displayed in columns so the last row stays aligned with the others.
+ *
+ * With two choices, `--pair-gap` lets their space match the one between the
+ * fields around them. `--choice-min-width` is for long lists with long labels.
+ */
 export const InputsChoices = forwardRef<
   React.ComponentRef<typeof Primitive.div>,
   React.ComponentPropsWithoutRef<typeof Primitive.div>
@@ -11,7 +18,13 @@ export const InputsChoices = forwardRef<
     <Primitive.div
       {...props}
       ref={ref}
-      className={cn("flex flex-wrap gap-2", className)}
+      className={cn(
+        "flex flex-wrap gap-2 *:min-w-min *:basis-0",
+        "has-[>:nth-child(2):last-child]:gap-x-(--pair-gap,0.5rem)",
+        "max-md:has-[>:nth-child(4)]:not-has-[>:nth-child(6)]:grid max-md:has-[>:nth-child(4)]:not-has-[>:nth-child(6)]:grid-cols-2",
+        "has-[>:nth-child(6)]:grid has-[>:nth-child(6)]:grid-cols-[repeat(auto-fill,minmax(var(--choice-min-width,7.5rem),1fr))]",
+        className,
+      )}
     />
   )
 })

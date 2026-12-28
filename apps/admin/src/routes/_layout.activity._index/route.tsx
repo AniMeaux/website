@@ -26,7 +26,7 @@ export default function Route() {
           <ActivityFilters users={users} />
         </SortAndFiltersAction>
 
-        <section className="flex flex-col gap-2 md:flex-row md:gap-5">
+        <section className="flex flex-col gap-3 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <CardList />
           </section>

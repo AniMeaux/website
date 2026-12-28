@@ -119,7 +119,7 @@ export default function Route() {
         <fetcher.Form
           {...getFormProps(form)}
           method="POST"
-          className="grid grid-cols-1 gap-2 md:gap-5"
+          className="grid grid-cols-1 gap-3 md:gap-5"
         >
           <FieldsetStatus />
           <FieldsetOnStandAnimation />
