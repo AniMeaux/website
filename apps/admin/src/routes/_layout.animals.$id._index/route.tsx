@@ -1,5 +1,5 @@
-import { cn, formatAge } from "@animeaux/core"
-import { Gender, Status, UserGroup } from "@animeaux/prisma"
+import { formatAge, getShortLocation } from "@animeaux/core"
+import { Status, UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type {
   ActionFunctionArgs,
@@ -7,17 +7,15 @@ import type {
   MetaFunction,
 } from "@remix-run/node"
 import { json, redirect } from "@remix-run/node"
-import { useFetcher, useLoaderData } from "@remix-run/react"
+import { useLoaderData } from "@remix-run/react"
 import { DateTime } from "luxon"
 
 import { AgreementItem } from "#i/animals/agreements.js"
-import { AnimalAvatar } from "#i/animals/avatar.js"
-import { GENDER_ICON } from "#i/animals/gender.js"
 import { ActionFormData as ProfileActionFormData } from "#i/animals/profile/form.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
+import { NotAdoptableError } from "#i/animals/situation/db.server.js"
 import { ActionFormData as SituationActionFormData } from "#i/animals/situation/form.js"
 import { getSpeciesLabels, SPECIES_ICON } from "#i/animals/species.js"
-import { StatusBadge } from "#i/animals/status.js"
 import { Action } from "#i/core/actions.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
@@ -30,19 +28,22 @@ import { ARTICLE_COMPONENTS, Markdown } from "#i/core/data-display/markdown.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
-import { AvatarCard } from "#i/core/layout/avatar-card.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
-import { getListPath, ListSearchInput } from "#i/core/list-search.js"
+import { getListPath } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
-import { Dialog } from "#i/core/popovers/dialog.js"
 import { prisma } from "#i/core/prisma.server.js"
-import { notFound } from "#i/core/response.server.js"
+import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { Icon } from "#i/generated/icon.js"
 import { hasGroups } from "#i/users/groups.js"
 
+import { ActionFormData } from "./action-form-data.js"
+import { CopyAction } from "./copy-action.js"
+import { HeaderCard } from "./header-card.js"
+import { HealthCard } from "./health-card.js"
+import { SiteCard } from "./site-card.js"
 import { SituationCard } from "./situation-card.js"
 
 const ParamsSchema = zu.object({
@@ -79,7 +80,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     UserGroup.ANIMAL_MANAGER,
   ])
 
-  const animal = await prisma.animal.findUnique({
+  const animalWithFosterFamily = await prisma.animal.findUnique({
     where: { id: result.data.id },
     select: {
       adoptionDate: true,
@@ -90,9 +91,22 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       breed: { select: { name: true } },
       color: { select: { name: true } },
       description: true,
+      fosterFamily: {
+        select: {
+          availability: true,
+          address: true,
+          city: true,
+          displayName: true,
+          email: true,
+          id: true,
+          phone: true,
+          zipCode: true,
+        },
+      },
       freeCity: true,
       freeComment: true,
       gender: true,
+      hasPendingRequest: true,
       id: true,
       isOkCats: true,
       isOkChildren: true,
@@ -112,18 +126,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         ? {
             comments: canSeeComments,
             diagnosis: true,
-            fosterFamily: {
-              select: {
-                availability: true,
-                address: true,
-                city: true,
-                displayName: true,
-                email: true,
-                id: true,
-                phone: true,
-                zipCode: true,
-              },
-            },
             iCadNumber: true,
             isSterilizationMandatory: true,
             isSterilized: true,
@@ -134,7 +136,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     },
   })
 
-  assertIsDefined(animal)
+  assertIsDefined(animalWithFosterFamily)
+
+  const { fosterFamily, ...animal } = animalWithFosterFamily
 
   const canEdit = hasGroups(currentUser, [
     UserGroup.ADMIN,
@@ -147,10 +151,22 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   ])
 
   const canSeeManagerDetails = hasGroups(currentUser, [UserGroup.ADMIN])
+  const canLikeName = hasGroups(currentUser, [UserGroup.ADMIN])
 
   return json({
-    animal,
+    animal: {
+      ...animal,
+
+      // Volunteers can only know the city.
+      fosterFamily: isCurrentUserAnimalAdmin ? fosterFamily : null,
+      fosterLocation:
+        fosterFamily == null ? null : getShortLocation(fosterFamily),
+    },
+    isNameLiked: canLikeName
+      ? await db.animal.likedName.isLiked(animal.name)
+      : false,
     canEdit,
+    canLikeName,
     canSeeFosterFamilyDetails,
     canSeeManagerDetails,
   })
@@ -165,11 +181,9 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
   return [{ title: getPageTitle(getAnimalDisplayName(animal)) }]
 }
 
-export async function action({ request, params }: ActionFunctionArgs) {
-  if (request.method.toUpperCase() !== "DELETE") {
-    throw notFound()
-  }
+export type action = typeof action
 
+export async function action({ request, params }: ActionFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
     select: { id: true, groups: true },
   })
@@ -179,26 +193,67 @@ export async function action({ request, params }: ActionFunctionArgs) {
     UserGroup.ANIMAL_MANAGER,
   ])
 
-  const result = zu.string().uuid().safeParse(params["id"])
-  if (!result.success) {
+  const paramsResult = ParamsSchema.safeParse(params)
+  if (!paramsResult.success) {
     throw notFound()
   }
 
+  const { id } = paramsResult.data
+  const rawFormData = await request.formData()
+
+  if (request.method.toUpperCase() === "DELETE") {
+    await catchNotFound(() => db.animal.delete(id, currentUser))
+
+    // We are forced to redirect to avoid re-calling the loader with a
+    // non-existing aniaml.
+    throw redirect(getListPath(Routes.animals.toString(), rawFormData))
+  }
+
+  const formData = ActionFormData.safeParse(rawFormData)
+  if (!formData.success) {
+    throw badRequest()
+  }
+
+  switch (formData.data.action) {
+    case "LIKE_NAME": {
+      assertCurrentUserHasGroups(currentUser, [UserGroup.ADMIN])
+
+      const { isEnabled } = formData.data
+      await catchNotFound(() => db.animal.likedName.setIsLiked(id, isEnabled))
+      break
+    }
+
+    case "PENDING_REQUEST": {
+      const { isEnabled } = formData.data
+      await catchNotFound(() =>
+        db.animal.situation.setHasPendingRequest(id, isEnabled, currentUser),
+      )
+      break
+    }
+
+    default: {
+      return formData.data.action satisfies never
+    }
+  }
+
+  return json({})
+}
+
+async function catchNotFound(callback: () => Promise<void>) {
   try {
-    await db.animal.delete(result.data, currentUser)
+    await callback()
   } catch (error) {
     if (error instanceof NotFoundError) {
       throw notFound()
     }
 
+    // The status changed since the page was loaded.
+    if (error instanceof NotAdoptableError) {
+      throw badRequest()
+    }
+
     throw error
   }
-
-  // We are forced to redirect to avoid re-calling the loader with a
-  // non-existing aniaml.
-  throw redirect(
-    getListPath(Routes.animals.toString(), await request.formData()),
-  )
 }
 
 export function ErrorBoundary() {
@@ -206,93 +261,39 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
-  const { canEdit } = useLoaderData<typeof loader>()
-
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
         <section className="grid grid-cols-1 gap-3 md:hidden">
-          <ProfileCard />
-          <AgreementsCard />
-          <SituationCard />
-          <CommentsCard />
-          <DescriptionCard />
+          <SiteCard />
           <PicturesCard />
-          {canEdit ? <ActionCard /> : null}
+          <DescriptionCard />
+          <CommentsCard />
+          <SituationCard />
+          <ProfileCard />
+          <HealthCard />
+          <AgreementsCard />
         </section>
 
         <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
           <section className="md:flex md:flex-col md:gap-5">
-            <ProfileCard />
-            <AgreementsCard />
-            <DescriptionCard />
             <PicturesCard />
+            <DescriptionCard />
+            <CommentsCard />
           </section>
 
           <aside className="md:flex md:flex-col md:gap-5">
+            <SiteCard />
             <SituationCard />
-            <CommentsCard />
-            {canEdit ? <ActionCard /> : null}
+            <ProfileCard />
+            <HealthCard />
+            <AgreementsCard />
           </aside>
         </section>
       </PageLayout.Content>
     </PageLayout.Root>
-  )
-}
-
-function HeaderCard() {
-  const { animal } = useLoaderData<typeof loader>()
-
-  return (
-    <AvatarCard>
-      <AvatarCard.BackgroundImage
-        imageId={animal.avatar}
-        imageAlt={animal.name}
-      />
-
-      <AvatarCard.Content>
-        <AvatarCard.Avatar>
-          <BaseLink
-            to={Routes.animals
-              .id(animal.id)
-              .pictures.pictureId(animal.avatar)
-              .toString()}
-            className="flex rounded-3 focus-ring-spaced focus-visible:focus-ring"
-          >
-            <AnimalAvatar animal={animal} loading="eager" size="lg" />
-          </BaseLink>
-        </AvatarCard.Avatar>
-
-        <AvatarCard.Lines>
-          <AvatarCard.FirstLine>
-            <div className="grid grid-cols-[auto_minmax(0px,auto)] items-start justify-start gap-1">
-              <div
-                className={cn(
-                  "flex h-5.5 items-center",
-                  animal.gender === Gender.FEMALE
-                    ? "text-texte-femelle"
-                    : "text-texte-lien",
-                )}
-              >
-                <Icon href={GENDER_ICON[animal.gender].solid} />
-              </div>
-
-              <h1>{animal.name}</h1>
-            </div>
-          </AvatarCard.FirstLine>
-
-          {animal.alias != null ? (
-            <AvatarCard.SecondLine>
-              <p>{animal.alias}</p>
-            </AvatarCard.SecondLine>
-          ) : null}
-
-          <StatusBadge status={animal.status} className="self-start" />
-        </AvatarCard.Lines>
-      </AvatarCard.Content>
-    </AvatarCard>
   )
 }
 
@@ -400,73 +401,6 @@ function CommentsCard() {
   )
 }
 
-function ActionCard() {
-  const { animal } = useLoaderData<typeof loader>()
-  const fetcher = useFetcher<typeof action>()
-
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>Actions</Card.Title>
-      </Card.Header>
-
-      <Card.Content>
-        <Dialog>
-          <Dialog.Trigger asChild>
-            <Action variant="danger">
-              <Action.Icon href="icon-trash-solid" />
-              Supprimer
-            </Action>
-          </Dialog.Trigger>
-
-          <Dialog.Content variant="alert">
-            <Dialog.Header>
-              Supprimer la fiche de {getAnimalDisplayName(animal)} ?
-            </Dialog.Header>
-
-            <Dialog.Message>
-              À utiliser pour une fiche créée par erreur. Toutes les
-              informations et les photos seront supprimées, c’est définitif.
-            </Dialog.Message>
-
-            <Dialog.Alternative
-              action={
-                <Action asChild variant="secondary">
-                  <BaseLink
-                    to={Routes.animals.id(animal.id).edit.situation.toString()}
-                  >
-                    Changer la situation
-                  </BaseLink>
-                </Action>
-              }
-            >
-              <strong className="text-body-emphasis">
-                {animal.gender === Gender.FEMALE
-                  ? "Elle a quitté l’association ?"
-                  : "Il a quitté l’association ?"}
-              </strong>
-              <br />
-              Mieux vaut changer sa situation.
-            </Dialog.Alternative>
-
-            <Dialog.Actions>
-              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
-
-              <fetcher.Form method="DELETE" className="flex">
-                <ListSearchInput />
-
-                <Dialog.ConfirmAction type="submit">
-                  Oui, supprimer
-                </Dialog.ConfirmAction>
-              </fetcher.Form>
-            </Dialog.Actions>
-          </Dialog.Content>
-        </Dialog>
-      </Card.Content>
-    </Card>
-  )
-}
-
 function DescriptionCard() {
   const { canEdit, animal } = useLoaderData<typeof loader>()
   const isDeceased = animal.status === Status.DECEASED
@@ -480,6 +414,10 @@ function DescriptionCard() {
     <Card>
       <Card.Header>
         <Card.Title>Description</Card.Title>
+
+        {animal.description != null ? (
+          <CopyAction text={animal.description} />
+        ) : null}
 
         {canEdit && animal.description != null ? (
           <Action asChild variant="text">
