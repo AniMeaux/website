@@ -23,10 +23,10 @@ export function CardManagedAnimals() {
       <Card.Header>
         <Card.Title>
           {animal.managedCount === 0
-            ? "À ta charge"
+            ? "À votre charge"
             : animal.managedCount > 1
-              ? `${animal.managedCount} animaux à ta charge`
-              : "1 animal à ta charge"}
+              ? `${animal.managedCount} animaux à votre charge`
+              : "1 animal à votre charge"}
         </Card.Title>
 
         {animal.managedCount > 0 ? (
@@ -51,8 +51,8 @@ export function CardManagedAnimals() {
           <SimpleEmpty
             isCompact
             titleElementType="h3"
-            title="Aucun animal à ta charge"
-            message="Les animaux que tu gères s’afficheront ici."
+            title="Aucun animal à votre charge"
+            message="Les animaux que vous gérez s’afficheront ici."
             action={
               <Action asChild variant="secondary">
                 <BaseLink to={Routes.animals.toString()}>

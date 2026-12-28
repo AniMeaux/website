@@ -212,10 +212,10 @@ function ManagedAnimalsCard() {
       <Card.Header>
         <Card.Title>
           {managedAnimalCount === 0
-            ? "À ta charge"
+            ? "À votre charge"
             : managedAnimalCount > 1
-              ? `${managedAnimalCount} animaux à ta charge`
-              : "1 animal à ta charge"}
+              ? `${managedAnimalCount} animaux à votre charge`
+              : "1 animal à votre charge"}
         </Card.Title>
 
         {managedAnimalCount > 0 ? (
@@ -239,11 +239,11 @@ function ManagedAnimalsCard() {
         {managedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            title="Aucun animal à ta charge"
+            title="Aucun animal à votre charge"
             titleElementType="h3"
             message={
               isManager ? (
-                "Les animaux que tu gères s’afficheront ici."
+                "Les animaux que vous gérez s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}
