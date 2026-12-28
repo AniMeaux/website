@@ -22,6 +22,7 @@ import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
+import { assertPageExists } from "#i/core/pagination.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
@@ -79,6 +80,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const pageCount = Math.ceil(totalCount / FOSTER_FAMILY_COUNT_PER_PAGE)
 
+  assertPageExists(request, pageCount)
+
   return json({
     totalCount,
     pageCount,
@@ -130,6 +133,7 @@ export default function Route() {
                       >
                         <FosterFamilyItem
                           fosterFamily={fosterFamily}
+                          listSearch={searchParams.toString()}
                           className="w-full"
                         />
                       </li>
@@ -178,9 +182,11 @@ export default function Route() {
 
 function FosterFamilyItem({
   fosterFamily,
+  listSearch,
   className,
 }: {
   fosterFamily: SerializeFrom<typeof loader>["fosterFamilies"][number]
+  listSearch: string
   className?: string
 }) {
   const fosterAnimalsAvatars = fosterFamily.fosterAnimals.map((animal) => (
@@ -213,6 +219,7 @@ function FosterFamilyItem({
   return (
     <BaseLink
       to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
+      listSearch={listSearch}
       className={cn(
         className,
         "grid grid-flow-col grid-cols-auto-fr items-start gap-2 bg-fond-blanc px-1 py-2 inherit-bg-fond-blanc hover:bg-charte-creme hover:inherit-bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:gap-5 md:px-3",

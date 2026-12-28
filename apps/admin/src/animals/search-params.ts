@@ -12,6 +12,7 @@ import { SearchParamsIO } from "@animeaux/search-params-io"
 import { zu } from "@animeaux/zod-utils"
 import { DateTime } from "luxon"
 
+import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { endOfDay } from "#i/core/dates.js"
 
 export enum AnimalSort {
@@ -49,6 +50,7 @@ export enum AnimalSterilization {
   YES = "Y",
   NO = "N",
   NOT_MANDATORY = "NM",
+  TO_PLAN = "TP",
 }
 
 export enum AnimalVaccination {
@@ -320,6 +322,53 @@ const AnimalSearchParamsSchema = zu.object({
   iCadNumber: zu.searchParams.string(),
   genders: zu.searchParams.set(zu.searchParams.nativeEnum(Gender)),
 })
+
+export enum AnimalTab {
+  ACTIVE = "A",
+  ALL = "ALL",
+  MINE = "M",
+}
+
+/** Not a filter: it's kept when the filters are cleared. */
+export const AnimalTabSearchParams = SearchParamsIO.create({
+  keys: { tab: "tab" },
+
+  parseFunction: (searchParams, keys) => {
+    const { tab } = AnimalTabSearchParamsSchema.parse({
+      tab: SearchParamsIO.getValue(searchParams, keys.tab),
+    })
+
+    return { tab: tab ?? getDefaultTab(searchParams) }
+  },
+
+  setFunction: (searchParams, data, keys) => {
+    SearchParamsIO.setValue(
+      searchParams,
+      keys.tab,
+      data.tab === AnimalTab.ACTIVE ? undefined : data.tab,
+    )
+  },
+})
+
+const AnimalTabSearchParamsSchema = zu.object({
+  tab: zu.searchParams.nativeEnum(AnimalTab),
+})
+
+/** Links without tab may look for animals that are no longer active. */
+function getDefaultTab(searchParams: URLSearchParams) {
+  const { adoptionDateEnd, adoptionDateStart, adoptionOptions, statuses } =
+    AnimalSearchParams.parse(searchParams)
+
+  const hasNonActiveFilter =
+    adoptionDateEnd != null ||
+    adoptionDateStart != null ||
+    adoptionOptions.size > 0 ||
+    Array.from(statuses).some(
+      (status) => !ACTIVE_ANIMAL_STATUS.includes(status),
+    )
+
+  return hasNonActiveFilter ? AnimalTab.ALL : AnimalTab.ACTIVE
+}
 
 export const PickUpLocationSearchParams = SearchParamsIO.create({
   keys: { text: "q" },

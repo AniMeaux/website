@@ -1,18 +1,10 @@
-import { cn, joinReactNodes } from "@animeaux/core"
+import { cn } from "@animeaux/core"
 import { Form, useSubmit } from "@remix-run/react"
-import {
-  Children,
-  createContext,
-  useContext,
-  useId,
-  useMemo,
-  useState,
-} from "react"
+import { createContext, useContext, useId, useMemo, useState } from "react"
 
 import { Chip } from "#i/core/data-display/chip.js"
 import { Form as FormElement } from "#i/core/form-elements/form.js"
 import { Select } from "#i/core/form-elements/select.js"
-import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
 
 export function Filters({ children }: { children?: React.ReactNode }) {
@@ -23,7 +15,7 @@ export function Filters({ children }: { children?: React.ReactNode }) {
       replace
       method="GET"
       onChange={(event) => submit(event.currentTarget, { replace: true })}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
     >
       {children}
     </Form>
@@ -77,12 +69,13 @@ const FiltersContentContext = createContext<FiltersContentContextValue>({
 })
 
 Filters.Content = function FiltersContent({
+  defaultOpenedFilter = null,
   children,
 }: {
+  defaultOpenedFilter?: string | null
   children?: React.ReactNode
 }) {
-  const [openedFilter, setOpenedFilter] = useState<string | null>(null)
-  const childrenArray = Children.toArray(children)
+  const [openedFilter, setOpenedFilter] = useState(defaultOpenedFilter)
 
   return (
     <FiltersContentContext.Provider
@@ -91,9 +84,7 @@ Filters.Content = function FiltersContent({
         [openedFilter, setOpenedFilter],
       )}
     >
-      <div className="flex flex-col gap-1">
-        {joinReactNodes(childrenArray, <Separator />)}
-      </div>
+      <div className="flex flex-col">{children}</div>
     </FiltersContentContext.Provider>
   )
 }
@@ -115,7 +106,7 @@ Filters.Filter = function Filter({
   const isOpened = openedFilter === value
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col border-t border-bordure-ligne">
       <button
         type="button"
         id={`filter-${value}-trigger`}
@@ -126,38 +117,22 @@ Filters.Filter = function Filter({
             openedFilter === value ? null : value,
           )
         }
-        className="group/filter grid w-full grid-flow-col grid-cols-1 items-start rounded-2 text-left focus-ring-spaced focus:z-10 focus-visible:focus-ring"
+        className="flex min-h-12 w-full items-center gap-2 rounded-2 text-left focus-ring-spaced focus:z-10 focus-visible:focus-ring"
       >
-        <span
-          className={cn(
-            "py-2 text-body-emphasis transition-colors ease-in-out",
-            {
-              "text-texte-secondaire group-hover/filter:text-inherit":
-                !isOpened && count === 0,
-            },
-          )}
-        >
-          {label}
-        </span>
+        <span className="flex-1 text-body-emphasis">{label}</span>
 
         {count > 0 ? (
-          <span className="flex h-10 items-center">
-            <Chip variant="secondary" color="black">
-              {count}
-            </Chip>
-          </span>
+          <Chip variant="secondary" color="black">
+            {count}
+          </Chip>
         ) : null}
 
-        <span
-          className={cn(
-            "flex size-10 items-center justify-center transition-[color,rotate] ease-in-out",
-            isOpened
-              ? "-rotate-90 text-texte-secondaire"
-              : "text-texte-secondaire group-hover/filter:text-texte-secondaire",
-          )}
-        >
-          <Icon href="icon-angle-right-solid" />
-        </span>
+        <Icon
+          href="icon-angle-down-solid"
+          className={cn("icon-4 transition-[rotate] ease-in-out", {
+            "rotate-180": isOpened,
+          })}
+        />
       </button>
 
       {!isOpened ? <div aria-hidden>{hiddenContent}</div> : null}
@@ -167,7 +142,7 @@ Filters.Filter = function Filter({
         role="region"
         aria-labelledby={`filter-${value}-trigger`}
         data-state={isOpened ? "open" : "closed"}
-        className={cn("flex flex-col", { "pb-2": isOpened })}
+        className={cn("flex flex-col", { "pb-3": isOpened })}
       >
         {isOpened ? children : null}
       </div>

@@ -14,7 +14,11 @@ import { useEffect, useState } from "react"
 import { promiseHash } from "remix-utils/promise"
 
 import { AnimalItem } from "#i/animals/item.js"
-import { AnimalSearchParams } from "#i/animals/search-params.js"
+import {
+  AnimalSearchParams,
+  AnimalTab,
+  AnimalTabSearchParams,
+} from "#i/animals/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Comment } from "#i/core/data-display/comment.js"
@@ -28,6 +32,7 @@ import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { getListPath, ListSearchInput } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
@@ -165,14 +170,16 @@ export async function action({ request, params }: ActionFunctionArgs) {
     throw notFound()
   }
 
+  const rawFormData = await request.formData()
+
   if (request.method.toUpperCase() === "DELETE") {
     return await actionDelete({
       fosterFamilyId: paramsResult.data.id,
+      formData: rawFormData,
       currentUser,
     })
   }
 
-  const rawFormData = await request.formData()
   const formData = SharedActionFormData.safeParse(rawFormData)
   if (!formData.success) {
     throw badRequest()
@@ -200,9 +207,11 @@ type ActionData = {
 async function actionDelete({
   fosterFamilyId,
   currentUser,
+  formData,
 }: {
   fosterFamilyId: FosterFamily["id"]
   currentUser: { id: string }
+  formData: FormData
 }) {
   try {
     await db.fosterFamily.delete(fosterFamilyId, currentUser)
@@ -227,7 +236,7 @@ async function actionDelete({
 
   // We are forced to redirect to avoid re-calling the loader with a
   // non-existing foster family.
-  throw redirect(Routes.fosterFamilies.toString())
+  throw redirect(getListPath(Routes.fosterFamilies.toString(), formData))
 }
 
 async function actionArchive({
@@ -435,9 +444,12 @@ function FosterAnimalsCard() {
             <BaseLink
               to={{
                 pathname: Routes.animals.toString(),
-                search: AnimalSearchParams.format({
-                  fosterFamiliesId: new Set([fosterFamily.id]),
-                }),
+                search: AnimalTabSearchParams.set(
+                  AnimalSearchParams.create({
+                    fosterFamiliesId: new Set([fosterFamily.id]),
+                  }),
+                  { tab: AnimalTab.ALL },
+                ).toString(),
               }}
             >
               Tout voir
@@ -722,6 +734,8 @@ function ActionDelete({ onArchive }: { onArchive: () => void }) {
             <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
             <fetcher.Form method="DELETE" className="flex">
+              <ListSearchInput />
+
               <Dialog.ConfirmAction type="submit">
                 Oui, supprimer
               </Dialog.ConfirmAction>
