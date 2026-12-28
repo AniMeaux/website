@@ -8,11 +8,12 @@ import { useEffect } from "react"
 
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
-import { Empty } from "#i/core/data-display/empty.js"
-import { Routes } from "#i/core/navigation.js"
+import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { isAnimalPage, Routes } from "#i/core/navigation.js"
 
 export function ErrorPage() {
   const error = useRouteError()
+  const location = useLocation()
   console.error("ErrorBoundary error", error)
 
   useEffect(() => {
@@ -26,18 +27,13 @@ export function ErrorPage() {
   const meta = STATUS_CODE_ERROR_META_DATA[status]
 
   return (
-    <Empty.Root>
-      <Empty.Icon role="img" aria-label={meta.title} title={meta.title}>
-        {meta.icon}
-      </Empty.Icon>
-
-      <Empty.Content>
-        <Empty.Title>{meta.title}</Empty.Title>
-        <Empty.Message>{meta.message}</Empty.Message>
-      </Empty.Content>
-
-      <meta.action />
-    </Empty.Root>
+    <SimpleEmpty
+      // The animal may be deceased, and we can't know it here.
+      isPollenHidden={isAnimalPage(location.pathname)}
+      title={meta.title}
+      message={meta.message}
+      action={<meta.action />}
+    />
   )
 }
 
@@ -48,7 +44,6 @@ export function getErrorTitle(status: number): string {
 type ErrorMetaData = {
   title: string
   message: string
-  icon: string
   action: React.ElementType
 }
 
@@ -66,7 +61,7 @@ function RefreshAction() {
   return (
     <Action asChild>
       <BaseLink to={location} reloadDocument>
-        Rafraichir
+        Rafraîchir
       </BaseLink>
     </Action>
   )
@@ -88,19 +83,16 @@ const STATUS_CODE_ERROR_META_DATA: Record<StatusCode, ErrorMetaData> = {
   403: {
     title: "Interdit",
     message: "Vous n’êtes pas autorisé à accéder à cette page.",
-    icon: "🙅‍♀️",
     action: GoHomeAction,
   },
   404: {
     title: "Page introuvable",
-    message: "Nous n’avons pas trouvé la page que vous chercher.",
-    icon: "🤷‍♀️",
+    message: "Nous n’avons pas trouvé la page que vous cherchez.",
     action: GoHomeAction,
   },
   500: {
     title: "Oups",
     message: "Une erreur est survenue.",
-    icon: "🤦‍♀️",
     action: RefreshAction,
   },
 }

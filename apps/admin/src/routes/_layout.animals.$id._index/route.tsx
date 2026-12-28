@@ -493,7 +493,7 @@ function DescriptionCard() {
             message={
               isDeceased
                 ? "Cette fiche n’a pas de description."
-                : "Ajoute une description pour faciliter son adoption."
+                : "Ajoutez une description pour faciliter son adoption."
             }
             action={
               canEdit ? (

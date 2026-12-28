@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 
 import { Pollen } from "#i/core/illustrations/pollen.js"
 import { Spinner } from "#i/core/loaders/spinner.js"
+import { isAnimalPage } from "#i/core/navigation.js"
 
 /** Don't flash the loader when the next page is almost ready. */
 const DELAY_MS = 400
@@ -56,8 +57,4 @@ function useIsSlowNavigation() {
   }, [isLoading])
 
   return isLoading && isSlow
-}
-
-function isAnimalPage(pathname = "") {
-  return /^\/animals\/(?!new(\/|$))./.test(pathname)
 }
