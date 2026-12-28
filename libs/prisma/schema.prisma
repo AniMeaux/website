@@ -181,6 +181,7 @@ enum FosterFamilyDuration {
 enum FosterFamilyTemperament {
   AGGRESSIVE
   CATEGORIZED_DOG
+  DESTRUCTIVE
   FEARFUL
   FERAL
   RUNAWAY
