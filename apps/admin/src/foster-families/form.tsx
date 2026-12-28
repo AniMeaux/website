@@ -430,7 +430,7 @@ export function FosterFamilyForm({
           />
 
           <AnswerField
-            icon="icon-lock-solid"
+            icon="icon-window-solid"
             label="Fenêtres sécurisées"
             name={ActionFormData.keys.hasSecuredWindows}
             defaultValue={defaultFosterFamily?.hasSecuredWindows}

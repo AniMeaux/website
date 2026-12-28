@@ -78,7 +78,7 @@ export function HouseholdCard() {
       value: getAnswer(fosterFamily.hasBalcony),
     },
     {
-      icon: <Icon href="icon-lock-solid" />,
+      icon: <Icon href="icon-window-solid" />,
       label: "Fenêtres sécurisées",
       value: getAnswer(fosterFamily.hasSecuredWindows),
     },

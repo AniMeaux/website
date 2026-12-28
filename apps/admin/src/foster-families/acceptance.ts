@@ -55,6 +55,7 @@ export const SORTED_CARE_TO_PROVIDE = [
   FosterFamilyCare.QUARANTINE,
   FosterFamilyCare.RINGWORM,
   FosterFamilyCare.FREE_CAT_CONVALESCENCE,
+  FosterFamilyCare.HEAVY_CARE,
 ]
 
 export const CARE_TO_PROVIDE_TRANSLATION: Record<FosterFamilyCare, string> = {
@@ -63,6 +64,7 @@ export const CARE_TO_PROVIDE_TRANSLATION: Record<FosterFamilyCare, string> = {
   [FosterFamilyCare.DIABETES]: "Diabète",
   [FosterFamilyCare.FREE_CAT_CONVALESCENCE]: "Convalescence de chat libre",
   [FosterFamilyCare.GIARDIASIS]: "Giardiose",
+  [FosterFamilyCare.HEAVY_CARE]: "Soins lourds",
   [FosterFamilyCare.QUARANTINE]: "Quarantaine",
   [FosterFamilyCare.RINGWORM]: "Teigne",
 }
@@ -89,18 +91,19 @@ export const TEMPERAMENT_TO_HOST_ICON: Record<
   [FosterFamilyTemperament.AGGRESSIVE]: "icon-bolt-solid",
   [FosterFamilyTemperament.CATEGORIZED_DOG]: "icon-shield-dog-solid",
   [FosterFamilyTemperament.FEARFUL]: "icon-face-frown-open-solid",
-  [FosterFamilyTemperament.FERAL]: "icon-tree-solid",
+  [FosterFamilyTemperament.FERAL]: "icon-scratches-solid",
   [FosterFamilyTemperament.RUNAWAY]: "icon-person-running-solid",
 }
 
 export const CARE_TO_PROVIDE_ICON: Record<FosterFamilyCare, IconName> = {
-  [FosterFamilyCare.BOTTLE_FEEDING]: "icon-bottle-droplet-solid",
-  [FosterFamilyCare.CORYZA]: "icon-head-side-cough-solid",
+  [FosterFamilyCare.BOTTLE_FEEDING]: "icon-baby-bottle-solid",
+  [FosterFamilyCare.CORYZA]: "icon-virus-solid",
   [FosterFamilyCare.DIABETES]: "icon-droplet-solid",
   [FosterFamilyCare.FREE_CAT_CONVALESCENCE]: "icon-bed-solid",
-  [FosterFamilyCare.GIARDIASIS]: "icon-bacteria-solid",
+  [FosterFamilyCare.GIARDIASIS]: "icon-stomach-solid",
+  [FosterFamilyCare.HEAVY_CARE]: "icon-bone-broken-solid",
   [FosterFamilyCare.QUARANTINE]: "icon-house-lock-solid",
-  [FosterFamilyCare.RINGWORM]: "icon-disease-solid",
+  [FosterFamilyCare.RINGWORM]: "icon-mushroom-solid",
 }
 
 export const DURATION_TO_HOST_ICON: Record<FosterFamilyDuration, IconName> = {
