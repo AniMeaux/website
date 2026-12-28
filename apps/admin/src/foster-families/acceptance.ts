@@ -102,7 +102,7 @@ export const TEMPERAMENT_TO_HOST_ICON: Record<
   [FosterFamilyTemperament.FEARFUL]: "icon-face-frown-open-solid",
   [FosterFamilyTemperament.FERAL]: "icon-scratches-solid",
   [FosterFamilyTemperament.NOISY]: "icon-volume-high-solid",
-  [FosterFamilyTemperament.NOT_HOUSE_TRAINED]: "icon-toilet-solid",
+  [FosterFamilyTemperament.NOT_HOUSE_TRAINED]: "icon-poop-solid",
   [FosterFamilyTemperament.RUNAWAY]: "icon-person-running-solid",
   [FosterFamilyTemperament.SEPARATION_ANXIETY]: "icon-heart-crack-solid",
 }
