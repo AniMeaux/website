@@ -14,7 +14,7 @@ import { AnimalAvatar } from "#i/animals/avatar.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Avatar } from "#i/core/data-display/avatar.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
@@ -99,6 +99,10 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+        <SortAndFiltersAction totalCount={totalCount}>
+          <FosterFamilyFilters possibleCities={possibleCities} />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <Card>
@@ -108,8 +112,9 @@ export default function Route() {
                   {totalCount > 1 ? "familles d’accueil" : "famille d’accueil"}
                 </Card.Title>
 
-                <Action asChild variant="text">
+                <Action asChild>
                   <BaseLink to={Routes.fosterFamilies.new.toString()}>
+                    <Action.Icon href="icon-plus-solid" />
                     Créer
                   </BaseLink>
                 </Action>
@@ -137,7 +142,7 @@ export default function Route() {
                     titleElementType="h3"
                     action={
                       !FosterFamilySearchParams.isEmpty(searchParams) ? (
-                        <Action asChild>
+                        <Action asChild variant="secondary">
                           <BaseLink to={{ search: "" }}>
                             Effacer les filtres
                           </BaseLink>
@@ -168,10 +173,6 @@ export default function Route() {
             </Card>
           </aside>
         </section>
-
-        <SortAndFiltersFloatingAction totalCount={totalCount}>
-          <FosterFamilyFilters possibleCities={possibleCities} />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

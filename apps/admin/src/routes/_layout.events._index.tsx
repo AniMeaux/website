@@ -90,8 +90,11 @@ export default function Route() {
               {totalCount > 1 ? "événements à venir" : "événement à venir"}
             </Card.Title>
 
-            <Action asChild variant="text">
-              <BaseLink to={Routes.events.new.toString()}>Créer</BaseLink>
+            <Action asChild>
+              <BaseLink to={Routes.events.new.toString()}>
+                <Action.Icon href="icon-plus-solid" />
+                Créer
+              </BaseLink>
             </Action>
           </Card.Header>
 

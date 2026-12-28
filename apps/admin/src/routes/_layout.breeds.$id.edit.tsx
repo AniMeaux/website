@@ -125,7 +125,11 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <BreedForm defaultBreed={breed} fetcher={fetcher} />
+            <BreedForm
+              cancelFallbackTo={Routes.breeds.toString()}
+              defaultBreed={breed}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

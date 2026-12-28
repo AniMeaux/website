@@ -20,8 +20,11 @@ export function CardList() {
           {standSizes.length > 1 ? "tailles de stand" : "taille de stand"}
         </Card.Title>
 
-        <Action asChild variant="text">
-          <BaseLink to={Routes.show.standSizes.new.toString()}>Créer</BaseLink>
+        <Action asChild>
+          <BaseLink to={Routes.show.standSizes.new.toString()}>
+            <Action.Icon href="icon-plus-solid" />
+            Créer
+          </BaseLink>
         </Action>
       </Card.Header>
 

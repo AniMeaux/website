@@ -54,7 +54,9 @@ type ImageState = "loading" | "error" | { image: undefined | ImageFileOrId }
 export function EventForm({
   defaultEvent,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultEvent?: null | SerializeFrom<
     Pick<
       Event,
@@ -429,12 +431,14 @@ export function EventForm({
         </Form.Field>
       </Form.Fields>
 
-      <Form.Action asChild>
+      <Form.Actions>
+        <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
         <Action type="submit">
           {isCreate ? "Créer" : "Enregistrer"}
           <Action.Loader isLoading={fetcher.state !== "idle"} />
         </Action>
-      </Form.Action>
+      </Form.Actions>
     </Form>
   )
 }

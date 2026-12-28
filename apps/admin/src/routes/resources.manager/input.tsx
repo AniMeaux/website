@@ -124,7 +124,11 @@ const InputTrigger = forwardRef<
           disabled={disabled}
           data-invalid={toBooleanAttribute(hasError)}
         >
-          {manager?.displayName}
+          {manager?.displayName ?? (
+            <BaseTextInput.Placeholder>
+              Chercher une personne
+            </BaseTextInput.Placeholder>
+          )}
         </TriggerElement>
       </BaseTextInput>
 
@@ -141,7 +145,7 @@ const InputTrigger = forwardRef<
         side="right"
         adornment={
           <BaseTextInput.Adornment>
-            <Icon href="icon-caret-down-solid" />
+            <Icon href="icon-angle-down-solid" className="icon-4" />
           </BaseTextInput.Adornment>
         }
       />

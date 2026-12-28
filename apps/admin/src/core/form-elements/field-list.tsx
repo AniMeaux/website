@@ -4,7 +4,6 @@ import { Action } from "#i/core/actions.js"
 import { FieldErrorHelper } from "#i/core/form-elements/field-error-helper.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
-import { Icon } from "#i/generated/icon.js"
 
 export function FieldList<TItem, TForm extends Record<string, unknown>>({
   form,
@@ -43,12 +42,11 @@ export function FieldList<TItem, TForm extends Record<string, unknown>>({
               <Action
                 {...form.remove.getButtonProps({ index, name: field.name })}
                 isIconOnly
-                variant="secondary"
-                color="gray"
+                variant="soft"
                 // There's always at least one item.
                 disabled={fields.length === 1}
               >
-                <Icon href="icon-x-mark-light" />
+                <Action.Icon href="icon-x-mark-light" />
               </Action>
             </div>
 
@@ -59,8 +57,6 @@ export function FieldList<TItem, TForm extends Record<string, unknown>>({
         <Action
           {...form.insert.getButtonProps({ name: field.name })}
           variant="secondary"
-          color="gray"
-          className="justify-self-center"
         >
           {labelAddMore}
         </Action>

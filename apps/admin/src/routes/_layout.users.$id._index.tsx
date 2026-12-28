@@ -591,13 +591,13 @@ function ActionDisable() {
                 }
           }
         >
-          <Action variant="secondary" color="orange">
+          <Action variant="secondary">
             <Action.Icon href="icon-ban-solid" />
             {user.isDisabled ? "Débloquer" : "Bloquer"}
           </Action>
         </Dialog.Trigger>
 
-        <Dialog.Content variant="warning">
+        <Dialog.Content variant={user.isDisabled ? "warning" : "alert"}>
           <Dialog.Header>
             {user.isDisabled ? "Débloquer" : "Bloquer"} {user.displayName}
           </Dialog.Header>
@@ -672,7 +672,7 @@ function ActionDelete() {
                 }
           }
         >
-          <Action variant="secondary" color="red">
+          <Action variant="danger">
             <Action.Icon href="icon-trash-solid" />
             Supprimer
           </Action>

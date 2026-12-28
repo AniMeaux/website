@@ -532,13 +532,13 @@ function ActionBan() {
   return (
     <Dialog open={isDialogOpened} onOpenChange={setIsDialogOpened}>
       <Dialog.Trigger asChild>
-        <Action variant="secondary" color="orange">
+        <Action variant="secondary">
           <Action.Icon href="icon-ban-solid" />
           {fosterFamily.isBanned ? "Débannir" : "Bannir"}
         </Action>
       </Dialog.Trigger>
 
-      <Dialog.Content variant="warning">
+      <Dialog.Content variant={fosterFamily.isBanned ? "warning" : "alert"}>
         <Dialog.Header>
           {fosterFamily.isBanned ? "Débannir" : "Bannir"}{" "}
           {fosterFamily.displayName}
@@ -594,7 +594,7 @@ function ActionArchive() {
   return (
     <Dialog open={isDialogOpened} onOpenChange={setIsDialogOpened}>
       <Dialog.Trigger asChild>
-        <Action variant="secondary" color="gray">
+        <Action variant="secondary">
           <Action.Icon href="icon-ban-solid" />
           {fosterFamily.isArchived ? "Désarchiver" : "Archiver"}
         </Action>
@@ -675,7 +675,7 @@ function ActionDelete() {
                 }
           }
         >
-          <Action variant="secondary" color="red">
+          <Action variant="danger">
             <Action.Icon href="icon-trash-solid" />
             Supprimer
           </Action>

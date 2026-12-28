@@ -118,8 +118,9 @@ export default function Route() {
               {totalCount > 1 ? "articles de presse" : "article de presse"}
             </Card.Title>
 
-            <Action asChild variant="text">
+            <Action asChild>
               <BaseLink to={Routes.pressArticles.add.toString()}>
+                <Action.Icon href="icon-plus-solid" />
                 Ajouter
               </BaseLink>
             </Action>
@@ -209,12 +210,7 @@ function PressArticleItem({
             className="absolute right-1 bottom-1 flex"
           >
             <Dialog.Trigger asChild>
-              <Action
-                isIconOnly
-                type="button"
-                variant="translucid"
-                color="black"
-              >
+              <Action isIconOnly type="button" variant="floating">
                 <Action.Icon href="icon-trash-solid" />
               </Action>
             </Dialog.Trigger>

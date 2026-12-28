@@ -14,7 +14,7 @@ import { EmailAlreadyUsedError, NotFoundError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
-import { Routes, useBackIfPossible } from "#i/core/navigation.js"
+import { Routes, useBackIfPossible, useRouteId } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
@@ -150,6 +150,7 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
+  const id = useRouteId()
   const { user } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
   useBackIfPossible({ fallbackRedirectTo: fetcher.data?.redirectTo })
@@ -163,7 +164,11 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <UserForm defaultUser={user} fetcher={fetcher} />
+            <UserForm
+              cancelFallbackTo={Routes.users.id(id).toString()}
+              defaultUser={user}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

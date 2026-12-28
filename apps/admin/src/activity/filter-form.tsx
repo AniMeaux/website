@@ -28,7 +28,7 @@ export function ActivityFilters({
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>

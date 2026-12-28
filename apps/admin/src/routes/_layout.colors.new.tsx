@@ -90,7 +90,10 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <ColorForm fetcher={fetcher} />
+            <ColorForm
+              cancelFallbackTo={Routes.colors.toString()}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

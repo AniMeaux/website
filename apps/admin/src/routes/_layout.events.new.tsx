@@ -143,7 +143,10 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <EventForm fetcher={fetcher} />
+            <EventForm
+              cancelFallbackTo={Routes.events.toString()}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

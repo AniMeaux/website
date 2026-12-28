@@ -192,7 +192,7 @@ function ActionsCard() {
       </Card.Header>
 
       <Card.Content>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink to={Routes.me.changePassword.toString()}>
             Changer de mot de passe
           </BaseLink>

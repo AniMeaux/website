@@ -17,7 +17,11 @@ import { PasswordInput } from "#i/core/form-elements/password-input.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
-import { GROUP_TRANSLATION, SORTED_GROUPS } from "#i/users/groups.js"
+import {
+  GROUP_ICON,
+  GROUP_TRANSLATION,
+  SORTED_GROUPS,
+} from "#i/users/groups.js"
 
 export const ActionFormData = FormDataDelegate.create(
   zu.object({
@@ -36,7 +40,9 @@ export const ActionFormData = FormDataDelegate.create(
 export function UserForm({
   defaultUser,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultUser?: null | SerializeFrom<
     Pick<User, "displayName" | "email" | "groups">
   >
@@ -138,6 +144,7 @@ export function UserForm({
                 <CheckboxInput
                   ref={index === 0 ? groupsRef : null}
                   key={group}
+                  icon={<Icon href={GROUP_ICON[group]} />}
                   label={GROUP_TRANSLATION[group]}
                   name={ActionFormData.keys.groups}
                   value={group}
@@ -197,9 +204,11 @@ export function UserForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Créer" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
+          <Action type="submit">{isCreate ? "Créer" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

@@ -28,7 +28,7 @@ Card.Header = function CardHeader({
       className={cn(
         className,
         "flex flex-none bg-fond-blanc px-4 py-5 md:px-5",
-        isVertical ? "flex-col gap-2" : "gap-2 md:gap-5",
+        isVertical ? "flex-col gap-2" : "items-center gap-2 md:gap-5",
       )}
     >
       {children}

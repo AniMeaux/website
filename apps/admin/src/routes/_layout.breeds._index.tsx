@@ -19,7 +19,7 @@ import { BreedSearchParams } from "#i/breeds/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError, ReferencedError } from "#i/core/errors.server.js"
@@ -126,6 +126,10 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
+        <SortAndFiltersAction hasSort totalCount={totalCount}>
+          <BreedFilterForm />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -133,8 +137,11 @@ export default function Route() {
                 {totalCount} {totalCount > 1 ? "races" : "race"}
               </Card.Title>
 
-              <Action asChild variant="text">
-                <BaseLink to={Routes.breeds.new.toString()}>Créer</BaseLink>
+              <Action asChild>
+                <BaseLink to={Routes.breeds.new.toString()}>
+                  <Action.Icon href="icon-plus-solid" />
+                  Créer
+                </BaseLink>
               </Action>
             </Card.Header>
 
@@ -157,7 +164,7 @@ export default function Route() {
                   titleElementType="h3"
                   action={
                     !BreedSearchParams.isEmpty(searchParams) ? (
-                      <Action asChild>
+                      <Action asChild variant="secondary">
                         <BaseLink to={{ search: "" }}>
                           Effacer les filtres
                         </BaseLink>
@@ -187,10 +194,6 @@ export default function Route() {
             </Card.Content>
           </Card>
         </aside>
-
-        <SortAndFiltersFloatingAction hasSort totalCount={totalCount}>
-          <BreedFilterForm />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )
@@ -226,8 +229,14 @@ export function BreedItem({
         </span>
       </span>
 
-      <span className="flex h-5.5 items-center gap-1">
-        <Action asChild variant="text" color="gray" isIconOnly title="Modifier">
+      <span className="-my-3 -mr-3 flex items-center">
+        <Action
+          asChild
+          variant="ghost"
+          color="gray"
+          isIconOnly
+          title="Modifier"
+        >
           <BaseLink to={Routes.breeds.id(breed.id).edit.toString()}>
             <Action.Icon href="icon-pen-solid" />
           </BaseLink>
@@ -236,7 +245,7 @@ export function BreedItem({
         <Dialog>
           <Dialog.Trigger asChild>
             <Action
-              variant="text"
+              variant="ghost"
               color="red"
               isIconOnly
               title={

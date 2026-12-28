@@ -1,7 +1,8 @@
 import type { NavigateFunction } from "@remix-run/react"
-import { useNavigate as useBaseNavigate } from "@remix-run/react"
+import { useNavigate as useBaseNavigate, useParams } from "@remix-run/react"
 import { useCallback, useEffect } from "react"
 import type { NavigateOptions, To } from "react-router"
+import invariant from "tiny-invariant"
 
 import type { LocationState } from "#i/core/location-state.js"
 import { useLocationState } from "#i/core/location-state.js"
@@ -245,6 +246,14 @@ export function useBackIfPossible({
       }
     }
   }, [fallbackRedirectTo, navigate, fromApp])
+}
+
+/** Returns the `$id` of the current route. */
+export function useRouteId() {
+  const { id } = useParams()
+  invariant(id != null, "The route must have an $id param")
+
+  return id
 }
 
 export function useNavigate() {

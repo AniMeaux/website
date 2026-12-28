@@ -35,7 +35,7 @@ export const PageLayout = {
       <span className="flex flex-col first:pl-safe-3 last:pr-safe-3 md:first:pl-5 md:last:pr-5">
         <BaseLink
           {...props}
-          className="flex rounded-2 px-3 py-1 text-body-emphasis text-texte-secondaire transition-[color,background-color,scale] focus-ring-spaced hover:bg-charte-creme focus-visible:focus-ring active:scale-95 aria-[current=page]:bg-charte-jaune aria-[current=page]:text-charte-marine hover:aria-[current=page]:bg-charte-jaune"
+          className="relative flex rounded-2 px-3 py-1 text-body-emphasis text-texte-secondaire transition-[color,background-color,scale] focus-ring-spaced before:absolute before:inset-x-0 before:-inset-y-1.25 hover:bg-charte-creme focus-visible:focus-ring active:scale-95 aria-[current=page]:bg-charte-jaune aria-[current=page]:text-charte-marine hover:aria-[current=page]:bg-charte-jaune"
         />
       </span>
     )

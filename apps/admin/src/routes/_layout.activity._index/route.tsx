@@ -2,7 +2,7 @@ import type { MetaFunction } from "@remix-run/node"
 import { useLoaderData } from "@remix-run/react"
 
 import { ActivityFilters } from "#i/activity/filter-form.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -22,6 +22,10 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+        <SortAndFiltersAction totalCount={totalCount}>
+          <ActivityFilters users={users} />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <CardList />
@@ -39,10 +43,6 @@ export default function Route() {
             </Card>
           </aside>
         </section>
-
-        <SortAndFiltersFloatingAction totalCount={totalCount}>
-          <ActivityFilters users={users} />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

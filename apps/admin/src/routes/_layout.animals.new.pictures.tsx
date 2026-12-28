@@ -23,6 +23,7 @@ import {
 } from "#i/core/cloudinary.server.js"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
+import { Form } from "#i/core/form-elements/form.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
@@ -136,7 +137,14 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <AnimalPicturesForm fetcher={fetcher} />
+            <AnimalPicturesForm
+              leaveAction={
+                <Form.PreviousStepAction
+                  to={Routes.animals.new.situation.toString()}
+                />
+              }
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

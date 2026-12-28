@@ -4,6 +4,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
 import { toIsoDateValue } from "#i/core/dates.js"
+import { Checkbox } from "#i/core/form-elements/checkbox.js"
 import { ControlledInput } from "#i/core/form-elements/controlled-input.js"
 import { Form } from "#i/core/form-elements/form.js"
 import {
@@ -16,11 +17,7 @@ import {
   GROUP_TRANSLATION,
   SORTED_GROUPS,
 } from "#i/users/groups.js"
-import {
-  USER_DEFAULT_SORT,
-  UserSearchParams,
-  UserSort,
-} from "#i/users/search-params.js"
+import { UserSearchParams, UserSort } from "#i/users/search-params.js"
 
 export function UserFilterForm() {
   const [searchParams, setSearchParams] = useOptimisticSearchParams()
@@ -29,51 +26,23 @@ export function UserFilterForm() {
   return (
     <Filters>
       <Filters.Actions>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink replace to={{ search: "" }}>
             Tout effacer
           </BaseLink>
         </Action>
       </Filters.Actions>
 
+      <Filters.Sort
+        name={UserSearchParams.keys.sort}
+        value={userSearchParams.sort}
+      >
+        <option value={UserSort.NAME}>Alphabétique</option>
+
+        <option value={UserSort.LAST_ACTIVITY}>Dernière activité</option>
+      </Filters.Sort>
+
       <Filters.Content>
-        <Filters.Filter
-          value={UserSearchParams.keys.sort}
-          label="Trier"
-          count={userSearchParams.sort === USER_DEFAULT_SORT ? 0 : 1}
-          hiddenContent={
-            userSearchParams.sort !== USER_DEFAULT_SORT ? (
-              <input
-                type="hidden"
-                name={UserSearchParams.keys.sort}
-                value={userSearchParams.sort}
-              />
-            ) : null
-          }
-        >
-          <ToggleInputList>
-            <ToggleInput
-              type="radio"
-              label="Alphabétique"
-              name={UserSearchParams.keys.sort}
-              value={UserSort.NAME}
-              icon={<Icon href="icon-arrow-down-a-z-solid" />}
-              checked={userSearchParams.sort === UserSort.NAME}
-              onChange={() => {}}
-            />
-
-            <ToggleInput
-              type="radio"
-              label="Dernière activité"
-              name={UserSearchParams.keys.sort}
-              value={UserSort.LAST_ACTIVITY}
-              icon={<Icon href="icon-wave-pulse-solid" />}
-              checked={userSearchParams.sort === UserSort.LAST_ACTIVITY}
-              onChange={() => {}}
-            />
-          </ToggleInputList>
-        </Filters.Filter>
-
         <Filters.Filter
           value={UserSearchParams.keys.displayName}
           label="Nom"
@@ -178,16 +147,12 @@ export function UserFilterForm() {
         >
           <Form.Fields>
             <Form.Field>
-              <ToggleInputList>
-                <ToggleInput
-                  type="checkbox"
-                  label="Aucune activité"
-                  name={UserSearchParams.keys.noActivity}
-                  icon={<Icon href="icon-wave-pulse-solid" />}
-                  checked={userSearchParams.noActivity}
-                  onChange={() => {}}
-                />
-              </ToggleInputList>
+              <Checkbox
+                label="Aucune activité"
+                name={UserSearchParams.keys.noActivity}
+                checked={userSearchParams.noActivity}
+                onChange={() => {}}
+              />
             </Form.Field>
 
             <Form.Field>

@@ -16,7 +16,7 @@ import {
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
@@ -191,6 +191,10 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-2 md:flex-row md:gap-5">
+        <SortAndFiltersAction hasSort totalCount={totalCount}>
+          <SortAndFilters />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -213,8 +217,9 @@ export default function Route() {
               ) : null}
 
               {canCreate ? (
-                <Action asChild variant="text">
+                <Action asChild>
                   <BaseLink to={Routes.animals.new.profile.toString()}>
+                    <Action.Icon href="icon-plus-solid" />
                     Créer
                   </BaseLink>
                 </Action>
@@ -245,7 +250,7 @@ export default function Route() {
                   titleElementType="h3"
                   action={
                     !AnimalSearchParams.isEmpty(searchParams) ? (
-                      <Action asChild>
+                      <Action asChild variant="secondary">
                         <BaseLink to={{ search: "" }}>
                           Effacer les filtres
                         </BaseLink>
@@ -275,10 +280,6 @@ export default function Route() {
             </Card.Content>
           </Card>
         </aside>
-
-        <SortAndFiltersFloatingAction hasSort totalCount={totalCount}>
-          <SortAndFilters />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

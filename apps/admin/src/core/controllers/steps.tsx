@@ -52,7 +52,7 @@ Steps.Step = function Step({
     <BaseLink
       to={to}
       replace
-      className="group/step flex gap-1 rounded-2 text-caption-emphasis focus-ring-spaced focus-visible:focus-ring"
+      className="group/step relative flex gap-1 rounded-2 text-caption-emphasis focus-ring-spaced before:absolute before:-inset-x-1 before:-inset-y-2.5 focus-visible:focus-ring"
     >
       <span
         className={cn(

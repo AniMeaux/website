@@ -93,7 +93,10 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <BreedForm fetcher={fetcher} />
+            <BreedForm
+              cancelFallbackTo={Routes.breeds.toString()}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

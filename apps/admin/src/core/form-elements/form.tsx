@@ -1,7 +1,11 @@
 import { cn } from "@animeaux/core"
 import { Primitive } from "@animeaux/react-primitives"
 
+import { Action } from "#i/core/actions.js"
+import { BaseLink } from "#i/core/base-link.js"
 import { ErrorsInlineHelper } from "#i/core/data-display/errors.js"
+import { useLocationState } from "#i/core/location-state.js"
+import { useNavigate } from "#i/core/navigation.js"
 
 export function Form({
   className,
@@ -22,16 +26,66 @@ export function Form({
   )
 }
 
-Form.Action = function FormAction({
+/**
+ * The cancel action must come first, so it's on the left of the primary one.
+ */
+Form.Actions = function FormActions({
   className,
   ...rest
-}: React.ComponentPropsWithoutRef<typeof Primitive.button>) {
+}: React.ComponentPropsWithoutRef<typeof Primitive.div>) {
   return (
-    <Primitive.button
+    <Primitive.div
       {...rest}
-      type="submit"
-      className={cn("w-full md:w-auto", className)}
+      className={cn(
+        "flex w-full items-center justify-between gap-2 md:justify-end",
+        className,
+      )}
     />
+  )
+}
+
+/**
+ * Leaves the form the same way it's left once saved.
+ *
+ * See: apps/admin/src/core/navigation.ts
+ */
+Form.CancelAction = function FormCancelAction({
+  fallbackTo,
+}: {
+  fallbackTo: string
+}) {
+  const { fromApp } = useLocationState()
+  const navigate = useNavigate()
+
+  return (
+    <Action
+      type="button"
+      variant="secondary"
+      onClick={() => {
+        if (fromApp) {
+          navigate(-1)
+        } else {
+          navigate(fallbackTo)
+        }
+      }}
+    >
+      Annuler
+    </Action>
+  )
+}
+
+/** Goes back to the previous step of a form with multiple steps. */
+Form.PreviousStepAction = function FormPreviousStepAction({
+  to,
+}: {
+  to: string
+}) {
+  return (
+    <Action asChild variant="secondary">
+      <BaseLink replace to={to}>
+        Retour
+      </BaseLink>
+    </Action>
   )
 }
 
@@ -71,8 +125,8 @@ Form.Field = function FormField({
       {...rest}
       className={cn(
         isInline
-          ? "grid grid-flow-col grid-cols-1 items-center gap-2"
-          : "flex flex-col",
+          ? "grid min-h-11 grid-flow-col grid-cols-1 items-center gap-3"
+          : "flex flex-col gap-1",
         className,
       )}
     />
@@ -91,7 +145,7 @@ Form.Label = function FormLabel({
       {...props}
       htmlFor={htmlFor}
       className={cn(
-        "text-caption-default text-texte-secondaire",
+        "text-body-emphasis",
         htmlFor != null ? "cursor-pointer" : undefined,
         className,
       )}

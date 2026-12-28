@@ -116,7 +116,7 @@ function InvoiceListItem({
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <Action isIconOnly variant="text" color="gray">
+          <Action isIconOnly variant="soft">
             <Action.Icon href="icon-ellipsis-solid" />
           </Action>
         </DropdownMenu.Trigger>

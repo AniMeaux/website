@@ -121,7 +121,11 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <ColorForm defaultColor={color} fetcher={fetcher} />
+            <ColorForm
+              cancelFallbackTo={Routes.colors.toString()}
+              defaultColor={color}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

@@ -72,7 +72,7 @@ function PaginatorItem({
       <BaseLink
         to={isActive ? undefined : to}
         className={cn(
-          "flex text-caption-emphasis transition-colors ease-in-out",
+          "flex min-h-10 min-w-10 items-center justify-center text-caption-emphasis transition-colors ease-in-out",
           { "rounded-2 px-3": !isEllipsis },
           {
             "bg-charte-jaune text-charte-marine": isActive,

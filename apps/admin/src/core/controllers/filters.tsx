@@ -1,8 +1,17 @@
 import { cn, joinReactNodes } from "@animeaux/core"
 import { Form, useSubmit } from "@remix-run/react"
-import { Children, createContext, useContext, useMemo, useState } from "react"
+import {
+  Children,
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  useState,
+} from "react"
 
 import { Chip } from "#i/core/data-display/chip.js"
+import { Form as FormElement } from "#i/core/form-elements/form.js"
+import { Select } from "#i/core/form-elements/select.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
 
@@ -27,6 +36,34 @@ Filters.Actions = function FiltersActions({
   children?: React.ReactNode
 }) {
   return <div className="flex flex-col gap-2">{children}</div>
+}
+
+Filters.Sort = function FiltersSort({
+  name,
+  value,
+  children,
+}: {
+  name: string
+  value: string
+  children?: React.ReactNode
+}) {
+  const id = useId()
+
+  return (
+    <FormElement.Field>
+      <FormElement.Label htmlFor={id}>Trier par</FormElement.Label>
+
+      <Select
+        id={id}
+        name={name}
+        value={value}
+        // The change is handled by the enclosing form.
+        onChange={() => {}}
+      >
+        {children}
+      </Select>
+    </FormElement.Field>
+  )
 }
 
 type FiltersContentContextValue = {

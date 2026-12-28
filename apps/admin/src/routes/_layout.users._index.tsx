@@ -13,7 +13,7 @@ import { promiseHash } from "remix-utils/promise"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { toRoundedRelative } from "#i/core/dates.js"
@@ -81,6 +81,10 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-2 md:gap-5">
+        <SortAndFiltersAction hasSort totalCount={userCount}>
+          <UserFilterForm />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <Card>
@@ -89,8 +93,11 @@ export default function Route() {
                   {userCount} {userCount > 1 ? "utilisateurs" : "utilisateur"}
                 </Card.Title>
 
-                <Action asChild variant="text">
-                  <BaseLink to={Routes.users.new.toString()}>Créer</BaseLink>
+                <Action asChild>
+                  <BaseLink to={Routes.users.new.toString()}>
+                    <Action.Icon href="icon-plus-solid" />
+                    Créer
+                  </BaseLink>
                 </Action>
               </Card.Header>
 
@@ -113,7 +120,7 @@ export default function Route() {
                     titleElementType="h3"
                     action={
                       !UserSearchParams.isEmpty(searchParams) ? (
-                        <Action asChild>
+                        <Action asChild variant="secondary">
                           <BaseLink to={{ search: "" }}>
                             Effacer les filtres
                           </BaseLink>
@@ -144,10 +151,6 @@ export default function Route() {
             </Card>
           </aside>
         </section>
-
-        <SortAndFiltersFloatingAction hasSort totalCount={userCount}>
-          <UserFilterForm />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

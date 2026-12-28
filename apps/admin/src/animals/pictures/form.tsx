@@ -39,7 +39,10 @@ export const ActionFormData = FormDataDelegate.create(
 export function AnimalPicturesForm({
   defaultAnimal,
   fetcher,
+  leaveAction,
 }: {
+  /** "Annuler" or "Retour", displayed on the left of the submit action. */
+  leaveAction: React.ReactNode
   defaultAnimal?: null | SerializeFrom<Pick<Animal, "avatar" | "pictures">>
   fetcher: FetcherWithComponents<{
     errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
@@ -133,12 +136,14 @@ export function AnimalPicturesForm({
         </DragAndDropContextProvider>
       </Form.Fields>
 
-      <Form.Action asChild>
-        <Action>
+      <Form.Actions>
+        {leaveAction}
+
+        <Action type="submit">
           {isCreate ? "Créer" : "Enregistrer"}
           <Action.Loader isLoading={fetcher.state !== "idle"} />
         </Action>
-      </Form.Action>
+      </Form.Actions>
     </Form>
   )
 }

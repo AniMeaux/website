@@ -51,7 +51,7 @@ export function CardList() {
             titleElementType="h3"
             action={
               !ApplicationSearchParams.isEmpty(searchParams) ? (
-                <Action asChild>
+                <Action asChild variant="secondary">
                   <BaseLink to={{ search: "" }}>Effacer les filtres</BaseLink>
                 </Action>
               ) : null

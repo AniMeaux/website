@@ -55,7 +55,7 @@ function StandSizeItem({
   return (
     <BaseLink
       to={Routes.show.standSizes.id(standSize.id).toString()}
-      className="col-span-full grid grid-cols-subgrid items-center rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
+      className="col-span-full grid min-h-10 grid-cols-subgrid items-center rounded-2 bg-fond-blanc px-1 py-2 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <StandSizeBookingIcon standSize={standSize} className="icon-5" />
 

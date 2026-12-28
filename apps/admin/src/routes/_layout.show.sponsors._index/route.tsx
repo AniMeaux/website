@@ -5,7 +5,7 @@ import type { MetaFunction } from "@remix-run/react"
 import { useLoaderData } from "@remix-run/react"
 import invariant from "tiny-invariant"
 
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -103,7 +103,11 @@ export default function Route() {
   const { totalCount } = useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Content className="grid grid-cols-1">
+    <PageLayout.Content className="grid grid-cols-1 gap-2">
+      <SortAndFiltersAction totalCount={totalCount}>
+        <SponsorFilters />
+      </SortAndFiltersAction>
+
       <section className="flex flex-col gap-2 md:flex-row md:gap-5">
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <CardList />
@@ -121,10 +125,6 @@ export default function Route() {
           </Card>
         </aside>
       </section>
-
-      <SortAndFiltersFloatingAction totalCount={totalCount}>
-        <SponsorFilters />
-      </SortAndFiltersFloatingAction>
     </PageLayout.Content>
   )
 }

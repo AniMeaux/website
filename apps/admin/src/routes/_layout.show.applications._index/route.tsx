@@ -5,7 +5,7 @@ import type { MetaFunction } from "@remix-run/react"
 import { useLoaderData } from "@remix-run/react"
 import { promiseHash } from "remix-utils/promise"
 
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -80,7 +80,11 @@ export default function Route() {
   const { totalCount, standSizes } = useLoaderData<typeof loader>()
 
   return (
-    <PageLayout.Content className="grid grid-cols-1">
+    <PageLayout.Content className="grid grid-cols-1 gap-2">
+      <SortAndFiltersAction hasSort totalCount={totalCount}>
+        <ApplicationFilters standSizes={standSizes} />
+      </SortAndFiltersAction>
+
       <section className="flex flex-col gap-2 md:flex-row md:gap-5">
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <CardList />
@@ -89,7 +93,7 @@ export default function Route() {
         <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
-              <Card.Title>Filtrer</Card.Title>
+              <Card.Title>Trier et filtrer</Card.Title>
             </Card.Header>
 
             <Card.Content hasVerticalScroll>
@@ -98,10 +102,6 @@ export default function Route() {
           </Card>
         </aside>
       </section>
-
-      <SortAndFiltersFloatingAction totalCount={totalCount}>
-        <ApplicationFilters standSizes={standSizes} />
-      </SortAndFiltersFloatingAction>
     </PageLayout.Content>
   )
 }

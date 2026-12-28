@@ -4,10 +4,10 @@ import type { FetcherWithComponents } from "@remix-run/react"
 import { useEffect, useRef, useState } from "react"
 
 import { Action } from "#i/core/actions.js"
+import { Checkbox } from "#i/core/form-elements/checkbox.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
-import { Switch } from "#i/core/form-elements/switch.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Spinner } from "#i/core/loaders/spinner.js"
 import { Icon } from "#i/generated/icon.js"
@@ -49,7 +49,9 @@ const DEFAULT_STATE: State = {
 
 export function PressArticleForm({
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   fetcher: FetcherWithComponents<{
     errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
   }>
@@ -145,11 +147,8 @@ export function PressArticleForm({
           <Separator />
 
           <Form.Field isInline>
-            <Form.Label htmlFor="autofill">Remplissage automatique</Form.Label>
-            {scrapUrlFetcher.state === "loading" ? <Spinner /> : null}
-
-            <Switch
-              id="autofill"
+            <Checkbox
+              label="Remplir le reste à partir du lien"
               name="autofill"
               checked={state.isAutofill}
               onChange={(event) =>
@@ -159,6 +158,8 @@ export function PressArticleForm({
                 }))
               }
             />
+
+            {scrapUrlFetcher.state === "loading" ? <Spinner /> : null}
           </Form.Field>
 
           <Form.Field>
@@ -328,12 +329,14 @@ export function PressArticleForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
+        <Form.Actions>
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
           <Action type="submit">
             Ajouter
             <Action.Loader isLoading={fetcher.state !== "idle"} />
           </Action>
-        </Form.Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

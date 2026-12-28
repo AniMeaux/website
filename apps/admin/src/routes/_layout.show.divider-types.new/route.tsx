@@ -3,7 +3,9 @@ import type { MetaFunction } from "@remix-run/react"
 
 import { Action } from "#i/core/actions.js"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
+import { Form } from "#i/core/form-elements/form.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { FieldsetDetails } from "#i/show/divider-type/fieldset-details.js"
 import { FieldsetIdentification } from "#i/show/divider-type/fieldset-identification.js"
@@ -40,10 +42,14 @@ export default function Route() {
 
         <FieldsetDetails fields={fields} />
 
-        <Action type="submit" className="mx-4 md:mx-0 md:justify-self-end">
-          Créer
-          <Action.Loader isLoading={fetcher.state !== "idle"} />
-        </Action>
+        <Form.Actions className="px-4 md:px-0">
+          <Form.CancelAction fallbackTo={Routes.show.dividerTypes.toString()} />
+
+          <Action type="submit">
+            Créer
+            <Action.Loader isLoading={fetcher.state !== "idle"} />
+          </Action>
+        </Form.Actions>
       </fetcher.Form>
     </PageLayout.Content>
   )

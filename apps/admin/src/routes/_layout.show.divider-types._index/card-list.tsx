@@ -20,8 +20,9 @@ export function CardList() {
           {dividerTypes.length > 1 ? "types de cloison" : "type de cloison"}
         </Card.Title>
 
-        <Action asChild variant="text">
+        <Action asChild>
           <BaseLink to={Routes.show.dividerTypes.new.toString()}>
+            <Action.Icon href="icon-plus-solid" />
             Créer
           </BaseLink>
         </Action>

@@ -133,7 +133,7 @@ const InputTrigger = forwardRef<
       </BaseTextInput.ActionAdornment>
     ) : null,
     <BaseTextInput.Adornment key="caret">
-      <Icon href="icon-caret-down-solid" />
+      <Icon href="icon-angle-down-solid" className="icon-4" />
     </BaseTextInput.Adornment>,
   ].filter(Boolean)
 
@@ -151,7 +151,11 @@ const InputTrigger = forwardRef<
           disabled={disabled}
           data-invalid={toBooleanAttribute(hasError)}
         >
-          {fosterFamily?.displayName}
+          {fosterFamily?.displayName ?? (
+            <BaseTextInput.Placeholder>
+              Chercher une famille d’accueil
+            </BaseTextInput.Placeholder>
+          )}
         </TriggerElement>
       </BaseTextInput>
 

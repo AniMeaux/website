@@ -108,7 +108,10 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <UserForm fetcher={fetcher} />
+            <UserForm
+              cancelFallbackTo={Routes.users.toString()}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

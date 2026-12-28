@@ -6,7 +6,11 @@ import type { SerializeFrom } from "@remix-run/node"
 import type { FetcherWithComponents } from "@remix-run/react"
 import { useEffect, useRef } from "react"
 
-import { SORTED_SPECIES, SPECIES_TRANSLATION } from "#i/animals/species.js"
+import {
+  SORTED_SPECIES,
+  SPECIES_ICON,
+  SPECIES_TRANSLATION,
+} from "#i/animals/species.js"
 import { Action } from "#i/core/actions.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
@@ -29,7 +33,9 @@ export const ActionFormData = FormDataDelegate.create(
 export function BreedForm({
   defaultBreed,
   fetcher,
+  cancelFallbackTo,
 }: {
+  cancelFallbackTo: string
   defaultBreed?: SerializeFrom<Pick<Breed, "name" | "species">>
   fetcher: FetcherWithComponents<{
     errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
@@ -95,6 +101,7 @@ export function BreedForm({
                 <RadioInput
                   ref={index === 0 ? speciesRef : null}
                   key={species}
+                  icon={<Icon href={SPECIES_ICON[species]} />}
                   label={SPECIES_TRANSLATION[species]}
                   name={ActionFormData.keys.species}
                   value={species}
@@ -112,9 +119,11 @@ export function BreedForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Créer" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          <Form.CancelAction fallbackTo={cancelFallbackTo} />
+
+          <Action type="submit">{isCreate ? "Créer" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

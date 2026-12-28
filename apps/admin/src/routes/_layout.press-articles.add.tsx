@@ -115,7 +115,10 @@ export default function Route() {
           </Card.Header>
 
           <Card.Content>
-            <PressArticleForm fetcher={fetcher} />
+            <PressArticleForm
+              cancelFallbackTo={Routes.pressArticles.toString()}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

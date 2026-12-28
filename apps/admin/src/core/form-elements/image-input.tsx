@@ -107,14 +107,15 @@ function ImageInputPreviewOverSizeHelper({
 
 function ImageInputPreviewAction({
   className,
+  isIconOnly = false,
   ...rest
 }: Omit<ActionProps, "color" | "type" | "variant">) {
   return (
     <Action
       {...rest}
       type="button"
-      variant="translucid"
-      color="black"
+      isIconOnly={isIconOnly}
+      variant={isIconOnly ? "floating" : "secondary"}
       className={cn(className, "absolute right-1 bottom-1")}
     />
   )

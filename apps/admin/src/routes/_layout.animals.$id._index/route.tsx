@@ -409,7 +409,7 @@ function ActionCard() {
       <Card.Content>
         <Dialog>
           <Dialog.Trigger asChild>
-            <Action variant="secondary" color="red">
+            <Action variant="danger">
               <Action.Icon href="icon-trash-solid" />
               Supprimer
             </Action>

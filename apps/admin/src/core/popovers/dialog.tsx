@@ -2,7 +2,7 @@ import { cn } from "@animeaux/core"
 import * as RadixDialog from "@radix-ui/react-dialog"
 import { createContext, useContext, useMemo } from "react"
 
-import type { ActionColor } from "#i/core/actions.js"
+import type { ActionProps } from "#i/core/actions.js"
 import { Action } from "#i/core/actions.js"
 import { Overlay } from "#i/core/popovers/overlay.js"
 import type { IconName } from "#i/generated/icon.js"
@@ -104,7 +104,7 @@ Dialog.Actions = function DialogActions({
   children?: React.ReactNode
 }) {
   return (
-    <footer className="flex items-center justify-between gap-5">
+    <footer className="grid auto-cols-fr grid-flow-col gap-3">
       {children}
     </footer>
   )
@@ -117,7 +117,7 @@ Dialog.CloseAction = function DialogCloseAction({
 }) {
   return (
     <RadixDialog.Close asChild>
-      <Action variant="text" color="gray">
+      <Action type="button" variant="secondary">
         {children}
       </Action>
     </RadixDialog.Close>
@@ -126,7 +126,7 @@ Dialog.CloseAction = function DialogCloseAction({
 
 type DialogConfirmActionProps = Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "className"
+  "className" | "color"
 >
 
 Dialog.ConfirmAction = function DialogConfirmAction(
@@ -137,14 +137,17 @@ Dialog.ConfirmAction = function DialogConfirmAction(
   return (
     <Action
       {...props}
-      variant="secondary"
-      color={VARIANT_CONFIRM_ACTION_COLOR[variant]}
+      variant={VARIANT_CONFIRM_ACTION_VARIANT[variant]}
+      className="w-full"
     />
   )
 }
 
-const VARIANT_CONFIRM_ACTION_COLOR: Record<DialogVariant, ActionColor> = {
-  alert: "red",
-  info: "blue",
-  warning: "orange",
+const VARIANT_CONFIRM_ACTION_VARIANT: Record<
+  DialogVariant,
+  ActionProps["variant"]
+> = {
+  alert: "delete",
+  info: "primary",
+  warning: "primary",
 }

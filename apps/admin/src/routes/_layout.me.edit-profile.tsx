@@ -178,9 +178,11 @@ export default function Route() {
                   </Form.Field>
                 </Form.Fields>
 
-                <Form.Action asChild>
-                  <Action>Enregistrer</Action>
-                </Form.Action>
+                <Form.Actions>
+                  <Form.CancelAction fallbackTo={Routes.me.toString()} />
+
+                  <Action type="submit">Enregistrer</Action>
+                </Form.Actions>
               </fetcher.Form>
             </Form>
           </Card.Content>
