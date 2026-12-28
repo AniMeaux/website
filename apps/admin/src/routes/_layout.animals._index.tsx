@@ -147,14 +147,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
         birthdate: true,
         gender: true,
         id: true,
-        manager: { select: { displayName: true } },
         name: true,
         species: true,
         status: true,
 
         ...(isCurrentUserAnimalAdmin
           ? {
-              fosterFamily: { select: { city: true, displayName: true } },
               isSterilizationMandatory: true,
               isSterilized: true,
               nextVaccinationDate: true,
