@@ -10,14 +10,16 @@ import { ACTIVE_ANIMAL_STATUS, SORTED_STATUS } from "#i/animals/status.js"
 export const HAS_UP_COMMING_STERILISATION_CONDITIONS = {
   isSterilizationMandatory: true,
   isSterilized: false,
-  species: [Species.CAT, Species.DOG],
   status: difference(SORTED_STATUS, [
     Status.DECEASED,
     Status.LOST,
     Status.RETURNED,
     Status.TRANSFERRED,
   ]),
-  ageInMonths: 6,
+  ageInMonths: new Map<Species, number>([
+    [Species.CAT, 6],
+    [Species.DOG, 12],
+  ]),
 }
 
 export function hasUpCommingSterilisation<
@@ -30,15 +32,19 @@ export function hasUpCommingSterilisation<
 ): animal is Required<
   SetNonNullable<TAnimal, "isSterilizationMandatory" | "isSterilized">
 > {
+  const ageInMonths = HAS_UP_COMMING_STERILISATION_CONDITIONS.ageInMonths.get(
+    animal.species,
+  )
+
   return (
+    ageInMonths != null &&
     animal.isSterilizationMandatory ===
       HAS_UP_COMMING_STERILISATION_CONDITIONS.isSterilizationMandatory &&
     animal.isSterilized ===
       HAS_UP_COMMING_STERILISATION_CONDITIONS.isSterilized &&
-    HAS_UP_COMMING_STERILISATION_CONDITIONS.species.includes(animal.species) &&
     HAS_UP_COMMING_STERILISATION_CONDITIONS.status.includes(animal.status) &&
     DateTime.now().diff(DateTime.fromISO(animal.birthdate), "months").months >=
-      HAS_UP_COMMING_STERILISATION_CONDITIONS.ageInMonths
+      ageInMonths
   )
 }
 

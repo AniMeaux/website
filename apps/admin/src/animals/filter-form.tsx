@@ -32,6 +32,8 @@ import {
   AnimalSort,
   AnimalSortSearchParams,
   AnimalSterilization,
+  AnimalTab,
+  AnimalTabSearchParams,
   AnimalVaccination,
 } from "#i/animals/search-params.js"
 import {
@@ -49,6 +51,7 @@ import {
   STATUS_TRANSLATION,
   StatusIcon,
 } from "#i/animals/status.js"
+import { getAnimalTab } from "#i/animals/tab.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
@@ -83,9 +86,7 @@ export function AnimalFilters({
   const animalSortSearchParams = AnimalSortSearchParams.parse(searchParams)
   const animalSearchParams = AnimalSearchParams.parse(searchParams)
 
-  const isCurrentUserManager = hasGroups(currentUser, [
-    UserGroup.ANIMAL_MANAGER,
-  ])
+  const tab = getAnimalTab(searchParams, currentUser)
 
   const isCurrentUserAnimalAdmin = hasGroups(currentUser, [
     UserGroup.ADMIN,
@@ -95,18 +96,17 @@ export function AnimalFilters({
 
   return (
     <Filters>
+      <input type="hidden" name={AnimalTabSearchParams.keys.tab} value={tab} />
+
       <Filters.Actions>
         <Action asChild variant="secondary">
-          <BaseLink replace to={{ search: "" }}>
+          <BaseLink
+            replace
+            to={{ search: AnimalTabSearchParams.format({ tab }) }}
+          >
             Tout effacer
           </BaseLink>
         </Action>
-
-        <ActiveFilterLink />
-
-        {isCurrentUserManager ? (
-          <ManagerActiveFilterLink currentUser={currentUser} />
-        ) : null}
       </Filters.Actions>
 
       <Filters.Sort
@@ -332,7 +332,12 @@ export function AnimalFilters({
           )}
         >
           <ToggleInputList>
-            {SORTED_STATUS.map((status) => (
+            {(tab === AnimalTab.ALL
+              ? SORTED_STATUS
+              : SORTED_STATUS.filter((status) =>
+                  ACTIVE_ANIMAL_STATUS.includes(status),
+                )
+            ).map((status) => (
               <ToggleInput
                 key={status}
                 type="checkbox"
@@ -598,6 +603,18 @@ export function AnimalFilters({
 
               <ToggleInput
                 type="checkbox"
+                label="À prévoir"
+                name={AnimalSearchParams.keys.sterilizations}
+                value={AnimalSterilization.TO_PLAN}
+                icon={<Icon href="icon-scissors-solid" />}
+                checked={animalSearchParams.sterilizations.has(
+                  AnimalSterilization.TO_PLAN,
+                )}
+                onChange={() => {}}
+              />
+
+              <ToggleInput
+                type="checkbox"
                 label="Non, et ne le sera pas"
                 name={AnimalSearchParams.keys.sterilizations}
                 value={AnimalSterilization.NOT_MANDATORY}
@@ -769,138 +786,142 @@ export function AnimalFilters({
 
         <ScreeningAndDiagnosisFilter currentUser={currentUser} />
 
-        <Filters.Filter
-          value={AnimalSearchParams.keys.adoptionOptions}
-          label="Adoption"
-          count={
-            (animalSearchParams.adoptionDateStart == null ? 0 : 1) +
-            (animalSearchParams.adoptionDateEnd == null ? 0 : 1) +
-            animalSearchParams.adoptionOptions.size
-          }
-          hiddenContent={
-            <>
-              {animalSearchParams.adoptionDateStart == null ? null : (
-                <input
-                  type="hidden"
+        {tab === AnimalTab.ALL ? (
+          <Filters.Filter
+            value={AnimalSearchParams.keys.adoptionOptions}
+            label="Adoption"
+            count={
+              (animalSearchParams.adoptionDateStart == null ? 0 : 1) +
+              (animalSearchParams.adoptionDateEnd == null ? 0 : 1) +
+              animalSearchParams.adoptionOptions.size
+            }
+            hiddenContent={
+              <>
+                {animalSearchParams.adoptionDateStart == null ? null : (
+                  <input
+                    type="hidden"
+                    name={AnimalSearchParams.keys.adoptionDateStart}
+                    value={toIsoDateValue(animalSearchParams.adoptionDateStart)}
+                  />
+                )}
+                {animalSearchParams.adoptionDateEnd == null ? null : (
+                  <input
+                    type="hidden"
+                    name={AnimalSearchParams.keys.adoptionDateEnd}
+                    value={toIsoDateValue(animalSearchParams.adoptionDateEnd)}
+                  />
+                )}
+                {Array.from(animalSearchParams.adoptionOptions).map(
+                  (adoptionOption) => (
+                    <input
+                      key={adoptionOption}
+                      type="hidden"
+                      name={AnimalSearchParams.keys.adoptionOptions}
+                      value={adoptionOption}
+                    />
+                  ),
+                )}
+              </>
+            }
+          >
+            <Form.Fields>
+              <Form.Field>
+                <ToggleInputList>
+                  {SORTED_ADOPTION_OPTION.map((adoptionOption) => (
+                    <ToggleInput
+                      key={adoptionOption}
+                      type="checkbox"
+                      label={ADOPTION_OPTION_TRANSLATION[adoptionOption]}
+                      name={AnimalSearchParams.keys.adoptionOptions}
+                      value={adoptionOption}
+                      icon={
+                        <Icon href={ADOPTION_OPTION_ICON[adoptionOption]} />
+                      }
+                      checked={animalSearchParams.adoptionOptions.has(
+                        adoptionOption,
+                      )}
+                      onChange={() => {}}
+                    />
+                  ))}
+                </ToggleInputList>
+              </Form.Field>
+
+              <Form.Field>
+                <Form.Label htmlFor={AnimalSearchParams.keys.adoptionDateStart}>
+                  Adopté après le et incluant
+                </Form.Label>
+
+                <ControlledInput
+                  type="date"
+                  id={AnimalSearchParams.keys.adoptionDateStart}
                   name={AnimalSearchParams.keys.adoptionDateStart}
                   value={toIsoDateValue(animalSearchParams.adoptionDateStart)}
+                  leftAdornment={
+                    <ControlledInput.Adornment>
+                      <Icon href="icon-calendar-days-solid" />
+                    </ControlledInput.Adornment>
+                  }
+                  rightAdornment={
+                    animalSearchParams.adoptionDateStart != null ? (
+                      <ControlledInput.ActionAdornment
+                        onClick={() => {
+                          setSearchParams((searchParams) => {
+                            return AnimalSearchParams.set(
+                              searchParams,
+                              (animalSearchParams) => ({
+                                ...animalSearchParams,
+                                adoptionDateStart: undefined,
+                              }),
+                            )
+                          })
+                        }}
+                      >
+                        <Icon href="icon-x-mark-solid" />
+                      </ControlledInput.ActionAdornment>
+                    ) : null
+                  }
                 />
-              )}
-              {animalSearchParams.adoptionDateEnd == null ? null : (
-                <input
-                  type="hidden"
+              </Form.Field>
+
+              <Form.Field>
+                <Form.Label htmlFor={AnimalSearchParams.keys.adoptionDateEnd}>
+                  Adopté avant le et incluant
+                </Form.Label>
+
+                <ControlledInput
+                  type="date"
+                  id={AnimalSearchParams.keys.adoptionDateEnd}
                   name={AnimalSearchParams.keys.adoptionDateEnd}
                   value={toIsoDateValue(animalSearchParams.adoptionDateEnd)}
+                  leftAdornment={
+                    <ControlledInput.Adornment>
+                      <Icon href="icon-calendar-days-solid" />
+                    </ControlledInput.Adornment>
+                  }
+                  rightAdornment={
+                    animalSearchParams.adoptionDateEnd != null ? (
+                      <ControlledInput.ActionAdornment
+                        onClick={() => {
+                          setSearchParams((searchParams) => {
+                            return AnimalSearchParams.set(
+                              searchParams,
+                              (animalSearchParams) => ({
+                                ...animalSearchParams,
+                                adoptionDateEnd: undefined,
+                              }),
+                            )
+                          })
+                        }}
+                      >
+                        <Icon href="icon-x-mark-solid" />
+                      </ControlledInput.ActionAdornment>
+                    ) : null
+                  }
                 />
-              )}
-              {Array.from(animalSearchParams.adoptionOptions).map(
-                (adoptionOption) => (
-                  <input
-                    key={adoptionOption}
-                    type="hidden"
-                    name={AnimalSearchParams.keys.adoptionOptions}
-                    value={adoptionOption}
-                  />
-                ),
-              )}
-            </>
-          }
-        >
-          <Form.Fields>
-            <Form.Field>
-              <ToggleInputList>
-                {SORTED_ADOPTION_OPTION.map((adoptionOption) => (
-                  <ToggleInput
-                    key={adoptionOption}
-                    type="checkbox"
-                    label={ADOPTION_OPTION_TRANSLATION[adoptionOption]}
-                    name={AnimalSearchParams.keys.adoptionOptions}
-                    value={adoptionOption}
-                    icon={<Icon href={ADOPTION_OPTION_ICON[adoptionOption]} />}
-                    checked={animalSearchParams.adoptionOptions.has(
-                      adoptionOption,
-                    )}
-                    onChange={() => {}}
-                  />
-                ))}
-              </ToggleInputList>
-            </Form.Field>
-
-            <Form.Field>
-              <Form.Label htmlFor={AnimalSearchParams.keys.adoptionDateStart}>
-                Adopté après le et incluant
-              </Form.Label>
-
-              <ControlledInput
-                type="date"
-                id={AnimalSearchParams.keys.adoptionDateStart}
-                name={AnimalSearchParams.keys.adoptionDateStart}
-                value={toIsoDateValue(animalSearchParams.adoptionDateStart)}
-                leftAdornment={
-                  <ControlledInput.Adornment>
-                    <Icon href="icon-calendar-days-solid" />
-                  </ControlledInput.Adornment>
-                }
-                rightAdornment={
-                  animalSearchParams.adoptionDateStart != null ? (
-                    <ControlledInput.ActionAdornment
-                      onClick={() => {
-                        setSearchParams((searchParams) => {
-                          return AnimalSearchParams.set(
-                            searchParams,
-                            (animalSearchParams) => ({
-                              ...animalSearchParams,
-                              adoptionDateStart: undefined,
-                            }),
-                          )
-                        })
-                      }}
-                    >
-                      <Icon href="icon-x-mark-solid" />
-                    </ControlledInput.ActionAdornment>
-                  ) : null
-                }
-              />
-            </Form.Field>
-
-            <Form.Field>
-              <Form.Label htmlFor={AnimalSearchParams.keys.adoptionDateEnd}>
-                Adopté avant le et incluant
-              </Form.Label>
-
-              <ControlledInput
-                type="date"
-                id={AnimalSearchParams.keys.adoptionDateEnd}
-                name={AnimalSearchParams.keys.adoptionDateEnd}
-                value={toIsoDateValue(animalSearchParams.adoptionDateEnd)}
-                leftAdornment={
-                  <ControlledInput.Adornment>
-                    <Icon href="icon-calendar-days-solid" />
-                  </ControlledInput.Adornment>
-                }
-                rightAdornment={
-                  animalSearchParams.adoptionDateEnd != null ? (
-                    <ControlledInput.ActionAdornment
-                      onClick={() => {
-                        setSearchParams((searchParams) => {
-                          return AnimalSearchParams.set(
-                            searchParams,
-                            (animalSearchParams) => ({
-                              ...animalSearchParams,
-                              adoptionDateEnd: undefined,
-                            }),
-                          )
-                        })
-                      }}
-                    >
-                      <Icon href="icon-x-mark-solid" />
-                    </ControlledInput.ActionAdornment>
-                  ) : null
-                }
-              />
-            </Form.Field>
-          </Form.Fields>
-        </Filters.Filter>
+              </Form.Field>
+            </Form.Fields>
+          </Filters.Filter>
+        ) : null}
 
         {fosterFamilies.length > 0 ? (
           <Filters.Filter
@@ -939,36 +960,38 @@ export function AnimalFilters({
           </Filters.Filter>
         ) : null}
 
-        <Filters.Filter
-          value={AnimalSearchParams.keys.managersId}
-          label="Responsables"
-          count={animalSearchParams.managersId.size}
-          hiddenContent={Array.from(animalSearchParams.managersId).map(
-            (managerId) => (
-              <input
-                key={managerId}
-                type="hidden"
-                name={AnimalSearchParams.keys.managersId}
-                value={managerId}
-              />
-            ),
-          )}
-        >
-          <ToggleInputList>
-            {managers.map((manager) => (
-              <ToggleInput
-                key={manager.id}
-                type="checkbox"
-                label={manager.displayName}
-                name={AnimalSearchParams.keys.managersId}
-                value={manager.id}
-                icon={<UserAvatar user={manager} size="sm" />}
-                checked={animalSearchParams.managersId.has(manager.id)}
-                onChange={() => {}}
-              />
-            ))}
-          </ToggleInputList>
-        </Filters.Filter>
+        {tab !== AnimalTab.MINE ? (
+          <Filters.Filter
+            value={AnimalSearchParams.keys.managersId}
+            label="Responsables"
+            count={animalSearchParams.managersId.size}
+            hiddenContent={Array.from(animalSearchParams.managersId).map(
+              (managerId) => (
+                <input
+                  key={managerId}
+                  type="hidden"
+                  name={AnimalSearchParams.keys.managersId}
+                  value={managerId}
+                />
+              ),
+            )}
+          >
+            <ToggleInputList>
+              {managers.map((manager) => (
+                <ToggleInput
+                  key={manager.id}
+                  type="checkbox"
+                  label={manager.displayName}
+                  name={AnimalSearchParams.keys.managersId}
+                  value={manager.id}
+                  icon={<UserAvatar user={manager} size="sm" />}
+                  checked={animalSearchParams.managersId.has(manager.id)}
+                  onChange={() => {}}
+                />
+              ))}
+            </ToggleInputList>
+          </Filters.Filter>
+        ) : null}
 
         <Filters.Filter
           value={AnimalSearchParams.keys.nameOrAlias}
@@ -1010,53 +1033,6 @@ export function AnimalFilters({
         </Filters.Filter>
       </Filters.Content>
     </Filters>
-  )
-}
-
-function ActiveFilterLink() {
-  const toSearchParams = AnimalSearchParams.create({
-    statuses: new Set(ACTIVE_ANIMAL_STATUS),
-  })
-
-  const [searchParams] = useOptimisticSearchParams()
-  AnimalSortSearchParams.copy(searchParams, toSearchParams)
-
-  const isActive = AnimalSearchParams.areEqual(searchParams, toSearchParams)
-
-  return (
-    <Action asChild variant={isActive ? "soft" : "secondary"}>
-      <BaseLink replace to={{ search: toSearchParams.toString() }}>
-        {isActive ? <Action.Icon href="icon-check-solid" /> : null}
-        Animaux en charge
-      </BaseLink>
-    </Action>
-  )
-}
-
-type ManagerActiveFilterLinkProps = {
-  currentUser: Pick<User, "groups" | "id">
-}
-
-function ManagerActiveFilterLink({
-  currentUser,
-}: ManagerActiveFilterLinkProps) {
-  const toSearchParams = AnimalSearchParams.create({
-    statuses: new Set(ACTIVE_ANIMAL_STATUS),
-    managersId: new Set([currentUser.id]),
-  })
-
-  const [searchParams] = useOptimisticSearchParams()
-  AnimalSortSearchParams.copy(searchParams, toSearchParams)
-
-  const isActive = AnimalSearchParams.areEqual(searchParams, toSearchParams)
-
-  return (
-    <Action asChild variant={isActive ? "soft" : "secondary"}>
-      <BaseLink replace to={{ search: toSearchParams.toString() }}>
-        {isActive ? <Action.Icon href="icon-check-solid" /> : null}À votre
-        charge
-      </BaseLink>
-    </Action>
   )
 }
 

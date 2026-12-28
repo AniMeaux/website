@@ -1,5 +1,5 @@
 import { cn } from "@animeaux/core"
-import type { Animal, Species, User } from "@animeaux/prisma"
+import type { Animal, FosterFamily, Species, User } from "@animeaux/prisma"
 import { Gender } from "@animeaux/prisma"
 import type { SerializeFrom } from "@remix-run/node"
 import { forwardRef } from "react"
@@ -13,6 +13,7 @@ import {
 } from "#i/animals/situation/health.js"
 import { getSpeciesLabels } from "#i/animals/species.js"
 import { StatusBadge } from "#i/animals/status.js"
+import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import type { DynamicImageProps } from "#i/core/data-display/image.js"
@@ -24,8 +25,10 @@ import { Icon } from "#i/generated/icon.js"
 
 export function AnimalItem({
   animal,
+  hasImagePlaceholder,
   imageSizeMapping,
   imageLoading,
+  listSearch,
   className,
 }: {
   animal: SerializeFrom<
@@ -46,11 +49,14 @@ export function AnimalItem({
           "isSterilizationMandatory" | "isSterilized" | "nextVaccinationDate"
         >
       > & {
+        fosterFamily?: null | Pick<FosterFamily, "city" | "displayName">
         manager?: null | Pick<User, "displayName">
       }
   >
+  hasImagePlaceholder?: DynamicImageProps["hasPlaceholder"]
   imageSizeMapping: DynamicImageProps["sizeMapping"]
   imageLoading?: DynamicImageProps["loading"]
+  listSearch?: BaseLinkProps["listSearch"]
   className?: string
 }) {
   let vaccinationChip: React.ReactNode
@@ -92,6 +98,7 @@ export function AnimalItem({
   return (
     <BaseLink
       to={Routes.animals.id(animal.id).toString()}
+      listSearch={listSearch}
       className={cn(
         className,
         "flex flex-col gap-1 rounded-3 bg-fond-blanc p-1 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:rounded-4 md:p-3",
@@ -103,6 +110,7 @@ export function AnimalItem({
           imageId={animal.avatar}
           alt={animal.name}
           fallbackSize="512"
+          hasPlaceholder={hasImagePlaceholder}
           sizeMapping={imageSizeMapping}
           className="w-full flex-none rounded-3"
         />
@@ -143,6 +151,12 @@ export function AnimalItem({
             {getAnimalDisplayName(animal)}
           </span>
         </p>
+
+        {animal.fosterFamily != null ? (
+          <p className="text-caption-default text-texte-secondaire">
+            {animal.fosterFamily.displayName} ({animal.fosterFamily.city})
+          </p>
+        ) : null}
 
         {animal.manager != null ? (
           <p className="flex text-caption-default text-texte-secondaire">

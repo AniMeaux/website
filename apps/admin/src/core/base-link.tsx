@@ -10,6 +10,8 @@ export type BaseLinkProps = {
   className?: NavLinkProps["className"]
   download?: string | boolean
   isNavLink?: boolean
+  /** To come back to the same page of a list after a deletion. */
+  listSearch?: string
   prefetch?: NavLinkProps["prefetch"]
   reloadDocument?: NavLinkProps["reloadDocument"]
   replace?: NavLinkProps["replace"]
@@ -28,6 +30,7 @@ export const BaseLink = forwardRef<
     className,
     download,
     isNavLink = false,
+    listSearch,
     prefetch = "intent",
     reloadDocument,
     replace,
@@ -77,7 +80,10 @@ export const BaseLink = forwardRef<
     "className" | "style" | "children"
   > = {
     to,
-    state: { fromApp: !replace || fromApp } satisfies LocationState,
+    state: {
+      fromApp: !replace || fromApp,
+      listSearch,
+    } satisfies LocationState,
     prefetch,
     reloadDocument,
     replace,

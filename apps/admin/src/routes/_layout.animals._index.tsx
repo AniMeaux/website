@@ -1,3 +1,4 @@
+import { cn } from "@animeaux/core"
 import { Status, UserGroup } from "@animeaux/prisma"
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
@@ -12,7 +13,14 @@ import {
   AnimalSearchParams,
   AnimalSort,
   AnimalSortSearchParams,
+  AnimalTab,
+  AnimalTabSearchParams,
 } from "#i/animals/search-params.js"
+import {
+  canSeeMyAnimalsTab,
+  createAnimalTabSearchParams,
+  getAnimalTab,
+} from "#i/animals/tab.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
@@ -23,6 +31,8 @@ import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
+import { assertPageExists } from "#i/core/pagination.server.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { forbidden } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
@@ -79,6 +89,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const { where, orderBy } = await db.animal.createFindManyParams(
     animalSearchParams,
     animalSortSearchParams.sort,
+    { tab: getAnimalTab(searchParams, currentUser), currentUser },
   )
 
   const {
@@ -142,6 +153,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
         ...(isCurrentUserAnimalAdmin
           ? {
+              fosterFamily: { select: { city: true, displayName: true } },
               isSterilizationMandatory: true,
               isSterilized: true,
               nextVaccinationDate: true,
@@ -152,6 +164,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   })
 
   const pageCount = Math.ceil(totalCount / ANIMAL_COUNT_PER_PAGE)
+
+  assertPageExists(request, pageCount)
 
   const canCreate = hasGroups(currentUser, [
     UserGroup.ADMIN,
@@ -180,16 +194,56 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export const meta: MetaFunction = () => {
-  return [{ title: getPageTitle("Tous les animaux") }]
+  return [{ title: getPageTitle("Animaux") }]
 }
 
 export default function Route() {
-  const { totalCount, pageCount, animals, canCreate, canExport } =
+  const { totalCount, pageCount, animals, canCreate, canExport, currentUser } =
     useLoaderData<typeof loader>()
   const [searchParams] = useOptimisticSearchParams()
+  const tab = getAnimalTab(searchParams, currentUser)
 
   return (
     <PageLayout.Root>
+      <PageLayout.Header.Root className="flex flex-wrap items-center justify-between gap-2">
+        <PageLayout.Header.Title>Animaux</PageLayout.Header.Title>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Animaux affichés" className="flex gap-1">
+            <TabLink tab={AnimalTab.ACTIVE}>En charge</TabLink>
+
+            {canSeeMyAnimalsTab(currentUser) ? (
+              <TabLink tab={AnimalTab.MINE}>Les miens</TabLink>
+            ) : null}
+
+            <TabLink tab={AnimalTab.ALL}>Toutes les fiches</TabLink>
+          </nav>
+
+          {canCreate ? (
+            <Action asChild>
+              <BaseLink to={Routes.animals.new.profile.toString()}>
+                <Action.Icon href="icon-plus-solid" />
+                Créer
+              </BaseLink>
+            </Action>
+          ) : null}
+
+          {canExport ? (
+            <MoreMenu>
+              <MoreMenu.LinkItem
+                icon="icon-print-solid"
+                to={{
+                  pathname: Routes.downloads.animals.toString(),
+                  search: searchParams.toString(),
+                }}
+              >
+                Imprimer la liste
+              </MoreMenu.LinkItem>
+            </MoreMenu>
+          ) : null}
+        </div>
+      </PageLayout.Header.Root>
+
       <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
         <SortAndFiltersAction hasSort totalCount={totalCount}>
           <SortAndFilters />
@@ -197,33 +251,8 @@ export default function Route() {
 
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
-            <Card.Header>
-              <Card.Title>
-                {totalCount} {totalCount > 1 ? "animaux" : "animal"}
-              </Card.Title>
-
-              {canExport ? (
-                <Action asChild variant="text" color="gray">
-                  <BaseLink
-                    to={{
-                      pathname: Routes.downloads.animals.toString(),
-                      search: searchParams.toString(),
-                    }}
-                  >
-                    <Action.Icon href="icon-print-solid" />
-                    Imprimer
-                  </BaseLink>
-                </Action>
-              ) : null}
-
-              {canCreate ? (
-                <Action asChild>
-                  <BaseLink to={Routes.animals.new.profile.toString()}>
-                    <Action.Icon href="icon-plus-solid" />
-                    Créer
-                  </BaseLink>
-                </Action>
-              ) : null}
+            <Card.Header className="md:hidden">
+              <Card.Title>{getCountLabel(totalCount)}</Card.Title>
             </Card.Header>
 
             <Card.Content hasListItems>
@@ -234,6 +263,8 @@ export default function Route() {
                       <AnimalItem
                         animal={animal}
                         imageSizeMapping={{ default: "300px" }}
+                        hasImagePlaceholder
+                        listSearch={searchParams.toString()}
                         imageLoading={index < 15 ? "eager" : "lazy"}
                         className="w-full"
                       />
@@ -246,6 +277,23 @@ export default function Route() {
                     searchParams,
                   ).statuses.has(Status.DECEASED)}
                   isFiltered={!AnimalSearchParams.isEmpty(searchParams)}
+                  clearSearch={AnimalTabSearchParams.format({ tab })}
+                  filteredAction={
+                    tab !== AnimalTab.ALL ? (
+                      <Action asChild variant="secondary">
+                        <BaseLink
+                          to={{
+                            search: createAnimalTabSearchParams(
+                              searchParams,
+                              AnimalTab.ALL,
+                            ).toString(),
+                          }}
+                        >
+                          Chercher dans toutes les fiches
+                        </BaseLink>
+                      </Action>
+                    ) : null
+                  }
                   title="Aucun animal trouvé"
                   message="Les animaux de l’association s’afficheront ici."
                   action={
@@ -276,12 +324,46 @@ export default function Route() {
             </Card.Header>
 
             <Card.Content hasVerticalScroll>
+              <p className="text-body-emphasis">{getCountLabel(totalCount)}</p>
+
               <SortAndFilters />
             </Card.Content>
           </Card>
         </aside>
       </PageLayout.Content>
     </PageLayout.Root>
+  )
+}
+
+function getCountLabel(totalCount: number) {
+  return totalCount > 1
+    ? `${totalCount} animaux trouvés`
+    : `${totalCount} animal trouvé`
+}
+
+function TabLink({
+  tab,
+  children,
+}: {
+  tab: AnimalTab
+  children: React.ReactNode
+}) {
+  const { currentUser } = useLoaderData<typeof loader>()
+  const [searchParams] = useOptimisticSearchParams()
+  const isActive = getAnimalTab(searchParams, currentUser) === tab
+
+  return (
+    <BaseLink
+      replace
+      to={{ search: createAnimalTabSearchParams(searchParams, tab).toString() }}
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "flex min-h-10 items-center rounded-full px-3 text-body-emphasis transition-colors ease-in-out focus-ring-spaced focus-visible:focus-ring",
+        isActive ? "bg-charte-marine text-fond-blanc" : "hover:bg-doux-gris",
+      )}
+    >
+      {children}
+    </BaseLink>
   )
 }
 

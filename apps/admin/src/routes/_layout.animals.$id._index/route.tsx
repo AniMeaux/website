@@ -33,6 +33,7 @@ import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { getListPath, ListSearchInput } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
@@ -195,7 +196,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   // We are forced to redirect to avoid re-calling the loader with a
   // non-existing aniaml.
-  throw redirect(Routes.animals.toString())
+  throw redirect(
+    getListPath(Routes.animals.toString(), await request.formData()),
+  )
 }
 
 export function ErrorBoundary() {
@@ -450,6 +453,8 @@ function ActionCard() {
               <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
               <fetcher.Form method="DELETE" className="flex">
+                <ListSearchInput />
+
                 <Dialog.ConfirmAction type="submit">
                   Oui, supprimer
                 </Dialog.ConfirmAction>

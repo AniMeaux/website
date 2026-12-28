@@ -1,8 +1,7 @@
 import { useLoaderData } from "@remix-run/react"
 
 import { AnimalItem } from "#i/animals/item.js"
-import { AnimalSearchParams } from "#i/animals/search-params.js"
-import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
+import { AnimalTab, AnimalTabSearchParams } from "#i/animals/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
@@ -12,7 +11,7 @@ import { Routes } from "#i/core/navigation.js"
 import type { loader } from "./loader.server.js"
 
 export function CardManagedAnimals() {
-  const { currentUser, animal } = useLoaderData<typeof loader>()
+  const { animal } = useLoaderData<typeof loader>()
 
   if (animal == null || !animal.isCurrentUserManager) {
     return null
@@ -34,9 +33,8 @@ export function CardManagedAnimals() {
             <BaseLink
               to={{
                 pathname: Routes.animals.toString(),
-                search: AnimalSearchParams.format({
-                  statuses: new Set(ACTIVE_ANIMAL_STATUS),
-                  managersId: new Set([currentUser.id]),
+                search: AnimalTabSearchParams.format({
+                  tab: AnimalTab.MINE,
                 }),
               }}
             >

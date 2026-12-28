@@ -6,9 +6,9 @@ import invariant from "tiny-invariant"
 
 import {
   HAS_UP_COMMING_DIAGNOSE_CONDITIONS,
-  HAS_UP_COMMING_STERILISATION_CONDITIONS,
   HAS_UP_COMMING_VACCINATION_CONDITIONS,
 } from "#i/animals/situation/health.js"
+import { createUpCommingSterilisationWhere } from "#i/animals/situation/health.server.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { hasGroups } from "#i/users/groups.js"
@@ -18,18 +18,7 @@ export async function loaderAnimal(currentUser: Pick<User, "id" | "groups">) {
     status: { in: ACTIVE_ANIMAL_STATUS },
   }
 
-  const animalsToSterilizeWhere: Prisma.AnimalWhereInput = {
-    birthdate: {
-      lte: DateTime.now()
-        .minus({ months: HAS_UP_COMMING_STERILISATION_CONDITIONS.ageInMonths })
-        .toJSDate(),
-    },
-    isSterilizationMandatory:
-      HAS_UP_COMMING_STERILISATION_CONDITIONS.isSterilizationMandatory,
-    isSterilized: HAS_UP_COMMING_STERILISATION_CONDITIONS.isSterilized,
-    species: { in: HAS_UP_COMMING_STERILISATION_CONDITIONS.species },
-    status: { in: HAS_UP_COMMING_STERILISATION_CONDITIONS.status },
-  }
+  const animalsToSterilizeWhere = createUpCommingSterilisationWhere()
 
   const animalsToVaccinateWhere: Prisma.AnimalWhereInput = {
     status: { in: HAS_UP_COMMING_VACCINATION_CONDITIONS.status },
