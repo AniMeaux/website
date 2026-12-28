@@ -12,7 +12,7 @@ import {
   hasUpCommingSterilisation,
 } from "#i/animals/situation/health.js"
 import { getSpeciesLabels } from "#i/animals/species.js"
-import { StatusBadge, StatusChip } from "#i/animals/status.js"
+import { StatusBadge } from "#i/animals/status.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Chip } from "#i/core/data-display/chip.js"
 import type { DynamicImageProps } from "#i/core/data-display/image.js"
@@ -121,7 +121,7 @@ export function AnimalItem({
             ) : null}
           </span>
 
-          <StatusChip status={animal.status} />
+          <StatusBadge status={animal.status} />
         </span>
       </span>
 
