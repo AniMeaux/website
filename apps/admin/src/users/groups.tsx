@@ -8,11 +8,21 @@ import type { IconName } from "#i/generated/icon.js"
 export const GROUP_TRANSLATION: Record<UserGroup, string> = {
   [UserGroup.ADMIN]: "Administrateur",
   [UserGroup.ANIMAL_MANAGER]: "Sociables mais de loin",
-  [UserGroup.BLOGGER]: "Redacteur",
+  [UserGroup.BLOGGER]: "Rédacteur",
   [UserGroup.HEAD_OF_PARTNERSHIPS]: "Partenariat",
   [UserGroup.SHOW_ORGANIZER]: "Organisateur Salon",
   [UserGroup.VETERINARIAN]: "Vétérinaire",
   [UserGroup.VOLUNTEER]: "Bénévole",
+}
+
+export const GROUP_DESCRIPTION: Record<UserGroup, string> = {
+  [UserGroup.ADMIN]: "Accède à toute l’application",
+  [UserGroup.ANIMAL_MANAGER]: "Peut avoir des animaux à sa charge",
+  [UserGroup.BLOGGER]: "N’a pas encore de page dédiée",
+  [UserGroup.HEAD_OF_PARTNERSHIPS]: "N’a pas encore de page dédiée",
+  [UserGroup.SHOW_ORGANIZER]: "Gère le Salon",
+  [UserGroup.VETERINARIAN]: "Peut voir les animaux",
+  [UserGroup.VOLUNTEER]: "Peut voir les animaux",
 }
 
 export const SORTED_GROUPS = orderEnumBy(

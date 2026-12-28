@@ -2,9 +2,8 @@ import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import { useLoaderData } from "@remix-run/react"
 
 import { Action } from "#i/core/actions.js"
-import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { Card } from "#i/core/layout/card.js"
 import { DownloadApplicationsTrigger } from "#i/routes/downloads.show.applications/trigger.js"
 import { ApplicationSearchParams } from "#i/show/exhibitors/applications/search-params.js"
@@ -36,26 +35,16 @@ export function CardList() {
 
       <Card.Content hasListItems>
         {applications.length > 0 ? (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2 @lg/card-content:grid-cols-[auto_auto_1fr_auto] @3xl/card-content:grid-cols-[auto_auto_auto_1fr_auto_auto]">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5 @lg/card-content:grid-cols-[auto_auto_1fr_auto] @3xl/card-content:grid-cols-[auto_auto_auto_1fr_auto_auto]">
             {applications.map((application) => (
               <ApplicationItem key={application.id} application={application} />
             ))}
           </div>
         ) : (
-          <SimpleEmpty
-            isCompact
-            icon="📝"
-            iconAlt="Memo"
+          <SearchEmpty
+            isFiltered={!ApplicationSearchParams.isEmpty(searchParams)}
             title="Aucune candidature trouvée"
-            message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-            titleElementType="h3"
-            action={
-              !ApplicationSearchParams.isEmpty(searchParams) ? (
-                <Action asChild>
-                  <BaseLink to={{ search: "" }}>Effacer les filtres</BaseLink>
-                </Action>
-              ) : null
-            }
+            message="Les candidatures reçues s’afficheront ici."
           />
         )}
       </Card.Content>

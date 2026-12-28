@@ -3,9 +3,8 @@ import * as Dialog from "@radix-ui/react-dialog"
 
 import { Action } from "#i/core/actions.js"
 import { Card } from "#i/core/layout/card.js"
-import { Icon } from "#i/generated/icon.js"
 
-export function SortAndFiltersFloatingAction({
+export function SortAndFiltersAction({
   totalCount,
   hasSort = false,
   children,
@@ -14,11 +13,18 @@ export function SortAndFiltersFloatingAction({
   hasSort?: boolean
   children?: React.ReactNode
 }) {
+  const title = hasSort ? "Trier et filtrer" : "Filtrer"
+
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="fixed right-safe-1.5 bottom-safe-6.5 z-20 flex size-5 items-center justify-center rounded-full bg-blue-500 shadow-popover-sm transition-[background-color,scale] ease-in-out focus-ring-spaced hover:bg-blue-400 focus-visible:focus-ring active:scale-95 md:hidden">
-        <Icon href="icon-filter-solid" className="icon-2.5 text-white" />
-      </Dialog.Trigger>
+      <div className="flex flex-col md:hidden">
+        <Dialog.Trigger asChild>
+          <Action variant="secondary">
+            <Action.Icon href="icon-filter-solid" />
+            {title}
+          </Action>
+        </Dialog.Trigger>
+      </div>
 
       <Dialog.Portal>
         <Dialog.Overlay
@@ -26,14 +32,14 @@ export function SortAndFiltersFloatingAction({
             // Use absolute instead of fixed to avoid performances issues when
             // mobile browser's height change due to scroll.
             "absolute",
-            "inset-0 z-30 overscroll-none bg-black/20",
+            "inset-0 z-30 overscroll-none bg-charte-marine/45",
           )}
         />
 
-        <Dialog.Content className="fixed inset-0 z-30 flex flex-col gap-1 overflow-y-auto bg-gray-50">
-          <header className="sticky top-0 z-20 flex min-h-5 flex-none items-center gap-1 bg-white pt-safe-0.5 px-safe-1.5 pb-0.5">
-            <Dialog.Title className="flex-1 text-title-section-large">
-              {hasSort ? "Trier et filtrer" : "Filtrer"}
+        <Dialog.Content className="fixed inset-0 z-30 flex flex-col gap-2 overflow-y-auto bg-charte-creme">
+          <header className="sticky top-0 z-20 flex min-h-12.5 flex-none items-center gap-2 bg-fond-blanc pt-safe-1 px-safe-4 pb-1">
+            <Dialog.Title className="flex-1 text-title-section">
+              {title}
             </Dialog.Title>
 
             <Dialog.Close asChild>
@@ -43,11 +49,11 @@ export function SortAndFiltersFloatingAction({
             </Dialog.Close>
           </header>
 
-          <Card>
+          <Card className="mx-3">
             <Card.Content>{children}</Card.Content>
           </Card>
 
-          <footer className="sticky bottom-0 z-20 flex flex-none bg-white pt-1 px-safe-1.5 pb-safe-1">
+          <footer className="sticky bottom-0 z-20 flex flex-none bg-fond-blanc pt-2 px-safe-4 pb-safe-2">
             <Dialog.Close asChild>
               <Action className="w-full">
                 Voir les résultats ({totalCount})

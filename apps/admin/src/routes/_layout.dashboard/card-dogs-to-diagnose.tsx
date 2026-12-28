@@ -75,12 +75,10 @@ export function CardDogsToDiagnose() {
         {animal.dogToDiagnoseCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🛡️"
-            iconAlt="Bouclier"
-            title="Aucune diagnose"
-            message="À leur 8 mois, une diagnose doit être faite à certains chiens."
-            titleElementType="h3"
             className="h-full"
+            titleElementType="h3"
+            title="Aucune diagnose à prévoir"
+            message="Certains chiens doivent passer une diagnose à 8 mois."
           />
         ) : (
           <ul className="grid grid-cols-1">

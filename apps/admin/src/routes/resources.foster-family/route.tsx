@@ -31,6 +31,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
           availability: true,
           city: true,
           displayName: true,
+          isArchived: true,
+          isBanned: true,
           zipCode: true,
         },
         // Use 5 instead of 6 to save space for the additional item.

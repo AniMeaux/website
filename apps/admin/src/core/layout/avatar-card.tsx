@@ -6,7 +6,7 @@ import { createCloudinaryUrl } from "#i/core/data-display/image.js"
 import { Card } from "#i/core/layout/card.js"
 
 export function AvatarCard({ children }: { children?: React.ReactNode }) {
-  return <Card>{children}</Card>
+  return <Card className="overflow-clip">{children}</Card>
 }
 
 AvatarCard.BackgroundImage = function AvatarCardBackgroundImage({
@@ -17,7 +17,7 @@ AvatarCard.BackgroundImage = function AvatarCardBackgroundImage({
   imageAlt: string
 }) {
   return (
-    <div className="relative z-0 flex h-6 md:h-10">
+    <div className="relative z-0 flex h-15 md:h-25">
       <span className="absolute top-0 left-0 size-full backdrop-blur-3xl" />
 
       <img
@@ -40,7 +40,7 @@ AvatarCard.BackgroundColor = function AvatarCardBackgroundColor({
   return (
     <div
       className={cn(
-        "flex h-6 md:h-10",
+        "flex h-15 md:h-25",
         BACKGROUND_CLASS_NAME_BY_AVATAR_COLOR[color],
       )}
     />
@@ -48,16 +48,11 @@ AvatarCard.BackgroundColor = function AvatarCardBackgroundColor({
 }
 
 const BACKGROUND_CLASS_NAME_BY_AVATAR_COLOR: Record<AvatarColor, string> = {
-  blue: cn("bg-blue-50"),
-  "blue-light": cn("bg-blue-50"),
-  gray: cn("bg-gray-50"),
-  "gray-light": cn("bg-gray-50"),
-  green: cn("bg-green-50"),
-  "green-light": cn("bg-green-50"),
-  red: cn("bg-red-50"),
-  "red-light": cn("bg-red-50"),
-  yellow: cn("bg-yellow-50"),
-  "yellow-light": cn("bg-yellow-50"),
+  blue: cn("bg-doux-bleu-tres-clair"),
+  gray: cn("bg-doux-gris"),
+  green: cn("bg-doux-vert"),
+  red: cn("bg-doux-rouge"),
+  yellow: cn("bg-doux-jaune"),
 }
 
 AvatarCard.Content = function AvatarCardContent({
@@ -66,7 +61,7 @@ AvatarCard.Content = function AvatarCardContent({
   children?: React.ReactNode
 }) {
   return (
-    <div className="z-0 flex items-center gap-1 px-1.5 py-2 md:gap-2 md:px-2">
+    <div className="z-0 flex items-center gap-2 px-4 py-5 md:gap-5 md:px-5">
       {children}
     </div>
   )
@@ -78,9 +73,9 @@ AvatarCard.Avatar = function AvatarCardAvatar({
   children: React.ReactElement<{ className?: string }>
 }) {
   return (
-    <span className="flex h-4.5 flex-none items-end self-start">
+    <span className="flex h-11.25 flex-none items-end self-start">
       {cloneElement(children, {
-        className: cn("ring-5 ring-white", children.props.className),
+        className: cn("ring-5 ring-fond-blanc", children.props.className),
       })}
     </span>
   )
@@ -91,7 +86,7 @@ AvatarCard.Lines = function AvatarCardLines({
 }: {
   children?: React.ReactNode
 }) {
-  return <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
+  return <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
 }
 
 AvatarCard.FirstLine = function AvatarCardFirstLine({
@@ -101,7 +96,7 @@ AvatarCard.FirstLine = function AvatarCardFirstLine({
 }) {
   return cloneElement(children, {
     className: cn(
-      "text-title-section-small md:text-title-section-large",
+      "text-title-hero-small md:text-title-hero-large",
       children.props.className,
     ),
   })
@@ -113,6 +108,9 @@ AvatarCard.SecondLine = function AvatarCardSecondLine({
   children: React.ReactElement<{ className?: string }>
 }) {
   return cloneElement(children, {
-    className: cn("text-body-emphasis text-gray-500", children.props.className),
+    className: cn(
+      "text-body-emphasis text-texte-secondaire",
+      children.props.className,
+    ),
   })
 }

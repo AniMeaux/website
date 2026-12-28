@@ -19,8 +19,8 @@ import { BreedSearchParams } from "#i/breeds/search-params.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError, ReferencedError } from "#i/core/errors.server.js"
 import { Card } from "#i/core/layout/card.js"
@@ -28,6 +28,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
@@ -125,7 +126,11 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
+        <SortAndFiltersAction hasSort totalCount={totalCount}>
+          <BreedFilterForm />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -133,8 +138,11 @@ export default function Route() {
                 {totalCount} {totalCount > 1 ? "races" : "race"}
               </Card.Title>
 
-              <Action asChild variant="text">
-                <BaseLink to={Routes.breeds.new.toString()}>Créer</BaseLink>
+              <Action asChild>
+                <BaseLink to={Routes.breeds.new.toString()}>
+                  <Action.Icon href="icon-plus-solid" />
+                  Créer
+                </BaseLink>
               </Action>
             </Card.Header>
 
@@ -142,27 +150,25 @@ export default function Route() {
               {breeds.length > 0 ? (
                 <ul className="grid grid-cols-1">
                   {breeds.map((breed) => (
-                    <li key={breed.id} className="flex">
+                    <li
+                      key={breed.id}
+                      className="flex border-t border-bordure-ligne first:border-t-0"
+                    >
                       <BreedItem breed={breed} className="w-full" />
                     </li>
                   ))}
                 </ul>
               ) : (
-                <SimpleEmpty
-                  isCompact
-                  icon="🧬"
-                  iconAlt="ADN"
+                <SearchEmpty
+                  isFiltered={!BreedSearchParams.isEmpty(searchParams)}
                   title="Aucune race trouvée"
-                  message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                  titleElementType="h3"
+                  message="Les races s’afficheront ici."
                   action={
-                    !BreedSearchParams.isEmpty(searchParams) ? (
-                      <Action asChild>
-                        <BaseLink to={{ search: "" }}>
-                          Effacer les filtres
-                        </BaseLink>
-                      </Action>
-                    ) : null
+                    <Action asChild variant="secondary">
+                      <BaseLink to={Routes.breeds.new.toString()}>
+                        Créer une race
+                      </BaseLink>
+                    </Action>
                   }
                 />
               )}
@@ -176,7 +182,7 @@ export default function Route() {
           </Card>
         </section>
 
-        <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+        <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
               <Card.Title>Trier et filtrer</Card.Title>
@@ -187,10 +193,6 @@ export default function Route() {
             </Card.Content>
           </Card>
         </aside>
-
-        <SortAndFiltersFloatingAction hasSort totalCount={totalCount}>
-          <BreedFilterForm />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )
@@ -208,75 +210,61 @@ export function BreedItem({
   return (
     <span
       className={cn(
-        "grid grid-flow-col grid-cols-auto-fr items-start gap-1 px-0.5 py-1 md:gap-2 md:px-1",
+        "grid grid-cols-[auto_minmax(0px,1fr)_auto_auto] items-center gap-3 py-1 pl-1 md:pl-3",
         className,
       )}
     >
       <Icon
         href={SPECIES_ICON[breed.species]}
-        className="icon-2 text-gray-600"
+        className="icon-5 text-texte-secondaire"
       />
 
-      <span className="flex flex-col md:flex-row md:gap-2">
-        <span className="text-body-emphasis">{breed.name}</span>
+      <span className="text-body-emphasis">{breed.name}</span>
 
-        <span className="text-gray-500">
-          {breed._count.animals}{" "}
-          {breed._count.animals > 1 ? "animaux" : "animal"}
-        </span>
+      <span className="text-caption-default text-texte-secondaire">
+        {breed._count.animals} {breed._count.animals > 1 ? "animaux" : "animal"}
       </span>
 
-      <span className="flex h-2 items-center gap-0.5">
-        <Action asChild variant="text" color="gray" isIconOnly title="Modifier">
-          <BaseLink to={Routes.breeds.id(breed.id).edit.toString()}>
-            <Action.Icon href="icon-pen-solid" />
-          </BaseLink>
-        </Action>
+      <MoreMenu variant="ghost" label={`Actions pour ${breed.name}`}>
+        <MoreMenu.EditItem to={Routes.breeds.id(breed.id).edit.toString()} />
 
-        <Dialog>
-          <Dialog.Trigger asChild>
-            <Action
-              variant="text"
-              color="red"
-              isIconOnly
-              title={
-                breed._count.animals > 0
-                  ? "La race ne peut être supprimée tant que des animaux sont de cette race."
-                  : "Supprimer"
-              }
-              disabled={breed._count.animals > 0}
-            >
-              <Action.Icon href="icon-trash-solid" />
-            </Action>
-          </Dialog.Trigger>
+        <MoreMenu.DeleteItem>
+          {breed._count.animals > 0 ? (
+            <Dialog.Content variant="info">
+              <Dialog.Header>Supprimer {breed.name}</Dialog.Header>
 
-          <Dialog.Content variant="alert">
-            <Dialog.Header>Supprimer {breed.name}</Dialog.Header>
+              <Dialog.Message>
+                La race ne peut être supprimée tant que des animaux sont de
+                cette race.
+              </Dialog.Message>
 
-            <Dialog.Message>
-              Êtes-vous sûr de vouloir supprimer{" "}
-              <strong className="text-body-emphasis">{breed.name}</strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
-            </Dialog.Message>
+              <Dialog.Actions>
+                <Dialog.CloseAction>Fermer</Dialog.CloseAction>
+              </Dialog.Actions>
+            </Dialog.Content>
+          ) : (
+            <Dialog.Content variant="alert">
+              <Dialog.Header>Supprimer {breed.name} ?</Dialog.Header>
 
-            <Dialog.Actions>
-              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+              <Dialog.Message>C’est définitif.</Dialog.Message>
 
-              <fetcher.Form method="DELETE" className="flex">
-                <Dialog.ConfirmAction
-                  type="submit"
-                  name={DeleteActionFormData.keys.id}
-                  value={breed.id}
-                >
-                  Oui, supprimer
-                </Dialog.ConfirmAction>
-              </fetcher.Form>
-            </Dialog.Actions>
-          </Dialog.Content>
-        </Dialog>
-      </span>
+              <Dialog.Actions>
+                <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+
+                <fetcher.Form method="DELETE" className="flex">
+                  <Dialog.ConfirmAction
+                    type="submit"
+                    name={DeleteActionFormData.keys.id}
+                    value={breed.id}
+                  >
+                    Oui, supprimer
+                  </Dialog.ConfirmAction>
+                </fetcher.Form>
+              </Dialog.Actions>
+            </Dialog.Content>
+          )}
+        </MoreMenu.DeleteItem>
+      </MoreMenu>
     </span>
   )
 }

@@ -30,7 +30,7 @@ namespace DiffSection {
       <Primitive.h3
         {...props}
         ref={ref}
-        className={cn("text-caption-default text-gray-500", className)}
+        className={cn("text-caption-default text-texte-secondaire", className)}
       />
     )
   })
@@ -46,7 +46,7 @@ namespace DiffSection {
         {...props}
         ref={ref}
         className={cn(
-          "overflow-x-auto rounded-0.5 bg-gray-100 p-1 text-code-default",
+          "overflow-x-auto rounded-2 bg-charte-creme p-3 text-code-default",
           className,
         )}
       >
@@ -66,7 +66,7 @@ export function CardDiff() {
       </Card.Header>
 
       <Card.Content>
-        <div className="grid grid-cols-2 items-start gap-1 md:gap-2">
+        <div className="grid grid-cols-2 items-start gap-2 md:gap-5">
           <DiffSection.Root>
             <DiffSection.Title>Avant</DiffSection.Title>
             <DiffSection.Code code={activity.before} />

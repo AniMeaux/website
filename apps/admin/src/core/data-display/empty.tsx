@@ -2,6 +2,8 @@ import { cn, createHookContext } from "@animeaux/core"
 import { Primitive } from "@animeaux/react-primitives"
 import { forwardRef } from "react"
 
+import { Pollen } from "#i/core/illustrations/pollen.js"
+
 export const Empty = {
   Root: forwardRef<
     React.ComponentRef<typeof Primitive.section>,
@@ -15,30 +17,11 @@ export const Empty = {
           {...props}
           ref={ref}
           className={cn(
-            "flex w-full flex-col items-center justify-center gap-4 p-2",
+            "flex w-full flex-col items-center justify-center gap-2 px-5 py-8",
             className,
           )}
         />
       </ContextProvider>
-    )
-  }),
-
-  Icon: forwardRef<
-    React.ComponentRef<typeof Primitive.span>,
-    React.ComponentPropsWithoutRef<typeof Primitive.span>
-  >(function EmptyIcon({ className, ...props }, ref) {
-    const { isCompact } = useContext()
-
-    return (
-      <Primitive.span
-        {...props}
-        ref={ref}
-        className={cn(
-          "icon-8 leading-none",
-          isCompact ? undefined : "md:icon-12",
-          className,
-        )}
-      />
     )
   }),
 
@@ -50,7 +33,7 @@ export const Empty = {
       <Primitive.div
         {...props}
         ref={ref}
-        className={cn("flex max-w-40 flex-col gap-2 text-center", className)}
+        className={cn("flex max-w-100 flex-col gap-2 text-center", className)}
       />
     )
   }),
@@ -66,8 +49,7 @@ export const Empty = {
         {...props}
         ref={ref}
         className={cn(
-          "text-title-section-small",
-          isCompact ? undefined : "md:text-title-section-large",
+          isCompact ? "text-title-subsection" : "text-title-hero-small",
           className,
         )}
       />
@@ -82,29 +64,29 @@ const [ContextProvider, useContext] = createHookContext(
 )
 
 export function SimpleEmpty({
-  icon,
-  iconAlt,
   title,
   message,
   action,
   isCompact = false,
+  isPollenHidden = false,
   titleElementType: TitleElementType = "h1",
   className,
 }: {
-  icon: string
-  iconAlt: string
   title: string
   message: React.ReactNode
   action?: React.ReactNode
+  /** Use it for a card displayed among others. */
   isCompact?: boolean
+  /** Use it for deceased animals and tables of figures. */
+  isPollenHidden?: boolean
   titleElementType?: React.ElementType
   className?: string
 }) {
   return (
     <Empty.Root isCompact={isCompact} className={className}>
-      <Empty.Icon role="img" aria-label={iconAlt} title={iconAlt}>
-        {icon}
-      </Empty.Icon>
+      {isPollenHidden ? null : (
+        <Pollen className={isCompact ? "h-18" : "h-27.5"} />
+      )}
 
       <Empty.Content>
         <Empty.Title asChild>

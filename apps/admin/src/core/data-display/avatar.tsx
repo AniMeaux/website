@@ -3,19 +3,9 @@ import { Primitive } from "@animeaux/react-primitives"
 import { forwardRef } from "react"
 import type { Merge } from "type-fest"
 
-export type AvatarSize = "sm" | "md" | "lg"
+export type AvatarSize = "sm" | "base" | "md" | "lg"
 
-export type AvatarColor =
-  | "blue"
-  | "blue-light"
-  | "gray"
-  | "gray-light"
-  | "green"
-  | "green-light"
-  | "red"
-  | "red-light"
-  | "yellow"
-  | "yellow-light"
+export type AvatarColor = "blue" | "gray" | "green" | "red" | "yellow"
 
 export const Avatar = forwardRef<
   React.ComponentRef<typeof Primitive.span>,
@@ -23,10 +13,11 @@ export const Avatar = forwardRef<
     React.ComponentPropsWithoutRef<typeof Primitive.span>,
     {
       color?: AvatarColor
+      isRound?: boolean
       size: AvatarSize
     }
   >
->(function Avatar({ color, size, className, ...props }, ref) {
+>(function Avatar({ color, isRound = false, size, className, ...props }, ref) {
   return (
     <Primitive.span
       {...props}
@@ -34,6 +25,7 @@ export const Avatar = forwardRef<
       className={cn(
         "inline-flex items-center justify-center leading-none font-semibold",
         CLASS_NAME_BY_SIZE[size],
+        isRound ? "rounded-full" : RADIUS_CLASS_NAME_BY_SIZE[size],
         color != null ? CLASS_NAME_BY_COLOR[color] : undefined,
         className,
       )}
@@ -42,20 +34,23 @@ export const Avatar = forwardRef<
 })
 
 const CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
-  sm: cn("size-2 rounded-0.5 text-[14px]"),
-  md: cn("size-4 rounded-0.5 text-[28px]"),
-  lg: cn("size-8 rounded-1 text-[56px]"),
+  sm: cn("size-5 icon-3.5"),
+  base: cn("size-8 icon-4.5"),
+  md: cn("size-10 icon-7"),
+  lg: cn("size-20 icon-14"),
+}
+
+const RADIUS_CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
+  sm: cn("rounded-2"),
+  base: cn("rounded-2"),
+  md: cn("rounded-2"),
+  lg: cn("rounded-3"),
 }
 
 const CLASS_NAME_BY_COLOR: Record<AvatarColor, string> = {
-  blue: cn("bg-blue-600 text-white"),
-  "blue-light": cn("bg-blue-100 text-blue-600"),
-  gray: cn("bg-gray-800 text-white"),
-  "gray-light": cn("bg-gray-100 text-gray-800"),
-  green: cn("bg-green-600 text-white"),
-  "green-light": cn("bg-green-100 text-green-600"),
-  red: cn("bg-red-500 text-white"),
-  "red-light": cn("bg-red-100 text-red-500"),
-  yellow: cn("bg-yellow-600 text-white"),
-  "yellow-light": cn("bg-yellow-100 text-yellow-600"),
+  blue: cn("bg-doux-bleu text-charte-marine"),
+  gray: cn("bg-doux-gris text-charte-marine"),
+  green: cn("bg-doux-vert text-texte-succes"),
+  red: cn("bg-doux-rouge text-texte-danger"),
+  yellow: cn("bg-doux-jaune text-charte-marine"),
 }

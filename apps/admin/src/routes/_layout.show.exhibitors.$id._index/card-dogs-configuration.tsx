@@ -95,7 +95,7 @@ function DogItem({
   }
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 md:gap-2">
+    <div className="grid grid-cols-1 md:grid-cols-2 md:gap-5">
       <ItemList>
         <ItemIdentification idNumber={dog.idNumber} />
         <ItemGender gender={dog.gender} />

@@ -23,10 +23,11 @@ import {
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
 import { NotFoundError } from "#i/core/errors.server.js"
+import { Form } from "#i/core/form-elements/form.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
-import { Routes, useBackIfPossible } from "#i/core/navigation.js"
+import { Routes, useBackIfPossible, useRouteId } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
@@ -172,6 +173,7 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
+  const id = useRouteId()
   const { animal } = useLoaderData<typeof loader>()
   const fetcher = useFetcher<typeof action>()
   useBackIfPossible({ fallbackRedirectTo: fetcher.data?.redirectTo })
@@ -179,13 +181,21 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-60">
+        <Card className="w-full md:max-w-150">
           <Card.Header>
             <Card.Title>Modifier {animal.name}</Card.Title>
           </Card.Header>
 
           <Card.Content>
-            <AnimalPicturesForm defaultAnimal={animal} fetcher={fetcher} />
+            <AnimalPicturesForm
+              leaveAction={
+                <Form.CancelAction
+                  fallbackTo={Routes.animals.id(id).toString()}
+                />
+              }
+              defaultAnimal={animal}
+              fetcher={fetcher}
+            />
           </Card.Content>
         </Card>
       </PageLayout.Content>

@@ -52,6 +52,7 @@ export function getClientEnv() {
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_TRACES_SAMPLE_RATE: process.env.SENTRY_TRACES_SAMPLE_RATE,
     SHOW_URL: process.env.SHOW_URL,
+    WEBSITE_URL: process.env.WEBSITE_URL ?? "https://animeaux.org",
   }
 }
 
@@ -131,6 +132,7 @@ const processEnvSchema = zu
     SESSION_SECRET: zu.string(),
     SHOW_NOTIFICATION_ENDPOINT: zu.string(),
     SHOW_URL: zu.string(),
+    WEBSITE_URL: zu.string().optional(),
   })
   .refine(
     (env) => env.GOOGLE_API_CLIENT_EMAIL != null || env.RUNTIME_ENV == "local",

@@ -83,7 +83,7 @@ export function PreVisitAuthorInput({
       </BaseTextInput.ActionAdornment>
     ) : null,
     <BaseTextInput.Adornment key="caret">
-      <Icon href="icon-caret-down-solid" />
+      <Icon href="icon-angle-down-solid" className="icon-4" />
     </BaseTextInput.Adornment>,
   ].filter(Boolean)
 
@@ -113,7 +113,11 @@ export function PreVisitAuthorInput({
               rightAdornmentCount={rightAdornments.length}
             >
               <TriggerElement type="button">
-                {author?.displayName}
+                {author?.displayName ?? (
+                  <BaseTextInput.Placeholder>
+                    Chercher une personne
+                  </BaseTextInput.Placeholder>
+                )}
               </TriggerElement>
             </BaseTextInput>
 

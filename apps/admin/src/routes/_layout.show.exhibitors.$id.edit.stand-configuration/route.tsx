@@ -3,7 +3,9 @@ import type { MetaFunction } from "@remix-run/react"
 
 import { Action } from "#i/core/actions.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
+import { Form } from "#i/core/form-elements/form.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { Routes, useRouteId } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 
 import { FieldsetConfiguration } from "./fieldset-configuration.js"
@@ -36,6 +38,7 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
+  const id = useRouteId()
   const [form, fields, fetcher] = useFormRoot()
 
   return (
@@ -44,16 +47,22 @@ export default function Route() {
         <fetcher.Form
           {...getFormProps(form)}
           method="POST"
-          className="grid grid-cols-1 gap-1 md:gap-2"
+          className="grid grid-cols-1 gap-2 md:gap-5"
         >
           <FieldsetStatus />
           <FieldsetConfiguration />
           <FieldsetPriceDetails />
 
-          <Action type="submit" className="mx-1.5 md:mx-0 md:justify-self-end">
-            Enregistrer
-            <Action.Loader isLoading={fetcher.state !== "idle"} />
-          </Action>
+          <Form.Actions className="px-4 md:px-0">
+            <Form.CancelAction
+              fallbackTo={Routes.show.exhibitors.id(id).toString()}
+            />
+
+            <Action type="submit">
+              Enregistrer
+              <Action.Loader isLoading={fetcher.state !== "idle"} />
+            </Action>
+          </Form.Actions>
         </fetcher.Form>
       </PageLayout.Content>
     </FormProvider>

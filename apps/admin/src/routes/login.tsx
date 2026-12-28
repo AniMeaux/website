@@ -16,6 +16,7 @@ import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
 import { PasswordInput } from "#i/core/form-elements/password-input.js"
 import type { RouteHandle } from "#i/core/handles.js"
+import { Pollen } from "#i/core/illustrations/pollen.js"
 import { AuthPage } from "#i/core/layout/auth-page.js"
 import { useCurrentUserForMonitoring } from "#i/core/monitoring.js"
 import { Routes } from "#i/core/navigation.js"
@@ -25,7 +26,7 @@ import { createCurrentUserSession } from "#i/current-user/session.server.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const handle: RouteHandle = {
-  htmlBackgroundColor: cn("bg-white"),
+  htmlBackgroundColor: cn("bg-fond-blanc"),
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -120,9 +121,11 @@ export default function Route() {
 
   return (
     <AuthPage.Main>
+      <Pollen className="h-27.5 self-start" />
+
       <AuthPage.Title>Bienvenue</AuthPage.Title>
 
-      <fetcher.Form method="POST" noValidate className="flex flex-col gap-4">
+      <fetcher.Form method="POST" noValidate className="flex flex-col gap-8">
         <Form.Fields>
           <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 

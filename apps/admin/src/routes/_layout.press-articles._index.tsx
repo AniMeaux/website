@@ -1,4 +1,3 @@
-import { cn } from "@animeaux/core"
 import { FormDataDelegate } from "@animeaux/form-data"
 import { UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
@@ -25,6 +24,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
+import { MoreMenu } from "#i/core/popovers/more-menu.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
@@ -62,7 +62,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const pageCount = Math.ceil(totalCount / PRESS_ARTICLES_COUNT_PER_PAGE)
 
-  return json({ totalCount, pageCount, pressArticles })
+  return json({ pageCount, pressArticles })
 }
 
 export const meta: MetaFunction = () => {
@@ -105,47 +105,47 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function Route() {
-  const { totalCount, pageCount, pressArticles } =
-    useLoaderData<typeof loader>()
+  const { pageCount, pressArticles } = useLoaderData<typeof loader>()
 
   return (
     <PageLayout.Root>
+      <PageLayout.Header.Root className="grid grid-cols-fr-auto items-center gap-2">
+        <PageLayout.Header.Title>Articles de presse</PageLayout.Header.Title>
+
+        <Action asChild>
+          <BaseLink to={Routes.pressArticles.add.toString()}>
+            <Action.Icon href="icon-plus-solid" />
+            Ajouter
+          </BaseLink>
+        </Action>
+      </PageLayout.Header.Root>
+
       <PageLayout.Content className="flex flex-col">
         <Card>
-          <Card.Header>
-            <Card.Title>
-              {totalCount}{" "}
-              {totalCount > 1 ? "articles de presse" : "article de presse"}
-            </Card.Title>
-
-            <Action asChild variant="text">
-              <BaseLink to={Routes.pressArticles.add.toString()}>
-                Ajouter
-              </BaseLink>
-            </Action>
-          </Card.Header>
-
-          <Card.Content hasListItems>
+          <Card.Content>
             {pressArticles.length > 0 ? (
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start">
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] items-start gap-5">
                 {pressArticles.map((pressArticle, index) => (
-                  <li key={pressArticle.id} className="flex">
+                  <li key={pressArticle.id}>
                     <PressArticleItem
                       pressArticle={pressArticle}
-                      imageLoading={index < 15 ? "eager" : "lazy"}
-                      className="w-full"
+                      imageLoading={index < 8 ? "eager" : "lazy"}
                     />
                   </li>
                 ))}
               </ul>
             ) : (
               <SimpleEmpty
-                isCompact
-                icon="📰"
-                iconAlt="Journal"
+                titleElementType="h2"
                 title="Aucun article de presse"
-                message="Pour l’instant ;)"
-                titleElementType="h3"
+                message="Les articles qui parlent de l’association s’afficheront ici."
+                action={
+                  <Action asChild variant="secondary">
+                    <BaseLink to={Routes.pressArticles.add.toString()}>
+                      Ajouter un article
+                    </BaseLink>
+                  </Action>
+                }
               />
             )}
           </Card.Content>
@@ -164,103 +164,92 @@ export default function Route() {
 function PressArticleItem({
   pressArticle,
   imageLoading,
-  className,
 }: {
   pressArticle: SerializeFrom<typeof loader>["pressArticles"][number]
   imageLoading: NonNullable<
     React.ComponentPropsWithoutRef<typeof DynamicImage>["loading"]
   >
-  className?: string
 }) {
   const fetcher = useFetcher<typeof action>()
 
   return (
-    <BaseLink
-      shouldOpenInNewTarget
-      to={pressArticle.url}
-      className={cn(
-        "flex flex-col gap-0.5 rounded-1.5 bg-white p-0.5 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:rounded-2 md:p-1",
-        className,
+    <article className="group/item relative flex flex-col gap-2">
+      {pressArticle.image === null ? (
+        <DynamicImage
+          loading={imageLoading}
+          imageId="press-articles/fallback_bwzzbv"
+          alt=""
+          fallbackSize="512"
+          sizeMapping={{ default: "350px" }}
+          className="w-full flex-none rounded-3"
+        />
+      ) : (
+        <img
+          loading={imageLoading}
+          src={pressArticle.image}
+          alt=""
+          className="aspect-4/3 w-full flex-none rounded-3 bg-charte-creme object-cover"
+        />
       )}
-    >
-      <span className="relative flex flex-col">
-        {pressArticle.image === null ? (
-          <DynamicImage
-            loading={imageLoading}
-            imageId="press-articles/fallback_bwzzbv"
-            alt={pressArticle.title}
-            fallbackSize="512"
-            sizeMapping={{ default: "300px" }}
-            className="w-full flex-none rounded-1"
-          />
-        ) : (
-          <img
-            loading={imageLoading}
-            src={pressArticle.image}
-            alt={pressArticle.title}
-            className="aspect-4/3 w-full flex-none rounded-1 bg-gray-100 object-cover"
-          />
-        )}
 
-        <Dialog>
-          <span
-            role="presentation"
-            onClick={(event) => event.preventDefault()}
-            className="absolute right-0.5 bottom-0.5 flex"
+      <div className="grid grid-cols-fr-auto items-start gap-2">
+        <div className="flex flex-col">
+          {/* The link covers the whole item, except the menu. */}
+          <BaseLink
+            shouldOpenInNewTarget
+            to={pressArticle.url}
+            className="rounded-1 text-body-emphasis wrap-anywhere decoration-texte-lien underline-offset-4 group-hover/item:underline before:absolute before:inset-0 focus-visible:focus-ring"
           >
-            <Dialog.Trigger asChild>
-              <Action
-                isIconOnly
-                type="button"
-                variant="translucid"
-                color="black"
-              >
-                <Action.Icon href="icon-trash-solid" />
-              </Action>
-            </Dialog.Trigger>
-          </span>
+            {pressArticle.title}
+          </BaseLink>
 
-          <Dialog.Content variant="alert">
-            <Dialog.Header>Retirer l’article de presse</Dialog.Header>
+          <p className="text-caption-default wrap-anywhere text-texte-secondaire">
+            {pressArticle.publisherName},{" "}
+            {DateTime.fromISO(pressArticle.publicationDate).toLocaleString(
+              DateTime.DATE_FULL,
+            )}
+          </p>
+        </div>
 
-            <Dialog.Message>
-              Êtes-vous sûr de vouloir retirer{" "}
-              <strong className="text-body-emphasis">
-                {pressArticle.title}
-              </strong>
-              {" "}?
-              <br />
-              L’action est irréversible.
-            </Dialog.Message>
+        <div className="relative flex">
+          <MoreMenu
+            variant="ghost"
+            label={`Actions pour ${pressArticle.title}`}
+          >
+            <MoreMenu.EditItem
+              to={Routes.pressArticles.id(pressArticle.id).edit.toString()}
+            />
 
-            <Dialog.Actions>
-              <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+            <MoreMenu.DeleteItem label="Retirer">
+              <Dialog.Content variant="alert">
+                <Dialog.Header>Retirer cet article de presse ?</Dialog.Header>
 
-              <fetcher.Form method="DELETE" className="flex">
-                <Dialog.ConfirmAction
-                  type="submit"
-                  name={DeleteActionFormData.keys.id}
-                  value={pressArticle.id}
-                >
-                  Oui, retirer
-                </Dialog.ConfirmAction>
-              </fetcher.Form>
-            </Dialog.Actions>
-          </Dialog.Content>
-        </Dialog>
-      </span>
+                <Dialog.Message>
+                  «{" "}
+                  <strong className="text-body-emphasis">
+                    {pressArticle.title}
+                  </strong>{" "}
+                  » ne sera plus affiché sur le site, c’est définitif.
+                </Dialog.Message>
 
-      <div className="flex flex-col">
-        <p className="text-caption-default text-gray-500">
-          {DateTime.fromISO(pressArticle.publicationDate).toLocaleString(
-            DateTime.DATE_MED,
-          )}
-          {" • "}
-          {pressArticle.publisherName}
-        </p>
+                <Dialog.Actions>
+                  <Dialog.CloseAction>Annuler</Dialog.CloseAction>
 
-        <p className="text-body-default">{pressArticle.title}</p>
+                  <fetcher.Form method="DELETE" className="flex">
+                    <Dialog.ConfirmAction
+                      type="submit"
+                      name={DeleteActionFormData.keys.id}
+                      value={pressArticle.id}
+                    >
+                      Oui, retirer
+                    </Dialog.ConfirmAction>
+                  </fetcher.Form>
+                </Dialog.Actions>
+              </Dialog.Content>
+            </MoreMenu.DeleteItem>
+          </MoreMenu>
+        </div>
       </div>
-    </BaseLink>
+    </article>
   )
 }

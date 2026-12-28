@@ -45,10 +45,10 @@ function ImageInputTrigger({
       data-invalid={toBooleanAttribute(hasError)}
       className={cn(
         className,
-        "flex flex-col items-center justify-center gap-0.5 rounded-1 border border-dashed border-gray-300 text-blue-500 transition-colors ease-in-out hover:border-gray-500 focus-visible:border-0 focus-visible:focus-ring data-invalid:border-red-500 data-invalid:hover:border-red-500",
+        "flex flex-col items-center justify-center gap-1 rounded-3 border border-dashed border-bordure-champ text-texte-lien transition-colors ease-in-out hover:border-charte-marine focus-visible:border-0 focus-visible:focus-ring data-invalid:border-texte-danger data-invalid:hover:border-texte-danger",
       )}
     >
-      <Icon href={icon} className="icon-3" />
+      <Icon href={icon} className="icon-7.5" />
       <span className="text-body-emphasis">{label}</span>
     </button>
   )
@@ -61,7 +61,7 @@ function ImageInputPreview({
   return (
     <Primitive.div
       {...rest}
-      className={cn(className, "relative aspect-4/3 overflow-hidden rounded-1")}
+      className={cn(className, "relative aspect-4/3 overflow-hidden rounded-3")}
     />
   )
 }
@@ -98,7 +98,7 @@ function ImageInputPreviewOverSizeHelper({
   return (
     <DenseHelper
       variant="error"
-      className="absolute top-0.5 left-0.5 w-[calc(100%-10px)] peer-data-[is-over-size=false]:hidden"
+      className="absolute top-1 left-1 w-[calc(100%-8px)] peer-data-[is-over-size=false]:hidden"
     >
       {children}
     </DenseHelper>
@@ -107,15 +107,16 @@ function ImageInputPreviewOverSizeHelper({
 
 function ImageInputPreviewAction({
   className,
+  isIconOnly = false,
   ...rest
 }: Omit<ActionProps, "color" | "type" | "variant">) {
   return (
     <Action
       {...rest}
       type="button"
-      variant="translucid"
-      color="black"
-      className={cn(className, "absolute right-0.5 bottom-0.5")}
+      isIconOnly={isIconOnly}
+      variant={isIconOnly ? "floating" : "secondary"}
+      className={cn(className, "absolute right-1 bottom-1")}
     />
   )
 }

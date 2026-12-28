@@ -171,8 +171,8 @@ export function SituationCard() {
               <SimpleItem
                 icon={
                   <FosterFamilyAvatar
+                    fosterFamily={animal.fosterFamily}
                     size="sm"
-                    availability={animal.fosterFamily.availability}
                   />
                 }
               >
@@ -187,20 +187,20 @@ export function SituationCard() {
               <DropdownSheet.Portal>
                 <DropdownSheet.Content
                   side="bottom"
-                  sideOffset={Spacing.unitPx}
-                  collisionPadding={Spacing.unitPx}
+                  sideOffset={Spacing.unitPx * 2}
+                  collisionPadding={Spacing.unitPx * 2}
                 >
-                  <div className="grid grid-cols-auto-fr items-center gap-1">
+                  <div className="grid grid-cols-auto-fr items-center gap-2">
                     <FosterFamilyAvatar
+                      fosterFamily={animal.fosterFamily}
                       size="md"
-                      availability={animal.fosterFamily.availability}
                     />
                     <div className="flex flex-col">
                       <span>{animal.fosterFamily.displayName}</span>
                     </div>
                   </div>
 
-                  <hr className="border-t border-gray-100" />
+                  <hr className="border-t border-bordure-ligne" />
 
                   <ul className="flex flex-col">
                     <SimpleItem icon={<Icon href="icon-phone-solid" />}>
@@ -216,14 +216,14 @@ export function SituationCard() {
 
                   {canSeeFosterFamilyDetails ? (
                     <>
-                      <hr className="border-t border-gray-100" />
+                      <hr className="border-t border-bordure-ligne" />
                       <BaseLink
                         to={Routes.fosterFamilies
                           .id(animal.fosterFamily.id)
                           .toString()}
-                        className="grid cursor-pointer grid-cols-auto-fr items-center rounded-0.5 pr-1 text-left text-gray-500 transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring active:bg-gray-100"
+                        className="grid cursor-pointer grid-cols-auto-fr items-center rounded-2 pr-3 text-left text-texte-secondaire transition-colors ease-in-out hover:bg-charte-creme focus-visible:focus-ring active:bg-charte-creme"
                       >
-                        <span className="flex size-4 items-center justify-center icon-2">
+                        <span className="flex size-10 items-center justify-center icon-5">
                           <Icon href="icon-ellipsis-solid" />
                         </span>
 
@@ -302,8 +302,8 @@ export function SituationCard() {
                   href={SCREENING_RESULT_ICON[animal.screeningFiv]}
                   className={
                     animal.screeningFiv === ScreeningResult.NEGATIVE
-                      ? "text-green-600"
-                      : "text-red-500"
+                      ? "text-texte-succes"
+                      : "text-texte-danger"
                   }
                 />
               }
@@ -328,8 +328,8 @@ export function SituationCard() {
                   href={SCREENING_RESULT_ICON[animal.screeningFelv]}
                   className={
                     animal.screeningFelv === ScreeningResult.NEGATIVE
-                      ? "text-green-600"
-                      : "text-red-500"
+                      ? "text-texte-succes"
+                      : "text-texte-danger"
                   }
                 />
               }
@@ -402,10 +402,10 @@ const DIAGNOSIS_ICON: Record<
   React.ReactNode
 > = {
   [Diagnosis.CATEGORIZED]: (
-    <Icon href="icon-shield-dog-solid" className="text-red-500" />
+    <Icon href="icon-shield-dog-solid" className="text-texte-danger" />
   ),
   [Diagnosis.UNCATEGORIZED]: (
-    <Icon href="icon-shield-dog-solid" className="text-green-600" />
+    <Icon href="icon-shield-dog-solid" className="text-texte-succes" />
   ),
   [Diagnosis.UNKNOWN]: <Icon href="icon-shield-dog-solid" />,
 }

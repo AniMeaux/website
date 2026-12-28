@@ -14,7 +14,11 @@ import {
   AgreementValue,
   SORTED_AGREEMENTS,
 } from "#i/animals/agreements.js"
-import { GENDER_TRANSLATION, SORTED_GENDERS } from "#i/animals/gender.js"
+import {
+  GENDER_ICON,
+  GENDER_TRANSLATION,
+  SORTED_GENDERS,
+} from "#i/animals/gender.js"
 import {
   SORTED_SPECIES,
   SPECIES_ICON,
@@ -39,8 +43,9 @@ export const ActionFormData = FormDataDelegate.create(
   zu.object({
     alias: zu.string().trim(),
     birthdate: zu.coerce.date({
-      required_error: "Veuillez entrer une date",
-      invalid_type_error: "Veuillez entrer une date valide",
+      // An empty value is coerced to an invalid date, which is not covered by
+      // `required_error` nor `invalid_type_error`.
+      errorMap: () => ({ message: "Veuillez entrer une date valide" }),
     }),
     breedId: zu.string().uuid().optional(),
     colorId: zu.string().uuid().optional(),
@@ -75,7 +80,10 @@ export function AnimalProfileForm({
   isCreate = false,
   defaultAnimal,
   fetcher,
+  leaveAction,
 }: {
+  /** "Annuler" or "Retour", displayed on the left of the submit action. */
+  leaveAction: React.ReactNode
   isCreate?: boolean
   defaultAnimal?: null | SerializeFrom<
     Pick<
@@ -162,6 +170,7 @@ export function AnimalProfileForm({
                 <RadioInput
                   ref={index === 0 ? speciesRef : null}
                   key={species}
+                  icon={<Icon href={SPECIES_ICON[species]} />}
                   label={SPECIES_TRANSLATION[species]}
                   name={ActionFormData.keys.species}
                   value={species}
@@ -263,6 +272,7 @@ export function AnimalProfileForm({
                 <RadioInput
                   ref={index === 0 ? genderRef : null}
                   key={gender}
+                  icon={<Icon href={GENDER_ICON[gender].solid} />}
                   label={GENDER_TRANSLATION[gender]}
                   name={ActionFormData.keys.gender}
                   value={gender}
@@ -447,9 +457,11 @@ export function AnimalProfileForm({
           </Form.Field>
         </Form.Fields>
 
-        <Form.Action asChild>
-          <Action>{isCreate ? "Suivant" : "Enregistrer"}</Action>
-        </Form.Action>
+        <Form.Actions>
+          {leaveAction}
+
+          <Action type="submit">{isCreate ? "Suivant" : "Enregistrer"}</Action>
+        </Form.Actions>
       </fetcher.Form>
     </Form>
   )

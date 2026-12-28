@@ -2,7 +2,7 @@ import type { MetaFunction } from "@remix-run/node"
 import { useLoaderData } from "@remix-run/react"
 
 import { ActivityFilters } from "#i/activity/filter-form.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -21,13 +21,17 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
-        <section className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
+        <SortAndFiltersAction totalCount={totalCount}>
+          <ActivityFilters users={users} />
+        </SortAndFiltersAction>
+
+        <section className="flex flex-col gap-2 md:flex-row md:gap-5">
           <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
             <CardList />
           </section>
 
-          <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+          <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
             <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
               <Card.Header>
                 <Card.Title>Filtrer</Card.Title>
@@ -39,10 +43,6 @@ export default function Route() {
             </Card>
           </aside>
         </section>
-
-        <SortAndFiltersFloatingAction totalCount={totalCount}>
-          <ActivityFilters users={users} />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

@@ -92,10 +92,7 @@ function ItemResource() {
     return (
       <SimpleItem
         icon={
-          <FosterFamilyAvatar
-            size="sm"
-            availability={activity.fosterFamily.availability}
-          />
+          <FosterFamilyAvatar fosterFamily={activity.fosterFamily} size="sm" />
         }
       >
         <ProseInlineAction asChild>

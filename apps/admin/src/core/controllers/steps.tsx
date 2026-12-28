@@ -21,10 +21,10 @@ export function Steps({
   )
 
   return (
-    <nav className="flex items-center gap-1">
+    <nav className="flex items-center gap-2">
       {joinReactNodes(
         steps,
-        <Icon href="icon-angle-right-solid" className="text-gray-200" />,
+        <Icon href="icon-angle-right-solid" className="text-bordure-choix" />,
       )}
     </nav>
   )
@@ -52,14 +52,14 @@ Steps.Step = function Step({
     <BaseLink
       to={to}
       replace
-      className="group/step flex gap-0.5 rounded-0.5 text-caption-emphasis focus-ring-spaced focus-visible:focus-ring"
+      className="group/step relative flex gap-1 rounded-2 text-caption-emphasis focus-ring-spaced before:absolute before:-inset-x-1 before:-inset-y-2.5 focus-visible:focus-ring"
     >
       <span
         className={cn(
-          "flex size-2 items-center justify-center rounded-0.5 border",
+          "flex size-5 items-center justify-center rounded-2 border",
           isActive
-            ? "border-blue-500 bg-blue-500 text-white"
-            : "border-gray-200 text-gray-500 group-hover/step:text-gray-800",
+            ? "border-charte-marine bg-charte-marine text-fond-blanc"
+            : "border-bordure-champ text-texte-secondaire group-hover/step:text-charte-marine",
         )}
       >
         {stepIndex}
@@ -68,8 +68,8 @@ Steps.Step = function Step({
       <span
         className={
           isActive
-            ? "text-gray-800"
-            : "text-gray-500 group-hover/step:text-gray-800"
+            ? "text-charte-marine"
+            : "text-texte-secondaire group-hover/step:text-charte-marine"
         }
       >
         {children}

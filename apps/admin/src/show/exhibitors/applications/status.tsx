@@ -50,8 +50,8 @@ const ICON_CLASS_NAMES_BY_STATUS: Record<
   ShowExhibitorApplicationStatus,
   string
 > = {
-  [ShowExhibitorApplicationStatus.REFUSED]: cn("text-red-500"),
-  [ShowExhibitorApplicationStatus.UNTREATED]: cn("text-gray-900"),
-  [ShowExhibitorApplicationStatus.VALIDATED]: cn("text-green-600"),
-  [ShowExhibitorApplicationStatus.WAITING_LIST]: cn("text-yellow-500"),
+  [ShowExhibitorApplicationStatus.REFUSED]: cn("text-texte-danger"),
+  [ShowExhibitorApplicationStatus.UNTREATED]: cn("text-charte-marine"),
+  [ShowExhibitorApplicationStatus.VALIDATED]: cn("text-texte-succes"),
+  [ShowExhibitorApplicationStatus.WAITING_LIST]: cn("text-statut-orange"),
 }

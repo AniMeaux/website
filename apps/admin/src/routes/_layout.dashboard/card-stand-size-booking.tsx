@@ -27,14 +27,13 @@ export function CardStandSizeBooking() {
         {show.standSizes.length === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📐"
-            iconAlt="Équerre"
-            title="Aucune taille de stand"
+            isPollenHidden
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune taille de stand"
+            message="Le remplissage des stands s’affichera ici."
           />
         ) : (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
             {show.standSizes.map((standSize) => (
               <StandSizeItem key={standSize.id} standSize={standSize} />
             ))}
@@ -55,13 +54,13 @@ function StandSizeItem({
   return (
     <BaseLink
       to={Routes.show.standSizes.id(standSize.id).toString()}
-      className="col-span-full grid grid-cols-subgrid items-center rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1"
+      className="col-span-full grid min-h-10 grid-cols-subgrid items-center border-t border-bordure-ligne px-1 py-2 first:border-t-0 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
-      <StandSizeBookingIcon standSize={standSize} className="icon-2" />
+      <StandSizeBookingIcon standSize={standSize} className="icon-5" />
 
       <div>{standSize.label}</div>
 
-      <div className="grid auto-cols-auto grid-flow-col items-center justify-end gap-1">
+      <div className="grid auto-cols-auto grid-flow-col items-center justify-end gap-2">
         <StandSizeBookingChip standSize={standSize} />
       </div>
     </BaseLink>

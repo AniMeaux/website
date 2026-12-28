@@ -21,7 +21,7 @@ export const Rows = forwardRef<
       {...props}
       ref={ref}
       className={cn(
-        "grid grid-cols-[auto_1fr_auto_auto] gap-x-1 md:gap-x-2 @lg/card-content:grid-cols-[auto_auto_1fr_auto_auto]",
+        "grid grid-cols-[auto_1fr_auto_auto] gap-x-2 md:gap-x-5 @lg/card-content:grid-cols-[auto_auto_1fr_auto_auto]",
         className,
       )}
     />
@@ -36,7 +36,7 @@ export function Row({
   return (
     <BaseLink
       to={Routes.show.exhibitors.id(exhibitor.id).toString()}
-      className="col-span-full grid grid-cols-subgrid items-center rounded-0.5 bg-white px-0.5 py-1 hover:bg-gray-100 focus-visible:z-10 focus-visible:focus-ring md:px-1"
+      className="col-span-full grid min-h-10 grid-cols-subgrid items-center border-t border-bordure-ligne px-1 py-2 first:border-t-0 hover:bg-charte-creme focus-visible:z-10 focus-visible:focus-ring md:px-3"
     >
       <DynamicImage
         imageId={ImageUrl.parse(exhibitor.logoPath).id}
@@ -44,7 +44,7 @@ export function Row({
         sizeMapping={{ default: "60px" }}
         fallbackSize="128"
         background="none"
-        className="h-4 rounded-0.5 border border-gray-200 bg-white"
+        className="h-10 rounded-2 border border-bordure-ligne bg-fond-blanc"
       />
 
       <div className="grid grid-cols-1">
@@ -63,15 +63,15 @@ export function Row({
           : null}
       </span>
 
-      <span className="grid grid-flow-col justify-end gap-0.5">
+      <span className="grid grid-flow-col justify-end gap-1">
         {exhibitor.isOrganizersFavorite ? (
-          <span title="Lauréat Coup de cœur" className="icon-2">
+          <span title="Lauréat Coup de cœur" className="icon-5">
             <Icon href="icon-heart-light" />
           </span>
         ) : null}
 
         {exhibitor.isRisingStar ? (
-          <span title="Lauréat Espoir" className="icon-2">
+          <span title="Lauréat Espoir" className="icon-5">
             <Icon href="icon-seedling-light" />
           </span>
         ) : null}
@@ -79,7 +79,7 @@ export function Row({
 
       <VisibilityIcon
         visibility={Visibility.fromBoolean(exhibitor.isVisible)}
-        className="icon-2"
+        className="icon-5"
       />
     </BaseLink>
   )

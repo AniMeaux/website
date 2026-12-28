@@ -10,11 +10,11 @@ export const IconInline = forwardRef<
   }
 >(function IconInline({ title, className, ...props }, ref) {
   return (
-    <span title={title} className={cn("relative pl-2", className)}>
+    <span title={title} className={cn("relative pl-5", className)}>
       <Icon
         ref={ref}
         {...props}
-        className="absolute top-1/2 left-0 -translate-y-1/2 icon-2"
+        className="absolute top-1/2 left-0 -translate-y-1/2 icon-5"
       />
     </span>
   )

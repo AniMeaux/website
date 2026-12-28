@@ -19,7 +19,7 @@ export const Item = {
         {...rest}
         ref={ref}
         className={cn(
-          "group grid w-full grid-flow-col grid-cols-auto-fr rounded-0.5",
+          "group grid w-full grid-flow-col grid-cols-auto-fr rounded-2",
           className,
         )}
       />
@@ -34,7 +34,7 @@ export const Item = {
       <Primitive.span
         {...rest}
         className={cn(
-          "flex size-4 items-center justify-center icon-2",
+          "flex size-10 items-center justify-center icon-5",
           className,
         )}
       />
@@ -48,7 +48,7 @@ export const Item = {
     return (
       <Primitive.p
         {...rest}
-        className={cn("py-1 first:pl-1 last:pr-1", className)}
+        className={cn("py-2 first:pl-3 last:pr-3", className)}
       />
     )
   },
@@ -65,7 +65,7 @@ export function SimpleItem({
 }) {
   return (
     <Item.Root>
-      <Item.Icon className={isLightIcon ? undefined : "text-gray-600"}>
+      <Item.Icon className={isLightIcon ? undefined : "text-texte-secondaire"}>
         {icon}
       </Item.Icon>
       <Item.Content>{children}</Item.Content>

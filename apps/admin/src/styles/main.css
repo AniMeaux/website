@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@animeaux/tailwindcss-peekaboo";
 
+/* Must be first because it resets the default colors. */
+@import "./theme.css";
+
 @import "./animation.css";
 @import "./custom-scrollbar.css";
 @import "./global.css";
@@ -10,4 +13,3 @@
 @import "./safe-area.css";
 @import "./state.css";
 @import "./text-style.css";
-@import "./theme.css";

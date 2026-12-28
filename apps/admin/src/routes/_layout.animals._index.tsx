@@ -1,4 +1,4 @@
-import { UserGroup } from "@animeaux/prisma"
+import { Status, UserGroup } from "@animeaux/prisma"
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
@@ -16,8 +16,8 @@ import {
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
-import { SortAndFiltersFloatingAction } from "#i/core/controllers/sort-and-filters-floating-action.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -93,7 +93,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         isDisabled: false,
         groups: { has: UserGroup.ANIMAL_MANAGER },
       },
-      select: { id: true, displayName: true },
+      select: { id: true, displayName: true, groups: true },
       orderBy: { displayName: "asc" },
     }),
 
@@ -190,7 +190,11 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:flex-row md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
+        <SortAndFiltersAction hasSort totalCount={totalCount}>
+          <SortAndFilters />
+        </SortAndFiltersAction>
+
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
             <Card.Header>
@@ -213,8 +217,9 @@ export default function Route() {
               ) : null}
 
               {canCreate ? (
-                <Action asChild variant="text">
+                <Action asChild>
                   <BaseLink to={Routes.animals.new.profile.toString()}>
+                    <Action.Icon href="icon-plus-solid" />
                     Créer
                   </BaseLink>
                 </Action>
@@ -236,18 +241,18 @@ export default function Route() {
                   ))}
                 </ul>
               ) : (
-                <SimpleEmpty
-                  isCompact
-                  icon="🪹"
-                  iconAlt="Nid vide"
+                <SearchEmpty
+                  isPollenHidden={AnimalSearchParams.parse(
+                    searchParams,
+                  ).statuses.has(Status.DECEASED)}
+                  isFiltered={!AnimalSearchParams.isEmpty(searchParams)}
                   title="Aucun animal trouvé"
-                  message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                  titleElementType="h3"
+                  message="Les animaux de l’association s’afficheront ici."
                   action={
-                    !AnimalSearchParams.isEmpty(searchParams) ? (
-                      <Action asChild>
-                        <BaseLink to={{ search: "" }}>
-                          Effacer les filtres
+                    canCreate ? (
+                      <Action asChild variant="secondary">
+                        <BaseLink to={Routes.animals.new.profile.toString()}>
+                          Créer un animal
                         </BaseLink>
                       </Action>
                     ) : null
@@ -264,7 +269,7 @@ export default function Route() {
           </Card>
         </section>
 
-        <aside className="hidden max-w-30 min-w-25 flex-1 flex-col md:flex">
+        <aside className="hidden max-w-75 min-w-62.5 flex-1 flex-col md:flex">
           <Card className="sticky top-[calc(20px+var(--header-height))] max-h-[calc(100vh-40px-var(--header-height))]">
             <Card.Header>
               <Card.Title>Trier et filtrer</Card.Title>
@@ -275,10 +280,6 @@ export default function Route() {
             </Card.Content>
           </Card>
         </aside>
-
-        <SortAndFiltersFloatingAction hasSort totalCount={totalCount}>
-          <SortAndFilters />
-        </SortAndFiltersFloatingAction>
       </PageLayout.Content>
     </PageLayout.Root>
   )

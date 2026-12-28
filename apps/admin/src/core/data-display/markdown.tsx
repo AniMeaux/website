@@ -65,20 +65,20 @@ export const ARTICLE_COMPONENTS: MarkdownComponents = {
   ...SENTENCE_COMPONENTS,
 
   p: (props) => (
-    <p {...withoutNode(props)} className="my-2 first:mt-0 last:mb-0" />
+    <p {...withoutNode(props)} className="my-5 first:mt-0 last:mb-0" />
   ),
 
   ul: (props) => (
     <ul
       {...withoutNode(props)}
-      className="my-2 list-disc pl-2 first:mt-0 last:mb-0"
+      className="my-5 list-disc pl-5 first:mt-0 last:mb-0"
     />
   ),
 
   ol: (props) => (
     <ol
       {...withoutNode(props)}
-      className="my-2 list-decimal pl-2 first:mt-0 last:mb-0"
+      className="my-5 list-decimal pl-5 first:mt-0 last:mb-0"
     />
   ),
 
@@ -87,7 +87,7 @@ export const ARTICLE_COMPONENTS: MarkdownComponents = {
   code: (props) => (
     <code
       {...withoutNode(props)}
-      className="inline-flex rounded-0.5 bg-gray-100 px-0.5 text-code-default"
+      className="inline-flex rounded-1 bg-charte-creme px-1 text-code-default"
     />
   ),
 }

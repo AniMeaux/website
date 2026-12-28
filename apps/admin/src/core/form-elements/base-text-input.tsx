@@ -31,19 +31,20 @@ export const BaseTextInput = Object.assign(
         {...rest}
         ref={ref}
         className={cn(
-          "min-h-4 w-full min-w-0 appearance-none rounded-0.5 py-1 text-left inset-ring-1 transition-colors ease-in-out placeholder:text-gray-500 aria-invalid:inset-ring-red-500 data-invalid:inset-ring-red-500",
+          "min-h-11 w-full min-w-0 appearance-none py-2 text-left inset-ring-[1.5px] transition-colors ease-in-out placeholder:text-texte-secondaire aria-invalid:inset-ring-texte-danger data-invalid:inset-ring-texte-danger",
           hideFocusRing
             ? "focus-visible:outline-hidden"
             : "focus-visible:focus-ring",
           INPUT_VARIANT_CLASS_NAMES[variant],
+          // Reserve 36px per adornment, with a spacing of 4px on each side.
           {
-            "pl-1": leftAdornmentCount === 0,
-            "pl-4": leftAdornmentCount === 1,
+            "pl-3": leftAdornmentCount === 0,
+            "pl-11": leftAdornmentCount === 1,
           },
           {
-            "pr-1": rightAdornmentCount === 0,
-            "pr-4": rightAdornmentCount === 1,
-            "pr-7": rightAdornmentCount === 2,
+            "pr-3": rightAdornmentCount === 0,
+            "pr-11": rightAdornmentCount === 1,
+            "pr-20": rightAdornmentCount === 2,
           },
           className,
         )}
@@ -96,7 +97,7 @@ export const BaseTextInput = Object.assign(
           ...rest,
           ref,
           className: cn(
-            "pointer-events-none absolute top-0 flex items-center p-0.5",
+            "pointer-events-none absolute top-0 flex items-center p-1",
             side === "left" ? "left-0" : "right-0",
             className,
           ),
@@ -114,7 +115,7 @@ export const BaseTextInput = Object.assign(
           {...rest}
           ref={ref}
           className={cn(
-            "flex size-3 flex-none items-center justify-center icon-2 text-gray-600",
+            "flex size-9 flex-none items-center justify-center icon-5 text-texte-secondaire",
             className,
           )}
         />
@@ -132,18 +133,27 @@ export const BaseTextInput = Object.assign(
             ref={ref}
             type="button"
             className={cn(
-              "pointer-events-auto cursor-pointer rounded-full transition-colors ease-in-out hover:bg-gray-100 focus-visible:focus-ring",
+              "pointer-events-auto relative cursor-pointer rounded-full transition-colors ease-in-out before:absolute before:-inset-1 hover:bg-charte-creme focus-visible:focus-ring",
               className,
             )}
           />
         </BaseTextInput.Adornment>
       )
     }),
+
+    /** Placeholder of the inputs that are not actual `<input>`. */
+    Placeholder: function BaseTextInputPlaceholder({
+      children,
+    }: {
+      children: React.ReactNode
+    }) {
+      return <span className="text-texte-secondaire">{children}</span>
+    },
   },
 )
 
 const INPUT_VARIANT_CLASS_NAMES: Record<BaseTextInputVariant, string> = {
-  outlined: cn("bg-transparent inset-ring-gray-200"),
-  search: cn("bg-gray-100 inset-ring-gray-100"),
-  transparent: cn("bg-transparent inset-ring-transparent"),
+  outlined: cn("rounded-3 bg-fond-blanc inset-ring-bordure-champ"),
+  search: cn("rounded-full bg-fond-blanc inset-ring-fond-blanc"),
+  transparent: cn("rounded-3 bg-transparent inset-ring-transparent"),
 }

@@ -10,10 +10,10 @@
 
 @utility scrollbars-custom {
   &::-webkit-scrollbar {
-    @apply size-0.5;
+    @apply size-1.25;
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply bg-black/10;
+    @apply bg-charte-marine/10;
   }
 }

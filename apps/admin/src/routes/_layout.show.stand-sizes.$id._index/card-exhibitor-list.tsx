@@ -41,7 +41,7 @@ export function CardExhibitorList() {
 
       <Card.Content hasListItems>
         {exhibitors.length > 0 ? (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
             {exhibitors.map((exhibitor) => (
               <ExhibitorItem key={exhibitor.id} exhibitor={exhibitor} />
             ))}
@@ -49,11 +49,16 @@ export function CardExhibitorList() {
         ) : (
           <SimpleEmpty
             isCompact
-            icon="🛍️"
-            iconAlt="Sacs de course"
-            title="Aucun exposant"
-            message="Pour l’instant ;)"
             titleElementType="h3"
+            title="Aucun exposant"
+            message="Les exposants avec cette taille de stand s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.exhibitors.toString()}>
+                  Voir les exposants
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>

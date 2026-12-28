@@ -34,7 +34,7 @@ export function FieldsetOnStandAnimation() {
               <Form.Field>
                 <Form.Label>Aperçu</Form.Label>
 
-                <p className="rounded-1 bg-gray-100 p-1">
+                <p className="rounded-3 bg-charte-creme p-3">
                   <Markdown components={SENTENCE_COMPONENTS}>
                     {fieldOnStandAnimations.value}
                   </Markdown>

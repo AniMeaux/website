@@ -51,7 +51,7 @@ export const ItemExhibitor = forwardRef<
           sizeMapping={{ default: "20px" }}
           fallbackSize="256"
           background="none"
-          className="h-2 rounded-0.5"
+          className="h-5.5 rounded-2"
         />
       }
       label={exhibitor.name}

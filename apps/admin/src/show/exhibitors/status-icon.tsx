@@ -29,8 +29,8 @@ const ICON_NAME_BY_STATUS: Record<ExhibitorStatus.Enum, IconName> = {
 }
 
 const ICON_CLASS_NAMES_BY_STATUS: Record<ExhibitorStatus.Enum, string> = {
-  [ExhibitorStatus.Enum.AWAITING_VALIDATION]: cn("text-gray-900"),
-  [ExhibitorStatus.Enum.TO_BE_FILLED]: cn("text-gray-900"),
-  [ExhibitorStatus.Enum.TO_MODIFY]: cn("text-yellow-500"),
-  [ExhibitorStatus.Enum.VALIDATED]: cn("text-green-600"),
+  [ExhibitorStatus.Enum.AWAITING_VALIDATION]: cn("text-charte-marine"),
+  [ExhibitorStatus.Enum.TO_BE_FILLED]: cn("text-charte-marine"),
+  [ExhibitorStatus.Enum.TO_MODIFY]: cn("text-statut-orange"),
+  [ExhibitorStatus.Enum.VALIDATED]: cn("text-texte-succes"),
 }

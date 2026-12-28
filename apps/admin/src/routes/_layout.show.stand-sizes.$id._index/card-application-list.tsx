@@ -44,7 +44,7 @@ export function CardApplicationList() {
 
       <Card.Content hasListItems>
         {applications.length > 0 ? (
-          <div className="grid grid-cols-[auto_1fr_auto] gap-x-1 md:gap-x-2">
+          <div className="grid grid-cols-[auto_1fr_auto] gap-x-2 md:gap-x-5">
             {applications.map((application) => (
               <ApplicationItem key={application.id} application={application} />
             ))}
@@ -52,11 +52,16 @@ export function CardApplicationList() {
         ) : (
           <SimpleEmpty
             isCompact
-            icon="📝"
-            iconAlt="Memo"
-            title="Aucune candidature"
             titleElementType="h3"
-            message="Pour l’instant ;)"
+            title="Aucune candidature"
+            message="Les candidatures avec cette taille de stand s’afficheront ici."
+            action={
+              <Action asChild variant="secondary">
+                <BaseLink to={Routes.show.applications.toString()}>
+                  Voir les candidatures
+                </BaseLink>
+              </Action>
+            }
           />
         )}
       </Card.Content>

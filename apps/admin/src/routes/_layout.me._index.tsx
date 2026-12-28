@@ -14,7 +14,6 @@ import {
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
-import { inferInstanceColor } from "#i/core/data-display/instance-color.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { db } from "#i/core/db.server.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
@@ -24,7 +23,7 @@ import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { Icon } from "#i/generated/icon.js"
-import { UserAvatar } from "#i/users/avatar.js"
+import { getUserAvatarColor, UserAvatar } from "#i/users/avatar.js"
 import { GROUP_ICON, GROUP_TRANSLATION, hasGroups } from "#i/users/groups.js"
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -107,20 +106,20 @@ export const meta: MetaFunction = () => {
 export default function Route() {
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col gap-1 md:gap-2">
+      <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-1 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-2">
-          <aside className="flex flex-col gap-1 md:hidden">
+        <section className="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+          <aside className="flex flex-col gap-2 md:hidden">
             <GroupCard />
           </aside>
 
-          <section className="flex flex-col gap-1 md:gap-2">
+          <section className="flex flex-col gap-2 md:gap-5">
             <ManagedAnimalsCard />
             <NonActiveManagedAnimalsCard />
           </section>
 
-          <aside className="flex flex-col gap-1 md:gap-2">
+          <aside className="flex flex-col gap-2 md:gap-5">
             <div className="hidden md:flex md:flex-col">
               <GroupCard />
             </div>
@@ -138,7 +137,7 @@ function HeaderCard() {
 
   return (
     <AvatarCard>
-      <AvatarCard.BackgroundColor color={inferInstanceColor(currentUser.id)} />
+      <AvatarCard.BackgroundColor color={getUserAvatarColor(currentUser)} />
 
       <AvatarCard.Content>
         <AvatarCard.Avatar>
@@ -192,7 +191,7 @@ function ActionsCard() {
       </Card.Header>
 
       <Card.Content>
-        <Action asChild variant="secondary" color="gray">
+        <Action asChild variant="secondary">
           <BaseLink to={Routes.me.changePassword.toString()}>
             Changer de mot de passe
           </BaseLink>
@@ -239,13 +238,11 @@ function ManagedAnimalsCard() {
         {managedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="🦤"
-            iconAlt="Dodo bird"
             title="Aucun animal à votre charge"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux que vous gérez s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}
@@ -256,18 +253,27 @@ function ManagedAnimalsCard() {
                 </>
               )
             }
+            action={
+              isManager ? (
+                <Action asChild variant="secondary">
+                  <BaseLink to={Routes.animals.toString()}>
+                    Voir les animaux
+                  </BaseLink>
+                </Action>
+              ) : null
+            }
           />
         ) : (
           <ul className="flex">
             {managedAnimals.map((animal) => (
               <li
                 key={animal.id}
-                className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
               >
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-16 md:w-17"
+                  className="w-40 md:w-42.5"
                 />
               </li>
             ))}
@@ -315,13 +321,11 @@ function NonActiveManagedAnimalsCard() {
         {nonActiveManagedAnimalCount === 0 ? (
           <SimpleEmpty
             isCompact
-            icon="📭"
-            iconAlt="Boîte aux lettres ouverte avec drapeau abaissé"
             title="Aucun animal géré et sorti"
             titleElementType="h3"
             message={
               isManager ? (
-                "Pour l’instant ;)"
+                "Les animaux gérés puis sortis s’afficheront ici."
               ) : (
                 <>
                   Seuls les membres du groupe{" "}
@@ -338,12 +342,12 @@ function NonActiveManagedAnimalsCard() {
             {nonActiveManagedAnimals.map((animal) => (
               <li
                 key={animal.id}
-                className="flex flex-none flex-col first:pl-1 last:pr-1 md:first:pl-1 md:last:pr-1"
+                className="flex flex-none flex-col first:pl-3 last:pr-3 md:first:pl-3 md:last:pr-3"
               >
                 <AnimalItem
                   animal={animal}
                   imageSizeMapping={{ default: "150px" }}
-                  className="w-16 md:w-17"
+                  className="w-40 md:w-42.5"
                 />
               </li>
             ))}
