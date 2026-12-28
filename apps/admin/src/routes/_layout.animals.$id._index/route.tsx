@@ -302,7 +302,7 @@ function ProfileCard() {
   return (
     <Card>
       <Card.Header>
-        <Card.Title>Profile</Card.Title>
+        <Card.Title>Profil</Card.Title>
 
         {canEdit ? (
           <Action asChild variant="text">
