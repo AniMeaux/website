@@ -69,6 +69,7 @@ export const Routes = {
     changePassword: { toString: () => "/me/change-password" as const },
     editProfile: { toString: () => "/me/edit-profile" as const },
   },
+  menu: { toString: () => "/menu" as const },
   pressArticles: {
     toString: () => "/press-articles" as const,
     add: { toString: () => "/press-articles/add" as const },

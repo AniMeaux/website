@@ -140,7 +140,7 @@ export function GlobalSearch({
           side="left"
           adornment={
             <BaseTextInput.Adornment>
-              <Icon href="icon-magnifying-glass-solid" />
+              <Icon href="icon-magnifying-glass-solid" className="icon-4" />
             </BaseTextInput.Adornment>
           }
         />

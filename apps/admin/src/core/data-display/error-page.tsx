@@ -8,7 +8,7 @@ import { useEffect } from "react"
 
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { Empty } from "#i/core/data-display/empty.js"
 import { Routes } from "#i/core/navigation.js"
 
 export function ErrorPage() {
@@ -26,13 +26,18 @@ export function ErrorPage() {
   const meta = STATUS_CODE_ERROR_META_DATA[status]
 
   return (
-    <SimpleEmpty
-      icon={meta.icon}
-      iconAlt={meta.title}
-      title={meta.title}
-      message={meta.message}
-      action={<meta.action />}
-    />
+    <Empty.Root>
+      <Empty.Icon role="img" aria-label={meta.title} title={meta.title}>
+        {meta.icon}
+      </Empty.Icon>
+
+      <Empty.Content>
+        <Empty.Title>{meta.title}</Empty.Title>
+        <Empty.Message>{meta.message}</Empty.Message>
+      </Empty.Content>
+
+      <meta.action />
+    </Empty.Root>
   )
 }
 

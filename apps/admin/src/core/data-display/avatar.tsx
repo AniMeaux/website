@@ -3,7 +3,7 @@ import { Primitive } from "@animeaux/react-primitives"
 import { forwardRef } from "react"
 import type { Merge } from "type-fest"
 
-export type AvatarSize = "sm" | "md" | "lg"
+export type AvatarSize = "sm" | "base" | "md" | "lg"
 
 export type AvatarColor =
   | "blue"
@@ -45,12 +45,14 @@ export const Avatar = forwardRef<
 
 const CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
   sm: cn("size-5 icon-3.5"),
+  base: cn("size-8 icon-4.5"),
   md: cn("size-10 icon-7"),
   lg: cn("size-20 icon-14"),
 }
 
 const RADIUS_CLASS_NAME_BY_SIZE: Record<AvatarSize, string> = {
   sm: cn("rounded-2"),
+  base: cn("rounded-2"),
   md: cn("rounded-2"),
   lg: cn("rounded-3"),
 }

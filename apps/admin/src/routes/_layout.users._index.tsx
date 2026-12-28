@@ -14,7 +14,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
 import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { Status } from "#i/core/data-display/status.js"
 import { toRoundedRelative } from "#i/core/dates.js"
 import { db } from "#i/core/db.server.js"
@@ -114,21 +114,16 @@ export default function Route() {
                     ))}
                   </ul>
                 ) : (
-                  <SimpleEmpty
-                    isCompact
-                    icon="👻"
-                    iconAlt="Fantôme"
+                  <SearchEmpty
+                    isFiltered={!UserSearchParams.isEmpty(searchParams)}
                     title="Aucun utilisateur trouvé"
-                    message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                    titleElementType="h3"
+                    message="Les utilisateurs s’afficheront ici."
                     action={
-                      !UserSearchParams.isEmpty(searchParams) ? (
-                        <Action asChild variant="secondary">
-                          <BaseLink to={{ search: "" }}>
-                            Effacer les filtres
-                          </BaseLink>
-                        </Action>
-                      ) : null
+                      <Action asChild variant="secondary">
+                        <BaseLink to={Routes.users.new.toString()}>
+                          Créer un utilisateur
+                        </BaseLink>
+                      </Action>
                     }
                   />
                 )}

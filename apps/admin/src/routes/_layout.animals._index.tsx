@@ -1,4 +1,4 @@
-import { UserGroup } from "@animeaux/prisma"
+import { Status, UserGroup } from "@animeaux/prisma"
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
@@ -17,7 +17,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
 import { SortAndFiltersAction } from "#i/core/controllers/sort-and-filters-action.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { SearchEmpty } from "#i/core/data-display/search-empty.js"
 import { db } from "#i/core/db.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
@@ -241,18 +241,18 @@ export default function Route() {
                   ))}
                 </ul>
               ) : (
-                <SimpleEmpty
-                  isCompact
-                  icon="🪹"
-                  iconAlt="Nid vide"
+                <SearchEmpty
+                  isPollenHidden={AnimalSearchParams.parse(
+                    searchParams,
+                  ).statuses.has(Status.DECEASED)}
+                  isFiltered={!AnimalSearchParams.isEmpty(searchParams)}
                   title="Aucun animal trouvé"
-                  message="Nous n’avons pas trouvé ce que vous cherchiez. Essayez à nouveau de rechercher."
-                  titleElementType="h3"
+                  message="Les animaux de l’association s’afficheront ici."
                   action={
-                    !AnimalSearchParams.isEmpty(searchParams) ? (
+                    canCreate ? (
                       <Action asChild variant="secondary">
-                        <BaseLink to={{ search: "" }}>
-                          Effacer les filtres
+                        <BaseLink to={Routes.animals.new.profile.toString()}>
+                          Créer un animal
                         </BaseLink>
                       </Action>
                     ) : null
