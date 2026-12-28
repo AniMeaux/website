@@ -25,25 +25,6 @@ export const Empty = {
     )
   }),
 
-  Icon: forwardRef<
-    React.ComponentRef<typeof Primitive.span>,
-    React.ComponentPropsWithoutRef<typeof Primitive.span>
-  >(function EmptyIcon({ className, ...props }, ref) {
-    const { isCompact } = useContext()
-
-    return (
-      <Primitive.span
-        {...props}
-        ref={ref}
-        className={cn(
-          "icon-20 leading-none",
-          isCompact ? undefined : "md:icon-30",
-          className,
-        )}
-      />
-    )
-  }),
-
   Content: forwardRef<
     React.ComponentRef<typeof Primitive.div>,
     React.ComponentPropsWithoutRef<typeof Primitive.div>

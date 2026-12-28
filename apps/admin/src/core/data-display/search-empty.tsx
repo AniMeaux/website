@@ -24,7 +24,7 @@ export function SearchEmpty({
       titleElementType="h3"
       title={title}
       message={
-        isFiltered ? "Retire un filtre pour élargir la recherche." : message
+        isFiltered ? "Retirez un filtre pour élargir la recherche." : message
       }
       action={
         isFiltered ? (

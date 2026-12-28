@@ -230,6 +230,11 @@ export const Routes = {
   },
 }
 
+/** Whether the page is about an existing animal. */
+export function isAnimalPage(pathname = "") {
+  return /^\/animals\/(?!new(\/|$))./.test(pathname)
+}
+
 export function useBackIfPossible({
   fallbackRedirectTo,
 }: {
