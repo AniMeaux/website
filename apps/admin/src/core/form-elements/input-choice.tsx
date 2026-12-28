@@ -100,7 +100,7 @@ export const InputChoice = {
         // selected.
         data-label={typeof children === "string" ? children : undefined}
         className={cn(
-          "grid peer-checked:text-body-emphasis after:invisible after:h-0 after:overflow-hidden after:text-body-emphasis after:content-[attr(data-label)]",
+          "grid leading-tight peer-checked:text-body-emphasis peer-checked:leading-tight after:invisible after:h-0 after:overflow-hidden after:text-body-emphasis after:content-[attr(data-label)]",
           className,
         )}
       >

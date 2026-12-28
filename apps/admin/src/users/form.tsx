@@ -145,7 +145,8 @@ export function UserForm({
 
             <Card.Content>
               <Form.Field role="group" aria-labelledby="groups-label">
-                <InputsChoices className="grid grid-cols-2 md:grid-cols-3">
+                {/* Columns are never narrower than the longest word. */}
+                <InputsChoices className="grid grid-cols-1 min-[370px]:grid-cols-[repeat(2,minmax(min-content,1fr))] md:grid-cols-[repeat(3,minmax(min-content,1fr))]">
                   {SORTED_GROUPS.map((group, index) => (
                     <InputChoice.Root key={group}>
                       <InputChoice.Checkbox
