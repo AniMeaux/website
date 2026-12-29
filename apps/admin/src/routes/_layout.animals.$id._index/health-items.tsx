@@ -82,39 +82,31 @@ export function SterilizationItem() {
   }
 
   return (
-            <SimpleItem icon={<Icon href="icon-scissors-solid" />}>
-              {animal.isSterilized ? (
-                <>
-                  Est{" "}
-                  <strong className="text-body-emphasis">
-                    {animal.gender === Gender.FEMALE
-                      ? "stérilisée"
-                      : "stérilisé"}
-                  </strong>
-                  <DateSuffix date={animal.sterilizationDate} />
-                </>
-              ) : animal.isSterilizationMandatory ? (
-                <>
-                  N’est{" "}
-                  <strong className="text-body-emphasis">
-                    pas{" "}
-                    {animal.gender === Gender.FEMALE
-                      ? "stérilisée"
-                      : "stérilisé"}
-                  </strong>
-                </>
-              ) : (
-                <>
-                  Ne sera{" "}
-                  <strong className="text-body-emphasis">
-                    pas{" "}
-                    {animal.gender === Gender.FEMALE
-                      ? "stérilisée"
-                      : "stérilisé"}
-                  </strong>
-                </>
-              )}
-            </SimpleItem>
+    <SimpleItem icon={<Icon href="icon-scissors-solid" />}>
+      {animal.isSterilized ? (
+        <>
+          Est{" "}
+          <strong className="text-body-emphasis">
+            {animal.gender === Gender.FEMALE ? "stérilisée" : "stérilisé"}
+          </strong>
+          <DateSuffix date={animal.sterilizationDate} />
+        </>
+      ) : animal.isSterilizationMandatory ? (
+        <>
+          N’est{" "}
+          <strong className="text-body-emphasis">
+            pas {animal.gender === Gender.FEMALE ? "stérilisée" : "stérilisé"}
+          </strong>
+        </>
+      ) : (
+        <>
+          Ne sera{" "}
+          <strong className="text-body-emphasis">
+            pas {animal.gender === Gender.FEMALE ? "stérilisée" : "stérilisé"}
+          </strong>
+        </>
+      )}
+    </SimpleItem>
   )
 }
 
@@ -123,26 +115,25 @@ export function NextVaccinationItem() {
 
   return (
     <>
-          {animal.nextVaccinationDate != null ? (
-            <SimpleItem icon={<Icon href="icon-syringe-solid" />}>
-              Prochaine vaccination le{" "}
-              <strong className="text-body-emphasis">
-                {DateTime.fromISO(animal.nextVaccinationDate).toLocaleString(
-                  DateTime.DATE_FULL,
-                )}
-              </strong>
-            </SimpleItem>
-          ) : null}
+      {animal.nextVaccinationDate != null ? (
+        <SimpleItem icon={<Icon href="icon-syringe-solid" />}>
+          Prochaine vaccination le{" "}
+          <strong className="text-body-emphasis">
+            {DateTime.fromISO(animal.nextVaccinationDate).toLocaleString(
+              DateTime.DATE_FULL,
+            )}
+          </strong>
+        </SimpleItem>
+      ) : null}
 
-          {animal.isVaccinationMandatory === false ? (
-            <SimpleItem icon={<Icon href="icon-syringe-solid" />}>
-              Ne sera{" "}
-              <strong className="text-body-emphasis">
-                pas {animal.gender === Gender.FEMALE ? "vaccinée" : "vacciné"}
-              </strong>
-            </SimpleItem>
-          ) : null}
-
+      {animal.isVaccinationMandatory === false ? (
+        <SimpleItem icon={<Icon href="icon-syringe-solid" />}>
+          Ne sera{" "}
+          <strong className="text-body-emphasis">
+            pas {animal.gender === Gender.FEMALE ? "vaccinée" : "vacciné"}
+          </strong>
+        </SimpleItem>
+      ) : null}
     </>
   )
 }

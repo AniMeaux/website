@@ -244,11 +244,7 @@ function GivenTodayForm({
     <fetcher.Form method="POST" noValidate className="flex flex-col gap-4">
       <Dialog.Header>Dernier {label} : donné aujourd’hui</Dialog.Header>
 
-      <input
-        type="hidden"
-        name={ActionFormData.keys.action}
-        value={action}
-      />
+      <input type="hidden" name={ActionFormData.keys.action} value={action} />
 
       <Form.Field>
         <Form.Label htmlFor={id}>

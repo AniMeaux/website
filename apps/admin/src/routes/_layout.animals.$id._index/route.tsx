@@ -370,32 +370,32 @@ function TabLink({
 function SummaryTab() {
   return (
     <>
-        <section className="grid grid-cols-1 gap-3 md:hidden">
-          <SiteCard />
-          <ProfileCard />
-          <AgreementsCard />
-          <SituationCard />
-          <HealthCard />
-          <CommentsCard />
+      <section className="grid grid-cols-1 gap-3 md:hidden">
+        <SiteCard />
+        <ProfileCard />
+        <AgreementsCard />
+        <SituationCard />
+        <HealthCard />
+        <CommentsCard />
+        <DescriptionCard />
+        <PicturesCard />
+      </section>
+
+      <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <section className="md:flex md:flex-col md:gap-5">
           <DescriptionCard />
+          <CommentsCard />
           <PicturesCard />
         </section>
 
-        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
-          <section className="md:flex md:flex-col md:gap-5">
-            <DescriptionCard />
-            <CommentsCard />
-            <PicturesCard />
-          </section>
-
-          <aside className="md:flex md:flex-col md:gap-5">
-            <SiteCard />
-            <SituationCard />
-            <ProfileCard />
-            <HealthCard />
-            <AgreementsCard />
-          </aside>
-        </section>
+        <aside className="md:flex md:flex-col md:gap-5">
+          <SiteCard />
+          <SituationCard />
+          <ProfileCard />
+          <HealthCard />
+          <AgreementsCard />
+        </aside>
+      </section>
     </>
   )
 }

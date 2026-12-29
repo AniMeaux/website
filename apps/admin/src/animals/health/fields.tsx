@@ -1,5 +1,5 @@
 import { FormDataDelegate } from "@animeaux/form-data"
-import type { Animal,AnimalDiet, AnimalDraft } from "@animeaux/prisma"
+import type { Animal, AnimalDiet, AnimalDraft } from "@animeaux/prisma"
 import {
   AnimalDietPrescriber,
   Diagnosis,
