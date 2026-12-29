@@ -301,6 +301,7 @@ model Animal {
   species                  Species
   status                   Status
   sterilizationDate        DateTime?
+  weighings                AnimalWeighing[]
 
   @@index([species])
   @@index([status])
@@ -378,6 +379,28 @@ model AnimalDiet {
   quantity     String?   @db.VarChar(255)
   reason       String?
   startDate    DateTime?
+}
+
+enum AnimalWeigher {
+  ASSOCIATION
+  FOSTER_FAMILY
+  VETERINARIAN
+}
+
+model AnimalWeighing {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  animal   Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animalId String @db.VarChar(255)
+
+  date          DateTime
+  weighedBy     AnimalWeigher?
+  /// An integer, so small weights are exact.
+  weightInGrams Int
+
+  @@index([animalId, date])
 }
 
 /// Names liked by admins, suggested by the name generator of the website.

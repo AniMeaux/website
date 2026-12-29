@@ -1,6 +1,7 @@
 import type {
   Animal,
   AnimalDiet,
+  AnimalWeighing,
   FosterFamily,
   FosterFamilyAnimal,
 } from "@animeaux/prisma"
@@ -21,6 +22,8 @@ import {
   SPECIES_TRANSLATION,
 } from "#i/animals/species.js"
 import { STATUS_TRANSLATION } from "#i/animals/status.js"
+import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
+import { formatWeight } from "#i/animals/weighings/weight.js"
 import {
   AGE_TO_HOST_TRANSLATION,
   CARE_TO_PROVIDE_TRANSLATION,
@@ -317,6 +320,13 @@ const DIET_FIELDS: Fields<`${typeof DIET_KEY}.${DietKey}`> = {
   },
 }
 
+/** A single weighing is saved in each activity. */
+export const WEIGHING_KEY = "weighing"
+
+const WEIGHING_FIELDS: Fields<typeof WEIGHING_KEY> = {
+  [WEIGHING_KEY]: { label: "Pesée", section: HEALTH, format: formatWeighing },
+}
+
 const FOSTER_FAMILY_FIELDS: Fields<
   Exclude<keyof FosterFamily, TechnicalKey> | "familyAnimals"
 > = {
@@ -483,7 +493,11 @@ export const HISTORY_FIELDS: Record<
   ActivityResource.Enum,
   Record<string, HistoryField>
 > = {
-  [ActivityResource.Enum.ANIMAL]: { ...ANIMAL_FIELDS, ...DIET_FIELDS },
+  [ActivityResource.Enum.ANIMAL]: {
+    ...ANIMAL_FIELDS,
+    ...DIET_FIELDS,
+    ...WEIGHING_FIELDS,
+  },
   [ActivityResource.Enum.FOSTER_FAMILY]: FOSTER_FAMILY_FIELDS,
 }
 
@@ -576,6 +590,25 @@ function formatFamilyAnimals(value: unknown) {
             .join(", "),
         )
         .join("\n")
+}
+
+function formatWeighing(value: unknown) {
+  if (value == null) {
+    return null
+  }
+
+  const { date, weighedBy, weightInGrams } = value as Pick<
+    AnimalWeighing,
+    "weighedBy" | "weightInGrams"
+  > & { date: string }
+
+  return [
+    formatWeight(weightInGrams),
+    `le ${formatDate(date)}`,
+    weighedBy == null ? null : `par ${WEIGHER_AGENT_TRANSLATION[weighedBy]}`,
+  ]
+    .filter((detail) => detail != null)
+    .join(", ")
 }
 
 function formatDetail(

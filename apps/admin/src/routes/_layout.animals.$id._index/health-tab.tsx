@@ -26,6 +26,7 @@ import {
   SterilizationItem,
 } from "./health-items.js"
 import type { action, loader } from "./route.js"
+import { WeighingsCard } from "./weighings-card.js"
 
 export function HealthTab() {
   const { animal } = useLoaderData<loader>()
@@ -85,6 +86,8 @@ export function HealthTab() {
             )}
           </ItemList>
         </HealthSection>
+
+        <WeighingsCard />
       </div>
     </section>
   )
