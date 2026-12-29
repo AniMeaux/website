@@ -18,7 +18,6 @@ import { Action, ProseInlineAction } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
-import { Card } from "#i/core/layout/card.js"
 import { ListSearchInput } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
@@ -93,13 +92,13 @@ export function HeaderCard() {
             </div>
           </AvatarCard.FirstLine>
 
-          {animal.alias != null ? (
-            <AvatarCard.SecondLine>
-              <p>{animal.alias}</p>
-            </AvatarCard.SecondLine>
-          ) : null}
-
           <p className="text-texte-secondaire">
+            {animal.alias != null ? (
+              <>
+                <span className="text-body-emphasis">{animal.alias}</span>
+                {" • "}
+              </>
+            ) : null}
             {animal.breed?.name ?? SPECIES_TRANSLATION[animal.species]}
             {" • "}
             {formatAge(animal.birthdate)}
@@ -114,8 +113,8 @@ export function HeaderCard() {
         </div>
       </AvatarCard.Content>
 
-      <Card.Content>
-        <ItemList className="md:flex-row md:flex-wrap md:gap-x-5 md:*:w-auto">
+      <AvatarCard.Details>
+        <ItemList className="-mx-2 empty:hidden md:flex-row md:flex-wrap md:gap-x-5 md:*:w-auto">
           {animal.fosterFamily != null ? (
             <DropdownSheet>
               <SimpleItem
@@ -236,7 +235,7 @@ export function HeaderCard() {
         </ItemList>
 
         {canEdit ? <HeaderActions className="lg:hidden" /> : null}
-      </Card.Content>
+      </AvatarCard.Details>
     </AvatarCard>
   )
 }

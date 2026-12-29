@@ -6,6 +6,7 @@ import {
   ActivityResource,
   AdoptionOption,
   AnimalDietPrescriber,
+  AnimalWeigher,
   Diagnosis,
   FosterFamilyAge,
   FosterFamilyAnswer,
@@ -541,6 +542,7 @@ async function seedAnimals() {
   ])
 
   await seedAnimalDiets()
+  await seedAnimalWeighings()
 
   const count = await prisma.animal.count()
   console.log(`- 👍 ${count} animals`)
@@ -585,6 +587,38 @@ async function seedAnimalDiets() {
 
   const count = await prisma.animalDiet.count()
   console.log(`- 👍 ${count} animal diets`)
+}
+
+async function seedAnimalWeighings() {
+  const animals = await prisma.animal.findMany({ select: { id: true } })
+
+  await prisma.animalWeighing.createMany({
+    // Not every animal has been weighed.
+    data: faker.helpers
+      .arrayElements(animals, Math.floor(animals.length / 2))
+      .flatMap(({ id }) => {
+        const weightInGrams = faker.number.int({ min: 1_000, max: 8_000 })
+
+        const count = faker.number.int({ min: 1, max: 8 })
+
+        return Array.from({ length: count }, (_, index) => ({
+          animalId: id,
+          date: DateTime.now()
+            .startOf("day")
+            .minus({ weeks: index * 2 })
+            .toJSDate(),
+          weighedBy: faker.helpers.maybe(() =>
+            faker.helpers.arrayElement(Object.values(AnimalWeigher)),
+          ),
+          weightInGrams: Math.round(
+            weightInGrams * faker.number.float({ min: 0.9, max: 1.1 }),
+          ),
+        }))
+      }),
+  })
+
+  const count = await prisma.animalWeighing.count()
+  console.log(`- 👍 ${count} animal weighings`)
 }
 
 function createAnimalInput({
@@ -646,7 +680,9 @@ function createAnimalInput({
       status === Status.ADOPTED
         ? faker.helpers.arrayElement(Object.values(AdoptionOption))
         : null,
-    alias: faker.helpers.maybe(() => faker.person.firstName()),
+    alias: faker.helpers.maybe(() =>
+      faker.helpers.arrayElement(Object.values(AnimalWeigher)),
+    ),
     avatar: faker.string.uuid(),
     birthdate,
     breedId: breeds.length > 0 ? faker.helpers.arrayElement(breeds) : null,

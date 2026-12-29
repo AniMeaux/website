@@ -61,7 +61,20 @@ AvatarCard.Content = function AvatarCardContent({
   children?: React.ReactNode
 }) {
   return (
-    <div className="z-0 flex items-center gap-2 px-4 py-5 md:gap-5 md:px-5">
+    <div className="z-0 flex items-center gap-4 px-4 pt-3 pb-4 md:gap-5 md:px-5 md:pt-4 md:pb-5">
+      {children}
+    </div>
+  )
+}
+
+/** Items and actions displayed below the main content. */
+AvatarCard.Details = function AvatarCardDetails({
+  children,
+}: {
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="mx-4 flex flex-col gap-2 border-t border-bordure-ligne pt-2 pb-4 has-[>ul:only-child:empty]:hidden md:mx-5 lg:pb-2 lg:has-[>ul:empty]:hidden">
       {children}
     </div>
   )
