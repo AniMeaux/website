@@ -11,6 +11,7 @@ import { DateTime } from "luxon"
 import { AnimalAvatar } from "#i/animals/avatar.js"
 import { GENDER_ICON } from "#i/animals/gender.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
+import { isDietOver } from "#i/animals/situation/diet.js"
 import { SPECIES_TRANSLATION } from "#i/animals/species.js"
 import { StatusBadge } from "#i/animals/status.js"
 import { Action, ProseInlineAction } from "#i/core/actions.js"
@@ -215,6 +216,16 @@ export function HeaderCard() {
                   DateTime.DATE_FULL,
                 )}
               </strong>
+            </SimpleItem>
+          ) : null}
+
+          {animal.diet?.isSpecific && !isDietOver(animal.diet) ? (
+            <SimpleItem icon={<Icon href="icon-bowl-food-solid" />}>
+              Alimentation spécifique :{" "}
+              <strong className="text-body-emphasis">{animal.diet.food}</strong>
+              {animal.diet.quantity != null
+                ? `, ${animal.diet.quantity}`
+                : null}
             </SimpleItem>
           ) : null}
         </ItemList>

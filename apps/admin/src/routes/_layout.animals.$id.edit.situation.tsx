@@ -18,8 +18,14 @@ import {
   NotManagerError,
 } from "#i/animals/situation/db.server.js"
 import {
+  ANIMAL_DIET_SELECT,
+  InvalidDietEndDateError,
+  MissingDietFoodError,
+} from "#i/animals/situation/diet.server.js"
+import {
   ActionFormData,
   AnimalSituationForm,
+  getDietFromFormData,
 } from "#i/animals/situation/form.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
@@ -61,6 +67,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       alias: true,
       comments: true,
       diagnosis: true,
+      diet: { select: ANIMAL_DIET_SELECT },
       fosterFamily: { select: { id: true, displayName: true } },
       freeCity: true,
       freeComment: true,
@@ -138,6 +145,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         adoptionOption: formData.data.adoptionOption ?? null,
         comments: formData.data.comments || null,
         diagnosis: formData.data.diagnosis,
+        diet: getDietFromFormData(formData.data),
         fosterFamilyId: formData.data.fosterFamilyId ?? null,
         freeCity: formData.data.freeCity || null,
         freeComment: formData.data.freeComment || null,
@@ -253,6 +261,34 @@ export async function action({ request, params }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               nextVaccinationDate: ["Veuillez entrer une date"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof MissingDietFoodError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              dietFood: ["Veuillez entrer une alimentation"],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof InvalidDietEndDateError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              dietEndDate: ["Veuillez entrer une date après le début"],
             },
           },
         },

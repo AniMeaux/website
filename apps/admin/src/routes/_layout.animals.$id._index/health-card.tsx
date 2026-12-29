@@ -6,6 +6,7 @@ import {
   SCREENING_RESULT_ICON,
   SCREENING_RESULT_TRANSLATION,
 } from "#i/animals/screening.js"
+import { isDietOver } from "#i/animals/situation/diet.js"
 import {
   formatNextVaccinationDate,
   getNextVaccinationState,
@@ -208,6 +209,7 @@ export function HealthCard() {
           ) : null}
 
           <DiagnosisItem />
+          <DietItem />
         </ItemList>
       </Card.Content>
     </Card>
@@ -232,6 +234,62 @@ function DiagnosisItem() {
       </Markdown>
     </SimpleItem>
   )
+}
+
+function DietItem() {
+  const { animal } = useLoaderData<loader>()
+
+  if (animal.diet == null) {
+    return null
+  }
+
+  const { diet } = animal
+
+  if (!diet.isSpecific) {
+    return (
+      <SimpleItem icon={<Icon href="icon-bowl-food-solid" />}>
+        Pas d’alimentation spécifique
+      </SimpleItem>
+    )
+  }
+
+  const period = [
+    diet.startDate == null ? null : `depuis le ${formatDate(diet.startDate)}`,
+    diet.endDate == null ? null : `jusqu’au ${formatDate(diet.endDate)}`,
+  ]
+    .filter((date) => date != null)
+    .join(" ")
+
+  return (
+    <SimpleItem icon={<Icon href="icon-bowl-food-solid" />}>
+      Alimentation spécifique{isDietOver(diet) ? " (terminée)" : null} :{" "}
+      <strong className="text-body-emphasis">{diet.food}</strong>
+      {diet.quantity != null ? `, ${diet.quantity}` : null}
+      {diet.prescribedBy != null ? (
+        <>
+          <br />
+          prescrite par{" "}
+          <strong className="text-body-emphasis">{diet.prescribedBy}</strong>
+        </>
+      ) : null}
+      {period !== "" ? (
+        <>
+          <br />
+          {period}
+        </>
+      ) : null}
+      {diet.reason != null ? (
+        <>
+          <br />
+          <span className="whitespace-pre-line">{diet.reason}</span>
+        </>
+      ) : null}
+    </SimpleItem>
+  )
+}
+
+function formatDate(date: string) {
+  return DateTime.fromISO(date).toLocaleString(DateTime.DATE_FULL)
 }
 
 const DIAGNOSIS_ICON: Record<
