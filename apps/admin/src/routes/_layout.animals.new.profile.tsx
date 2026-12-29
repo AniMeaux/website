@@ -27,7 +27,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
       draft: {
         include: {
           breed: { select: { id: true, name: true } },
-          color: { select: { id: true, name: true } },
+          color: {
+            select: {
+              id: true,
+              mainShade: true,
+              markShade: true,
+              name: true,
+              pattern: true,
+            },
+          },
         },
       },
     },

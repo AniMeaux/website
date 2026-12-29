@@ -1,7 +1,8 @@
-import type { Color } from "@animeaux/prisma/server"
+import type { Color, ColorPattern, ColorShade } from "@animeaux/prisma/server"
 import { Prisma } from "@animeaux/prisma/server"
 import type { SearchParamsIO } from "@animeaux/search-params-io"
 
+import { getMarkShade } from "#i/colors/appearance.js"
 import type { ColorSearchParams } from "#i/colors/search-params.js"
 import { ColorSort } from "#i/colors/search-params.js"
 import {
@@ -16,7 +17,10 @@ import { prisma } from "#i/core/prisma.server.js"
 export class ColorDbDelegate {
   async create(data: ColorData) {
     try {
-      await prisma.color.create({ data, select: { id: true } })
+      await prisma.color.create({
+        data: normalize(data),
+        select: { id: true },
+      })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === PrismaErrorCodes.UNIQUE_CONSTRAINT_FAILED) {
@@ -30,7 +34,7 @@ export class ColorDbDelegate {
 
   async update(id: Color["id"], data: ColorData) {
     try {
-      await prisma.color.update({ where: { id }, data })
+      await prisma.color.update({ where: { id }, data: normalize(data) })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === PrismaErrorCodes.UNIQUE_CONSTRAINT_FAILED) {
@@ -147,4 +151,17 @@ const COLOR_ORDER_BY: Record<ColorSort, Prisma.ColorFindManyArgs["orderBy"]> = {
   [ColorSort.ANIMAL_COUNT]: { animals: { _count: "desc" } },
 }
 
-type ColorData = Pick<Color, "name">
+type ColorData = Pick<Color, "name"> & {
+  mainShade: ColorShade
+  markShade?: ColorShade
+  pattern: ColorPattern
+}
+
+function normalize({ name, pattern, mainShade, markShade }: ColorData) {
+  return {
+    name,
+    pattern,
+    mainShade,
+    markShade: getMarkShade(pattern, markShade),
+  }
+}

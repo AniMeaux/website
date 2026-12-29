@@ -49,7 +49,15 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       alias: true,
       birthdate: true,
       breed: { select: { id: true, name: true } },
-      color: { select: { id: true, name: true } },
+      color: {
+        select: {
+          id: true,
+          mainShade: true,
+          markShade: true,
+          name: true,
+          pattern: true,
+        },
+      },
       description: true,
       gender: true,
       iCadNumber: true,
