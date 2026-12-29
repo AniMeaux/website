@@ -13,6 +13,13 @@ import { DateTime } from "luxon"
 import { useEffect, useState } from "react"
 import { promiseHash } from "remix-utils/promise"
 
+import { HistoryCard } from "#i/activity/history/card.js"
+import { getHistory } from "#i/activity/history/db.server.js"
+import {
+  getHistoryTabPath,
+  isHistoryTab,
+} from "#i/activity/history/search-params.js"
+import { ActivityResource } from "#i/activity/resource.js"
 import { AnimalItem } from "#i/animals/item.js"
 import {
   AnimalSearchParams,
@@ -32,6 +39,7 @@ import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { AvatarCard } from "#i/core/layout/avatar-card.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { PageTabs } from "#i/core/layout/page-tabs.js"
 import { getListPath, ListSearchInput } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -153,6 +161,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   assertIsDefined(fosterFamily)
 
+  const { searchParams } = new URL(request.url)
+
   return json({
     fosterFamily: {
       ...fosterFamily,
@@ -163,6 +173,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     },
     fosterAnimalCount,
     fosterAnimals,
+    // The whole page is only for admins and animal managers.
+    history: isHistoryTab(searchParams)
+      ? await getHistory({
+          resource: ActivityResource.Enum.FOSTER_FAMILY,
+          resourceId: fosterFamily.id,
+          searchParams,
+        })
+      : null,
   })
 }
 
@@ -355,7 +373,7 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
-  const { fosterFamily } = useLoaderData<typeof loader>()
+  const { fosterFamily, history } = useLoaderData<typeof loader>()
 
   return (
     <PageLayout.Root>
@@ -372,32 +390,65 @@ export default function Route() {
         ) : null}
         <HeaderCard />
 
-        <section className="grid grid-cols-1 gap-3 md:hidden">
-          <ContactCard />
-          <SituationCard />
-          <CommentsCard />
-          <FosterAnimalsCard />
-          <AcceptanceCard />
-          <HouseholdCard />
-          <ActionsCard />
-        </section>
+        <PageTabs>
+          <PageTabs.Link
+            isActive={history == null}
+            to={Routes.fosterFamilies.id(fosterFamily.id).toString()}
+          >
+            Résumé
+          </PageTabs.Link>
 
-        <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
-          <section className="md:flex md:flex-col md:gap-5">
-            <ContactCard />
-            <FosterAnimalsCard />
-            <HouseholdCard />
-          </section>
+          <PageTabs.Link
+            isActive={history != null}
+            to={getHistoryTabPath(
+              Routes.fosterFamilies.id(fosterFamily.id).toString(),
+            )}
+          >
+            Historique
+          </PageTabs.Link>
+        </PageTabs>
 
-          <section className="md:flex md:flex-col md:gap-5">
-            <SituationCard />
-            <AcceptanceCard />
-            <CommentsCard />
-            <ActionsCard />
-          </section>
-        </section>
+        {history != null ? (
+          <HistoryCard
+            history={history}
+            resource={ActivityResource.Enum.FOSTER_FAMILY}
+          />
+        ) : (
+          <SummaryTab />
+        )}
       </PageLayout.Content>
     </PageLayout.Root>
+  )
+}
+
+function SummaryTab() {
+  return (
+    <>
+      <section className="grid grid-cols-1 gap-3 md:hidden">
+        <ContactCard />
+        <SituationCard />
+        <CommentsCard />
+        <FosterAnimalsCard />
+        <AcceptanceCard />
+        <HouseholdCard />
+        <ActionsCard />
+      </section>
+
+      <section className="hidden md:grid md:grid-cols-[minmax(0px,2fr)_minmax(250px,1fr)] md:items-start md:gap-5">
+        <section className="md:flex md:flex-col md:gap-5">
+          <ContactCard />
+          <FosterAnimalsCard />
+          <HouseholdCard />
+        </section>
+
+        <section className="md:flex md:flex-col md:gap-5">
+          <SituationCard />
+          <AcceptanceCard />
+          <CommentsCard />
+          <ActionsCard />
+        </section>
+      </section>
+    </>
   )
 }
 
