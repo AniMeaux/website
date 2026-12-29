@@ -1,4 +1,3 @@
-import { Status } from "@animeaux/prisma"
 import type { SerializeFrom } from "@remix-run/node"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 import { DateTime } from "luxon"
@@ -13,7 +12,7 @@ import {
 } from "#i/animals/weighings/weigher.js"
 import { formatKilograms, formatWeight } from "#i/animals/weighings/weight.js"
 import { Action } from "#i/core/actions.js"
-import { SimpleEmpty } from "#i/core/data-display/empty.js"
+import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { toIsoDateValue } from "#i/core/dates.js"
 import { Form } from "#i/core/form-elements/form.js"
 import type { InputProps } from "#i/core/form-elements/input.js"
@@ -23,6 +22,7 @@ import { Select } from "#i/core/form-elements/select.js"
 import { Card } from "#i/core/layout/card.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
 import { MoreMenu } from "#i/core/popovers/more-menu.js"
+import { Icon } from "#i/generated/icon.js"
 
 import { ActionFormData } from "./action-form-data.js"
 import { formatDate } from "./health-items.js"
@@ -33,11 +33,10 @@ type Weighing = NonNullable<
   SerializeFrom<loader>["animal"]["weighings"]
 >[number]
 
-const VISIBLE_COUNT = 3
-
 export function WeighingsCard() {
   const { animal, canEdit } = useLoaderData<loader>()
   const [isExpanded, setIsExpanded] = useState(false)
+  const listId = useId()
   const { weighings } = animal
 
   // Volunteers can't see the weighings.
@@ -45,17 +44,16 @@ export function WeighingsCard() {
     return null
   }
 
-  const isDeceased = animal.status === Status.DECEASED
-  const visibleWeighings = isExpanded
-    ? weighings
-    : weighings.slice(0, VISIBLE_COUNT)
+  // A single weighing can't be displayed as a chart.
+  const hasChart = weighings.length > 1
+  const isListVisible = !hasChart || isExpanded
 
   return (
     <Card>
       <Card.Header>
         <Card.Title>Poids</Card.Title>
 
-        {canEdit && weighings.length > 0 ? (
+        {canEdit ? (
           <AddAction>
             <Action variant="text" aria-label="Ajouter une pesée">
               Ajouter
@@ -66,56 +64,41 @@ export function WeighingsCard() {
 
       <Card.Content>
         {weighings.length === 0 ? (
-          <SimpleEmpty
-            isCompact
-            isPollenHidden={isDeceased}
-            titleElementType="h3"
-            title="Aucune pesée"
-            message={
-              isDeceased || !canEdit
-                ? "Cette fiche n’a pas de pesée."
-                : "Ajoutez une première pesée pour suivre son poids."
-            }
-            action={
-              canEdit ? (
-                <AddAction>
-                  <Action variant="secondary">Ajouter une pesée</Action>
-                </AddAction>
-              ) : null
-            }
-          />
-        ) : (
+          <ItemList>
+            <SimpleItem icon={<Icon href="icon-weight-scale-solid" />}>
+              Poids non renseigné
+            </SimpleItem>
+          </ItemList>
+        ) : null}
+
+        {hasChart ? (
           <>
-            {weighings.length > 1 ? (
-              <WeighingsChart points={[...weighings].reverse()} />
-            ) : null}
+            <WeighingsChart points={[...weighings].reverse()} />
 
-            <ul className="flex flex-col">
-              {visibleWeighings.map((weighing) => (
-                <WeighingItem key={weighing.id} weighing={weighing} />
-              ))}
-            </ul>
-
-            {weighings.length === 1 ? (
-              <p className="text-caption-default text-texte-secondaire">
-                La courbe s’affichera à partir de deux pesées.
-              </p>
-            ) : null}
-
-            {weighings.length > VISIBLE_COUNT ? (
-              <Action
-                variant="text"
-                aria-expanded={isExpanded}
-                onClick={() => setIsExpanded((isExpanded) => !isExpanded)}
-                className="self-start"
-              >
-                {isExpanded
-                  ? "Voir moins"
-                  : `Voir les ${weighings.length} pesées`}
-              </Action>
-            ) : null}
+            <Action
+              variant="text"
+              aria-expanded={isExpanded}
+              aria-controls={listId}
+              onClick={() => setIsExpanded((isExpanded) => !isExpanded)}
+              className="self-start"
+            >
+              {isExpanded
+                ? "Masquer les pesées"
+                : `Voir les ${weighings.length} pesées`}
+            </Action>
           </>
-        )}
+        ) : null}
+
+        {weighings.length > 0 ? (
+          <ul
+            id={listId}
+            className={isListVisible ? "flex flex-col" : "hidden"}
+          >
+            {weighings.map((weighing) => (
+              <WeighingItem key={weighing.id} weighing={weighing} />
+            ))}
+          </ul>
+        ) : null}
       </Card.Content>
     </Card>
   )
@@ -142,7 +125,6 @@ function WeighingItem({ weighing }: { weighing: Weighing }) {
 
       {canEdit ? (
         <>
-          {" "}
           <MoreMenu
             variant="ghost"
             label={`Actions pour la pesée du ${formatDate(weighing.date)}`}

@@ -1,10 +1,17 @@
 import { cn } from "@animeaux/core"
+import type { AnimalWeigher } from "@animeaux/prisma"
 import { DateTime } from "luxon"
 import { useState } from "react"
 
+import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
 
-type Point = { id: string; date: string; weightInGrams: number }
+type Point = {
+  id: string
+  date: string
+  weighedBy: null | AnimalWeigher
+  weightInGrams: number
+}
 
 const TICK_INTERVAL_COUNT = 3
 const MAX_VISIBLE_DOTS = 12
@@ -79,7 +86,13 @@ export function WeighingsChart({ points }: { points: Point[] }) {
         className="relative mr-2 h-40 touch-pan-y"
         onPointerDown={activateClosest}
         onPointerMove={activateClosest}
-        onPointerLeave={() => setActiveIndex(null)}
+        onPointerLeave={(event) => {
+          // On touch screens the finger leaves right after the tap, keep the
+          // details visible.
+          if (event.pointerType === "mouse") {
+            setActiveIndex(null)
+          }
+        }}
       >
         {ticks.map((tick) => (
           <span
@@ -118,7 +131,10 @@ export function WeighingsChart({ points }: { points: Point[] }) {
           index === activeIndex ? (
             <span
               key={mark.id}
-              className="absolute size-2 -translate-1/2 rounded-full bg-graphique-bleu ring-2 ring-fond-blanc"
+              className={cn(
+                "absolute -translate-1/2 rounded-full bg-graphique-bleu ring-2 ring-fond-blanc",
+                index === activeIndex ? "size-3" : "size-2",
+              )}
               style={{ left: `${mark.left}%`, top: `${mark.top}%` }}
             />
           ) : null,
@@ -126,11 +142,10 @@ export function WeighingsChart({ points }: { points: Point[] }) {
 
         {activeMark != null ? (
           <span
-            className={cn(
-              "pointer-events-none absolute z-10 flex -translate-y-full flex-col rounded-2 bg-fond-blanc px-3 py-1 whitespace-nowrap shadow-popover-sm",
-              activeMark.left > 50 ? "-translate-x-full" : undefined,
-            )}
+            className="pointer-events-none absolute z-10 flex flex-col rounded-2 bg-fond-blanc px-3 py-2 whitespace-nowrap shadow-popover-sm"
             style={{
+              // Never overflows the chart, whatever the position of the point.
+              transform: `translate(-${activeMark.left}%, -100%)`,
               left: `${activeMark.left}%`,
               top: `calc(${activeMark.top}% - 10px)`,
             }}
@@ -139,6 +154,9 @@ export function WeighingsChart({ points }: { points: Point[] }) {
               {formatWeight(activeMark.weightInGrams)}
             </strong>
             {formatShortDate(activeMark.date)}
+            {activeMark.weighedBy != null ? (
+              <span>Par {WEIGHER_AGENT_TRANSLATION[activeMark.weighedBy]}</span>
+            ) : null}
           </span>
         ) : null}
       </div>
