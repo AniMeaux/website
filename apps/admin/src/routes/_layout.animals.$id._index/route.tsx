@@ -1,4 +1,4 @@
-import { cn, formatAge, getShortLocation } from "@animeaux/core"
+import { formatAge, getShortLocation } from "@animeaux/core"
 import { Status, UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type {
@@ -10,6 +10,13 @@ import { json, redirect } from "@remix-run/node"
 import { useLoaderData, useSearchParams } from "@remix-run/react"
 import { DateTime } from "luxon"
 
+import { HistoryCard } from "#i/activity/history/card.js"
+import { getHistory } from "#i/activity/history/db.server.js"
+import {
+  getHistoryTabPath,
+  isHistoryTab,
+} from "#i/activity/history/search-params.js"
+import { ActivityResource } from "#i/activity/resource.js"
 import { AgreementItem } from "#i/animals/agreements.js"
 import {
   getAnimalHealthTabPath,
@@ -35,6 +42,7 @@ import { NotFoundError } from "#i/core/errors.server.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
+import { PageTabs } from "#i/core/layout/page-tabs.js"
 import { getListPath } from "#i/core/list-search.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -170,6 +178,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const canSeeManagerDetails = hasGroups(currentUser, [UserGroup.ADMIN])
   const canLikeName = hasGroups(currentUser, [UserGroup.ADMIN])
 
+  const canSeeHistoryTab = hasGroups(currentUser, [
+    UserGroup.ADMIN,
+    UserGroup.ANIMAL_MANAGER,
+  ])
+
+  const { searchParams } = new URL(request.url)
+
   return json({
     animal: {
       ...animal,
@@ -187,6 +202,15 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     canSeeFosterFamilyDetails,
     canSeeHealthTab: isCurrentUserAnimalAdmin,
     canSeeManagerDetails,
+    canSeeHistoryTab,
+    history:
+      canSeeHistoryTab && isHistoryTab(searchParams)
+        ? await getHistory({
+            resource: ActivityResource.Enum.ANIMAL,
+            resourceId: animal.id,
+            searchParams,
+          })
+        : null,
   })
 }
 
@@ -310,7 +334,8 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
-  const { animal, canSeeHealthTab } = useLoaderData<typeof loader>()
+  const { animal, canSeeHealthTab, canSeeHistoryTab, history } =
+    useLoaderData<typeof loader>()
   const [searchParams] = useSearchParams()
   const isHealthTab = canSeeHealthTab && isAnimalHealthTab(searchParams)
 
@@ -320,50 +345,44 @@ export default function Route() {
         <HeaderCard />
 
         {canSeeHealthTab ? (
-          <nav aria-label="Sections de la fiche" className="flex gap-1">
-            <TabLink
-              isActive={!isHealthTab}
+          <PageTabs>
+            <PageTabs.Link
+              isActive={!isHealthTab && history == null}
               to={Routes.animals.id(animal.id).toString()}
             >
               Résumé
-            </TabLink>
+            </PageTabs.Link>
 
-            <TabLink
+            <PageTabs.Link
               isActive={isHealthTab}
               to={getAnimalHealthTabPath(animal.id)}
             >
               Santé
-            </TabLink>
-          </nav>
+            </PageTabs.Link>
+
+            {canSeeHistoryTab ? (
+              <PageTabs.Link
+                isActive={history != null}
+                to={getHistoryTabPath(Routes.animals.id(animal.id).toString())}
+              >
+                Historique
+              </PageTabs.Link>
+            ) : null}
+          </PageTabs>
         ) : null}
 
-        {isHealthTab ? <HealthTab /> : <SummaryTab />}
+        {history != null ? (
+          <HistoryCard
+            history={history}
+            resource={ActivityResource.Enum.ANIMAL}
+          />
+        ) : isHealthTab ? (
+          <HealthTab />
+        ) : (
+          <SummaryTab />
+        )}
       </PageLayout.Content>
     </PageLayout.Root>
-  )
-}
-
-function TabLink({
-  isActive,
-  to,
-  children,
-}: {
-  isActive: boolean
-  to: string
-  children: React.ReactNode
-}) {
-  return (
-    <BaseLink
-      replace
-      to={to}
-      aria-current={isActive ? "page" : undefined}
-      className={cn(
-        "flex min-h-10 flex-none items-center rounded-full px-3 text-body-emphasis transition-colors ease-in-out focus-ring-spaced focus-visible:focus-ring",
-        isActive ? "bg-charte-marine text-fond-blanc" : "hover:bg-doux-gris",
-      )}
-    >
-      {children}
-    </BaseLink>
   )
 }
 
