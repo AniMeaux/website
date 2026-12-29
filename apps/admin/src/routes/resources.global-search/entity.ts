@@ -1,4 +1,3 @@
-import { orderEnumBy } from "@animeaux/core"
 import type { User } from "@animeaux/prisma"
 import { UserGroup } from "@animeaux/prisma"
 
@@ -17,10 +16,12 @@ export namespace Entity {
     [Enum.FOSTER_FAMILY]: "FA",
   }
 
-  export const values = orderEnumBy(
-    Object.values(Enum),
-    (entity) => translations[entity],
-  )
+  // The order is the one displayed in the search tabs.
+  export const values: Enum[] = [
+    Enum.ANIMAL,
+    Enum.FOSTER_FAMILY,
+    Enum.EXHIBITOR,
+  ]
 
   export function getPossibleValuesForCurrentUser(
     currentUser: Pick<User, "groups">,
