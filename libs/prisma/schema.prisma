@@ -243,8 +243,43 @@ model Color {
 
   name String @unique @db.VarChar(255)
 
+  // The appearance is null for colors that have not been described yet.
+  pattern   ColorPattern?
+  mainShade ColorShade?
+  markShade ColorShade?
+
   animals      Animal[]
   draftAnimals AnimalDraft[]
+}
+
+enum ColorPattern {
+  BICOLOR
+  BRINDLE
+  CHARCOAL
+  COLORPOINT
+  MERLE
+  SOLID
+  TABBY
+  TABBY_TRICOLOR
+  TABBY_WITH_WHITE
+  TORTOISESHELL
+  TRICOLOR
+  WITH_WHITE
+}
+
+enum ColorShade {
+  BEIGE
+  BLACK
+  BLUE
+  BROWN
+  CHOCOLATE
+  CREAM
+  FAWN
+  GREY
+  RED
+  SAND
+  TAN
+  WHITE
 }
 
 model Animal {

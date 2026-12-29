@@ -24,8 +24,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return json({
     colors: await db.color.fuzzySearch(searchParams.name, {
-      select: { name: true },
-      take: 6,
+      select: {
+        mainShade: true,
+        markShade: true,
+        name: true,
+        pattern: true,
+      },
     }),
   })
 }

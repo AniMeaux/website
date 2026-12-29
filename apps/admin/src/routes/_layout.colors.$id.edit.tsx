@@ -39,7 +39,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const color = await prisma.color.findUnique({
     where: { id: paramsResult.data.id },
-    select: { name: true },
+    select: {
+      mainShade: true,
+      markShade: true,
+      name: true,
+      pattern: true,
+    },
   })
 
   assertIsDefined(color)
@@ -81,9 +86,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   try {
-    await db.color.update(paramsResult.data.id, {
-      name: formData.data.name,
-    })
+    await db.color.update(paramsResult.data.id, formData.data)
   } catch (error) {
     if (error instanceof AlreadyExistError) {
       return json<ActionData>(

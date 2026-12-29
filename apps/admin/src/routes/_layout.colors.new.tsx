@@ -53,7 +53,7 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    await db.color.create({ name: formData.data.name })
+    await db.color.create(formData.data)
   } catch (error) {
     if (error instanceof AlreadyExistError) {
       return json<ActionData>(

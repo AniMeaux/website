@@ -24,6 +24,7 @@ import {
   SPECIES_ICON,
   SPECIES_TRANSLATION,
 } from "#i/animals/species.js"
+import type { ColorAppearance } from "#i/colors/appearance.js"
 import { Action } from "#i/core/actions.js"
 import { toIsoDateValue } from "#i/core/dates.js"
 import { Form } from "#i/core/form-elements/form.js"
@@ -100,7 +101,7 @@ export function AnimalProfileForm({
       | "species"
     > & {
       breed?: null | Pick<Breed, "id" | "name">
-      color?: null | Pick<Color, "id" | "name">
+      color?: null | (ColorAppearance & Pick<Color, "id" | "name">)
     }
   >
   fetcher: FetcherWithComponents<{
