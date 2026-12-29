@@ -1,7 +1,7 @@
 import { cn } from "@animeaux/core"
 import type { AnimalWeigher } from "@animeaux/prisma"
 import { DateTime } from "luxon"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
@@ -22,6 +22,27 @@ const MAX_VISIBLE_DOTS = 12
  */
 export function WeighingsChart({ points }: { points: Point[] }) {
   const [activeIndex, setActiveIndex] = useState<null | number>(null)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const isActive = activeIndex != null
+
+  // On touch screens the details stay visible until something else is touched.
+  useEffect(() => {
+    if (!isActive) {
+      return
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !plotRef.current?.contains(event.target)
+      ) {
+        setActiveIndex(null)
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown)
+    return () => document.removeEventListener("pointerdown", handlePointerDown)
+  }, [isActive])
 
   const first = points[0]
   const last = points.at(-1)
@@ -83,6 +104,7 @@ export function WeighingsChart({ points }: { points: Point[] }) {
       </div>
 
       <div
+        ref={plotRef}
         className="relative mr-2 h-40 touch-pan-y"
         onPointerDown={activateClosest}
         onPointerMove={activateClosest}
