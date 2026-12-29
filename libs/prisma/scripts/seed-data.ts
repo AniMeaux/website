@@ -614,6 +614,16 @@ function createAnimalInput({
 
   const isSterilized = faker.datatype.boolean()
 
+  const maybePastDate = () =>
+    faker.helpers.maybe(() =>
+      DateTime.fromJSDate(faker.date.recent({ days: 90 }))
+        .startOf("day")
+        .toJSDate(),
+    )
+
+  const lastDewormingDate = maybePastDate()
+  const lastFleaTreatmentDate = maybePastDate()
+
   const nextVaccinationDate = faker.helpers.maybe(() =>
     DateTime.fromJSDate(faker.date.soon({ days: 30 }))
       .startOf("day")
@@ -661,6 +671,13 @@ function createAnimalInput({
     isSterilized,
     isVaccinationMandatory:
       nextVaccinationDate != null || faker.datatype.boolean(),
+    lastDewormingDate,
+    lastDewormingProduct:
+      lastDewormingDate != null ? faker.commerce.productName() : null,
+    lastFleaTreatmentDate,
+    lastFleaTreatmentProduct:
+      lastFleaTreatmentDate != null ? faker.commerce.productName() : null,
+    lastVaccinationDate: maybePastDate(),
     managerId: faker.helpers.maybe(
       () => faker.helpers.arrayElement(managers).id,
       { probability: 3 / 4 },
@@ -683,6 +700,7 @@ function createAnimalInput({
         : undefined,
     species,
     status,
+    sterilizationDate: isSterilized ? maybePastDate() : null,
   }
 }
 

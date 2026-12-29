@@ -8,6 +8,10 @@ import invariant from "tiny-invariant"
 import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
+import {
+  AnimalHealthDbDelegate,
+  normalizeVaccination,
+} from "#i/animals/health/db.server.js"
 import { LikedAnimalNameDbDelegate } from "#i/animals/liked-name.db.server.js"
 import { getAllAnimalPictures } from "#i/animals/pictures/all-pictures.js"
 import type { AnimalPictures } from "#i/animals/pictures/db.server.js"
@@ -37,6 +41,7 @@ import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 
 export class AnimalDbDelegate {
+  readonly health = new AnimalHealthDbDelegate()
   readonly likedName = new LikedAnimalNameDbDelegate()
   readonly picture = new AnimalPictureDbDelegate()
   readonly profile = new AnimalProfileDbDelegate()
@@ -58,6 +63,7 @@ export class AnimalDbDelegate {
       await this.profile.validate(prisma, draft)
       await this.situation.validate(prisma, draft)
       this.situation.normalize(draft)
+      normalizeVaccination(draft)
 
       const { ownerId, createdAt, updatedAt, ...data } = draft
 
