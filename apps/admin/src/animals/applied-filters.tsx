@@ -9,6 +9,7 @@ import { GENDER_TRANSLATION } from "#i/animals/gender.js"
 import { PICK_UP_REASON_TRANSLATION } from "#i/animals/pick-up.js"
 import { SCREENING_RESULT_TRANSLATION } from "#i/animals/screening.js"
 import {
+  AnimalDietFilter,
   AnimalIdentification,
   AnimalSearchParams,
   AnimalSterilization,
@@ -216,6 +217,7 @@ function getAppliedFilters(
       (diagnosis) =>
         `Diagnose : ${DIAGNOSIS_TRANSLATION[diagnosis][Gender.MALE]}`,
     ),
+    ...fromValues(keys.diets, filters.diets, (diet) => DIET_LABEL[diet]),
     ...fromValues(
       keys.identification,
       filters.identification,
@@ -272,6 +274,10 @@ const STERILIZATION_LABEL: Record<AnimalSterilization, string> = {
 const VACCINATION_LABEL: Record<AnimalVaccination, string> = {
   [AnimalVaccination.NONE_PLANNED]: "Aucune vaccination prévue",
   [AnimalVaccination.NOT_MANDATORY]: "Ne sera pas vacciné",
+}
+
+const DIET_LABEL: Record<AnimalDietFilter, string> = {
+  [AnimalDietFilter.SPECIFIC]: "Alimentation spécifique",
 }
 
 const IDENTIFICATION_LABEL: Record<AnimalIdentification, string> = {

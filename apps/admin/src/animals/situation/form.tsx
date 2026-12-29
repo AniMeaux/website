@@ -1,7 +1,13 @@
 import { FormDataDelegate } from "@animeaux/form-data"
-import type { AnimalDraft, FosterFamily, User } from "@animeaux/prisma"
+import type {
+  AnimalDiet,
+  AnimalDraft,
+  FosterFamily,
+  User,
+} from "@animeaux/prisma"
 import {
   AdoptionOption,
+  AnimalDietPrescriber,
   Diagnosis,
   Gender,
   PickUpReason,
@@ -35,6 +41,10 @@ import {
   SORTED_DIAGNOSIS,
 } from "#i/animals/situation/diagnosis.js"
 import {
+  DIET_PRESCRIBER_TRANSLATION,
+  SORTED_DIET_PRESCRIBER,
+} from "#i/animals/situation/diet.js"
+import {
   ACTIVE_ANIMAL_STATUS,
   SORTED_STATUS,
   STATUS_TRANSLATION,
@@ -48,6 +58,7 @@ import {
   RadioInputList,
 } from "#i/core/form-elements/input-choice.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
+import { Select } from "#i/core/form-elements/select.js"
 import { Textarea } from "#i/core/form-elements/textarea.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
@@ -55,6 +66,8 @@ import { FosterFamilyInput } from "#i/routes/resources.foster-family/input.js"
 import { ManagerInput } from "#i/routes/resources.manager/input.js"
 import { PickUpLocationInput } from "#i/routes/resources.pick-up-location/input.js"
 import { hasGroups } from "#i/users/groups.js"
+
+const MAX_LENGTH_ERROR = "Veuillez entrer 255 caractères maximum"
 
 export const ActionFormData = FormDataDelegate.create(
   zu.object({
@@ -66,9 +79,27 @@ export const ActionFormData = FormDataDelegate.create(
     adoptionOption: zu.nativeEnum(AdoptionOption).optional(),
     comments: zu.string().trim(),
     diagnosis: zu.nativeEnum(Diagnosis).default(Diagnosis.UNKNOWN),
+    dietEndDate: zu.text(
+      zu.coerce
+        .date({ invalid_type_error: "Veuillez entrer une date valide" })
+        .optional(),
+    ),
+    dietFood: zu.string().trim().optional(),
+    // The select has an empty value when nothing is chosen.
+    dietPrescribedBy: zu
+      .union([zu.nativeEnum(AnimalDietPrescriber), zu.literal("")])
+      .optional(),
+    dietQuantity: zu.string().trim().max(255, MAX_LENGTH_ERROR).optional(),
+    dietReason: zu.string().trim().optional(),
+    dietStartDate: zu.text(
+      zu.coerce
+        .date({ invalid_type_error: "Veuillez entrer une date valide" })
+        .optional(),
+    ),
     fosterFamilyId: zu.string().uuid().optional(),
     freeCity: zu.string().trim().optional(),
     freeComment: zu.string().trim().optional(),
+    hasSpecificDiet: zu.enum(["YES", "NO"]).optional(),
     isSterilized: zu.enum(["YES", "NO", "NOT_MANDATORY"], {
       required_error: "Veuillez choisir une option",
     }),
@@ -100,6 +131,40 @@ export const ActionFormData = FormDataDelegate.create(
   }),
 )
 
+type DietData = Pick<
+  AnimalDiet,
+  | "endDate"
+  | "food"
+  | "isSpecific"
+  | "prescribedBy"
+  | "quantity"
+  | "reason"
+  | "startDate"
+>
+
+/** Returns `null` when the question was not answered. */
+export function getDietFromFormData(
+  data: zu.infer<typeof ActionFormData.schema>,
+): null | DietData {
+  if (data.hasSpecificDiet == null) {
+    return null
+  }
+
+  return {
+    endDate: data.dietEndDate ?? null,
+    food: data.dietFood || null,
+    isSpecific:
+      data.hasSpecificDiet ===
+      ActionFormData.schema.shape.hasSpecificDiet.unwrap().Enum.YES,
+    prescribedBy: data.dietPrescribedBy || null,
+    quantity: data.dietQuantity || null,
+    reason: data.dietReason || null,
+    startDate: data.dietStartDate ?? null,
+  }
+}
+
+type FormErrors = zu.inferFlattenedErrors<typeof ActionFormData.schema>
+
 type DefaultAnimal = null | SerializeFrom<
   Pick<
     AnimalDraft,
@@ -122,6 +187,7 @@ type DefaultAnimal = null | SerializeFrom<
     | "species"
     | "status"
   > & {
+    diet?: null | DietData
     fosterFamily?: null | Pick<FosterFamily, "id" | "displayName">
     manager?: null | Pick<User, "id" | "displayName">
   }
@@ -140,7 +206,7 @@ export function AnimalSituationForm({
   defaultAnimal?: DefaultAnimal
   currentUser?: null | Pick<User, "id" | "displayName" | "groups">
   fetcher: FetcherWithComponents<{
-    errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
+    errors?: FormErrors
   }>
 }) {
   const [statusState, setStatusState] = useState(
@@ -157,6 +223,11 @@ export function AnimalSituationForm({
   const adoptionDateRef = useRef<HTMLInputElement>(null)
   const adoptionOptionRef = useRef<HTMLInputElement>(null)
   const commentsRef = useRef<HTMLTextAreaElement>(null)
+  const dietEndDateRef = useRef<HTMLInputElement>(null)
+  const dietFoodRef = useRef<HTMLInputElement>(null)
+  const dietPrescribedByRef = useRef<HTMLSelectElement>(null)
+  const dietQuantityRef = useRef<HTMLInputElement>(null)
+  const dietStartDateRef = useRef<HTMLInputElement>(null)
   const isSterilizedRef = useRef<HTMLInputElement>(null)
   const managerRef = useRef<HTMLButtonElement>(null)
   const nextVaccinationDateRef = useRef<HTMLInputElement>(null)
@@ -182,6 +253,16 @@ export function AnimalSituationForm({
         isSterilizedRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.nextVaccinationDate != null) {
         nextVaccinationDateRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.dietFood != null) {
+        dietFoodRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.dietQuantity != null) {
+        dietQuantityRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.dietPrescribedBy != null) {
+        dietPrescribedByRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.dietStartDate != null) {
+        dietStartDateRef.current?.focus()
+      } else if (fetcher.data.errors.fieldErrors.dietEndDate != null) {
+        dietEndDateRef.current?.focus()
       }
     }
   }, [fetcher.data?.errors])
@@ -614,6 +695,18 @@ export function AnimalSituationForm({
 
           <Separator />
 
+          <DietFields
+            defaultDiet={defaultAnimal?.diet}
+            errors={fetcher.data?.errors}
+            endDateRef={dietEndDateRef}
+            foodRef={dietFoodRef}
+            prescribedByRef={dietPrescribedByRef}
+            quantityRef={dietQuantityRef}
+            startDateRef={dietStartDateRef}
+          />
+
+          <Separator />
+
           <Form.Field>
             <Form.Label htmlFor={ActionFormData.keys.comments}>
               Commentaires privés
@@ -667,5 +760,191 @@ function DiagnosisField({ defaultAnimal }: { defaultAnimal?: DefaultAnimal }) {
         ))}
       </RadioInputList>
     </Form.Field>
+  )
+}
+
+function DietFields({
+  defaultDiet,
+  errors,
+  endDateRef,
+  foodRef,
+  prescribedByRef,
+  quantityRef,
+  startDateRef,
+}: {
+  defaultDiet?: null | SerializeFrom<DietData>
+  errors?: FormErrors
+  endDateRef: React.RefObject<HTMLInputElement>
+  foodRef: React.RefObject<HTMLInputElement>
+  prescribedByRef: React.RefObject<HTMLSelectElement>
+  quantityRef: React.RefObject<HTMLInputElement>
+  startDateRef: React.RefObject<HTMLInputElement>
+}) {
+  // Stays undefined until the question is answered.
+  const [isSpecificState, setIsSpecificState] = useState(
+    defaultDiet?.isSpecific,
+  )
+  const answers = ActionFormData.schema.shape.hasSpecificDiet.unwrap().Enum
+
+  return (
+    <>
+      <Form.Field>
+        <Form.Label>Alimentation spécifique</Form.Label>
+
+        <RadioInputList>
+          <RadioInput
+            label="Oui"
+            name={ActionFormData.keys.hasSpecificDiet}
+            value={answers.YES}
+            checked={isSpecificState === true}
+            onChange={() => setIsSpecificState(true)}
+          />
+
+          <RadioInput
+            label="Non"
+            name={ActionFormData.keys.hasSpecificDiet}
+            value={answers.NO}
+            checked={isSpecificState === false}
+            onChange={() => setIsSpecificState(false)}
+          />
+        </RadioInputList>
+      </Form.Field>
+
+      {isSpecificState ? (
+        <>
+          <Form.Field>
+            <Form.Label htmlFor={ActionFormData.keys.dietFood}>
+              Quoi <RequiredStar />
+            </Form.Label>
+            <Input
+              ref={foodRef}
+              id={ActionFormData.keys.dietFood}
+              name={ActionFormData.keys.dietFood}
+              defaultValue={defaultDiet?.food ?? undefined}
+              hasError={errors?.fieldErrors.dietFood != null}
+              aria-describedby="dietFood-error"
+            />
+            {errors?.fieldErrors.dietFood != null ? (
+              <Form.ErrorMessage id="dietFood-error">
+                {errors.fieldErrors.dietFood}
+              </Form.ErrorMessage>
+            ) : null}
+          </Form.Field>
+
+          <Form.Row>
+            <Form.Field>
+              <Form.Label htmlFor={ActionFormData.keys.dietQuantity}>
+                Quantité
+              </Form.Label>
+              <Input
+                ref={quantityRef}
+                id={ActionFormData.keys.dietQuantity}
+                name={ActionFormData.keys.dietQuantity}
+                defaultValue={defaultDiet?.quantity ?? undefined}
+                hasError={errors?.fieldErrors.dietQuantity != null}
+                aria-describedby="dietQuantity-error"
+              />
+              {errors?.fieldErrors.dietQuantity != null ? (
+                <Form.ErrorMessage id="dietQuantity-error">
+                  {errors.fieldErrors.dietQuantity}
+                </Form.ErrorMessage>
+              ) : null}
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label htmlFor={ActionFormData.keys.dietPrescribedBy}>
+                Prescrite par
+              </Form.Label>
+              <Select
+                ref={prescribedByRef}
+                id={ActionFormData.keys.dietPrescribedBy}
+                name={ActionFormData.keys.dietPrescribedBy}
+                defaultValue={defaultDiet?.prescribedBy ?? undefined}
+                hasError={errors?.fieldErrors.dietPrescribedBy != null}
+                aria-describedby="dietPrescribedBy-error"
+              >
+                <option value="">Non précisé</option>
+
+                {SORTED_DIET_PRESCRIBER.map((prescriber) => (
+                  <option key={prescriber} value={prescriber}>
+                    {DIET_PRESCRIBER_TRANSLATION[prescriber]}
+                  </option>
+                ))}
+              </Select>
+              {errors?.fieldErrors.dietPrescribedBy != null ? (
+                <Form.ErrorMessage id="dietPrescribedBy-error">
+                  {errors.fieldErrors.dietPrescribedBy}
+                </Form.ErrorMessage>
+              ) : null}
+            </Form.Field>
+          </Form.Row>
+
+          <Form.Row>
+            <Form.Field>
+              <Form.Label htmlFor={ActionFormData.keys.dietStartDate}>
+                Depuis
+              </Form.Label>
+              <Input
+                ref={startDateRef}
+                id={ActionFormData.keys.dietStartDate}
+                type="date"
+                leftAdornment={
+                  <Input.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </Input.Adornment>
+                }
+                name={ActionFormData.keys.dietStartDate}
+                defaultValue={toIsoDateValue(defaultDiet?.startDate)}
+                hasError={errors?.fieldErrors.dietStartDate != null}
+                aria-describedby="dietStartDate-error"
+              />
+              {errors?.fieldErrors.dietStartDate != null ? (
+                <Form.ErrorMessage id="dietStartDate-error">
+                  {errors.fieldErrors.dietStartDate}
+                </Form.ErrorMessage>
+              ) : null}
+            </Form.Field>
+
+            <Form.Field>
+              <Form.Label htmlFor={ActionFormData.keys.dietEndDate}>
+                Jusqu’au
+              </Form.Label>
+              <Input
+                ref={endDateRef}
+                id={ActionFormData.keys.dietEndDate}
+                type="date"
+                leftAdornment={
+                  <Input.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </Input.Adornment>
+                }
+                name={ActionFormData.keys.dietEndDate}
+                defaultValue={toIsoDateValue(defaultDiet?.endDate)}
+                hasError={errors?.fieldErrors.dietEndDate != null}
+                aria-describedby="dietEndDate-error"
+              />
+              {errors?.fieldErrors.dietEndDate != null ? (
+                <Form.ErrorMessage id="dietEndDate-error">
+                  {errors.fieldErrors.dietEndDate}
+                </Form.ErrorMessage>
+              ) : null}
+            </Form.Field>
+          </Form.Row>
+
+          <Form.Field>
+            <Form.Label htmlFor={ActionFormData.keys.dietReason}>
+              Pourquoi
+            </Form.Label>
+
+            <Textarea
+              id={ActionFormData.keys.dietReason}
+              name={ActionFormData.keys.dietReason}
+              defaultValue={defaultDiet?.reason ?? undefined}
+              rows={2}
+            />
+          </Form.Field>
+        </>
+      ) : null}
+    </>
   )
 }

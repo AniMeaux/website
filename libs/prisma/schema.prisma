@@ -265,11 +265,13 @@ model Animal {
   comments                 String?
   description              String?
   diagnosis                Diagnosis       @default(UNKNOWN)
+  diet                     AnimalDiet?
   fosterFamily             FosterFamily?   @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
   fosterFamilyId           String?
   freeCity                 String?         @db.VarChar(255)
   freeComment              String?
   gender                   Gender
+  hasPendingRequest        Boolean         @default(false)
   iCadNumber               String?
   isOkCats                 Boolean?
   isOkChildren             Boolean?
@@ -312,6 +314,7 @@ model AnimalDraft {
   comments                 String?
   description              String?
   diagnosis                Diagnosis?       @default(UNKNOWN)
+  diet                     AnimalDiet?
   fosterFamily             FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
   fosterFamilyId           String?
   freeCity                 String?          @db.VarChar(255)
@@ -337,6 +340,41 @@ model AnimalDraft {
   screeningFiv             ScreeningResult?
   species                  Species?
   status                   Status?
+}
+
+enum AnimalDietPrescriber {
+  ASSOCIATION
+  OTHER
+  VETERINARIAN
+}
+
+/// No row means that the question was not answered.
+/// Belongs either to an animal or to a draft.
+model AnimalDiet {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  animal       Animal?      @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animalId     String?      @unique @db.VarChar(255)
+  draft        AnimalDraft? @relation(fields: [draftOwnerId], references: [ownerId], onDelete: Cascade)
+  draftOwnerId String?      @unique
+
+  // The other fields are only set when it's specific.
+  isSpecific   Boolean
+  endDate      DateTime?
+  food         String?
+  prescribedBy AnimalDietPrescriber?
+  quantity     String?   @db.VarChar(255)
+  reason       String?
+  startDate    DateTime?
+}
+
+/// Names liked by admins, suggested by the name generator of the website.
+model LikedAnimalName {
+  name      String   @id @db.VarChar(255)
+  createdAt DateTime @default(now())
+  gender    Gender
 }
 
 model Event {

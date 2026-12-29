@@ -1,4 +1,4 @@
-import { cn, formatAge } from "@animeaux/core"
+import { ADOPTABLE_ANIMAL_STATUS, cn, formatAge } from "@animeaux/core"
 import { Gender, ScreeningResult, Species } from "@animeaux/prisma"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
@@ -13,7 +13,6 @@ import {
   SCREENING_RESULT_TRANSLATION,
 } from "#i/animals/screening.js"
 import { SPECIES_ICON } from "#i/animals/species.js"
-import { ADOPTABLE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { actionClassNames } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"

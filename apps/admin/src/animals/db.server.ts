@@ -8,12 +8,14 @@ import invariant from "tiny-invariant"
 import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
+import { LikedAnimalNameDbDelegate } from "#i/animals/liked-name.db.server.js"
 import { getAllAnimalPictures } from "#i/animals/pictures/all-pictures.js"
 import type { AnimalPictures } from "#i/animals/pictures/db.server.js"
 import { AnimalPictureDbDelegate } from "#i/animals/pictures/db.server.js"
 import { AnimalProfileDbDelegate } from "#i/animals/profile/db.server.js"
 import type { AnimalSearchParams } from "#i/animals/search-params.js"
 import {
+  AnimalDietFilter,
   AnimalIdentification,
   AnimalSort,
   AnimalSterilization,
@@ -21,6 +23,11 @@ import {
   AnimalVaccination,
 } from "#i/animals/search-params.js"
 import { AnimalSituationDbDelegate } from "#i/animals/situation/db.server.js"
+import {
+  ANIMAL_DIET_SELECT,
+  createSpecificDietWhere,
+  serializeDietForActivity,
+} from "#i/animals/situation/diet.server.js"
 import { createUpCommingSterilisationWhere } from "#i/animals/situation/health.server.js"
 import { SORTED_SPECIES } from "#i/animals/species.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
@@ -30,6 +37,7 @@ import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 
 export class AnimalDbDelegate {
+  readonly likedName = new LikedAnimalNameDbDelegate()
   readonly picture = new AnimalPictureDbDelegate()
   readonly profile = new AnimalProfileDbDelegate()
   readonly situation = new AnimalSituationDbDelegate()
@@ -53,8 +61,18 @@ export class AnimalDbDelegate {
 
       const { ownerId, createdAt, updatedAt, ...data } = draft
 
+      const diet = await prisma.animalDiet.findUnique({
+        where: { draftOwnerId: ownerId },
+        select: ANIMAL_DIET_SELECT,
+      })
+
       const animal = await prisma.animal.create({
-        data: { ...data, ...pictures },
+        data: {
+          ...data,
+          ...pictures,
+          diet: diet == null ? undefined : { create: diet },
+        },
+        include: { diet: { select: ANIMAL_DIET_SELECT } },
       })
 
       await prisma.animalDraft.delete({ where: { ownerId } })
@@ -67,7 +85,7 @@ export class AnimalDbDelegate {
       action: ActivityAction.Enum.CREATE,
       resource: ActivityResource.Enum.ANIMAL,
       resourceId: animal.id,
-      after: animal,
+      after: serializeDietForActivity(animal),
     })
 
     return animal.id
@@ -77,6 +95,7 @@ export class AnimalDbDelegate {
     try {
       const animal = await prisma.animal.delete({
         where: { id: animalId },
+        include: { diet: { select: ANIMAL_DIET_SELECT } },
       })
 
       await Promise.allSettled(getAllAnimalPictures(animal).map(deleteImage))
@@ -86,7 +105,7 @@ export class AnimalDbDelegate {
         action: ActivityAction.Enum.DELETE,
         resource: ActivityResource.Enum.ANIMAL,
         resourceId: animalId,
-        before: animal,
+        before: serializeDietForActivity(animal),
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -373,6 +392,14 @@ export class AnimalDbDelegate {
       where.push({ nextVaccinationDate })
     }
 
+    if (searchParams.diets.size > 0) {
+      where.push({
+        OR: Array.from(searchParams.diets).map((diet) =>
+          ANIMAL_DIET_WHERE[diet](),
+        ),
+      })
+    }
+
     const orderBy = ANIMAL_ORDER_BY[sort]
 
     return {
@@ -498,6 +525,14 @@ const ANIMAL_VACCINATION_WHERE: Record<
   [AnimalVaccination.NOT_MANDATORY]: {
     isVaccinationMandatory: false,
   },
+}
+
+const ANIMAL_DIET_WHERE: Record<
+  AnimalDietFilter,
+  () => Prisma.AnimalWhereInput
+> = {
+  // It depends on the current date.
+  [AnimalDietFilter.SPECIFIC]: createSpecificDietWhere,
 }
 
 const ANIMAL_IDENTIFICATION_WHERE: Record<

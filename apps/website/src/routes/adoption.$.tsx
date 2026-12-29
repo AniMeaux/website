@@ -1,5 +1,9 @@
 import type { AnimalAge } from "@animeaux/core"
-import { ANIMAL_AGE_RANGE_BY_SPECIES, cn } from "@animeaux/core"
+import {
+  ADOPTABLE_ANIMAL_STATUS,
+  ANIMAL_AGE_RANGE_BY_SPECIES,
+  cn,
+} from "@animeaux/core"
 import type { Prisma, Species } from "@animeaux/prisma"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
@@ -9,7 +13,6 @@ import { promiseHash } from "remix-utils/promise"
 import invariant from "tiny-invariant"
 
 import { AnimalItem } from "#i/animals/item.js"
-import { ADOPTABLE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { actionClassNames } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
