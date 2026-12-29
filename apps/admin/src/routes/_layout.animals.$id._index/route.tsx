@@ -371,11 +371,11 @@ function SummaryTab() {
   return (
     <>
       <section className="grid grid-cols-1 gap-3 md:hidden">
-        <SiteCard />
         <ProfileCard />
-        <AgreementsCard />
         <SituationCard />
         <HealthCard />
+        <AgreementsCard />
+        <SiteCard />
         <CommentsCard />
         <DescriptionCard />
         <PicturesCard />
@@ -389,11 +389,11 @@ function SummaryTab() {
         </section>
 
         <aside className="md:flex md:flex-col md:gap-5">
-          <SiteCard />
-          <SituationCard />
           <ProfileCard />
+          <SituationCard />
           <HealthCard />
           <AgreementsCard />
+          <SiteCard />
         </aside>
       </section>
     </>
