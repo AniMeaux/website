@@ -15,6 +15,7 @@ import { promiseHash } from "remix-utils/promise"
 
 import { ColorFilterForm } from "#i/colors/filter-form.js"
 import { ColorSearchParams } from "#i/colors/search-params.js"
+import { ColorSwatch } from "#i/colors/swatch.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Paginator } from "#i/core/controllers/paginator.js"
@@ -32,7 +33,6 @@ import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
-import { Icon } from "#i/generated/icon.js"
 
 const COLOR_COUNT_PER_PAGE = 20
 
@@ -60,7 +60,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
       where,
       select: {
         id: true,
+        mainShade: true,
+        markShade: true,
         name: true,
+        pattern: true,
         _count: {
           select: {
             animals: true,
@@ -212,10 +215,9 @@ export function ColorItem({
         className,
       )}
     >
-      <Icon
-        href="icon-palette-solid"
-        className="icon-5 text-texte-secondaire"
-      />
+      <span className="flex size-6 items-center justify-center icon-5 text-texte-secondaire">
+        <ColorSwatch color={color} />
+      </span>
 
       <span className="text-body-emphasis">{color.name}</span>
 

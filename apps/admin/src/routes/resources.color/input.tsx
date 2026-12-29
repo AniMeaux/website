@@ -7,7 +7,9 @@ import { useCombobox } from "downshift"
 import { createPath } from "history"
 import { forwardRef, useEffect, useState } from "react"
 
+import type { ColorAppearance } from "#i/colors/appearance.js"
 import { ColorSearchParams } from "#i/colors/search-params.js"
+import { ColorSwatch } from "#i/colors/swatch.js"
 import { BaseTextInput } from "#i/core/form-elements/base-text-input.js"
 import { Input } from "#i/core/form-elements/input.js"
 import {
@@ -22,9 +24,11 @@ import { Icon } from "#i/generated/icon.js"
 
 import type { loader } from "./route.js"
 
+type ColorValue = ColorAppearance & Pick<Color, "id" | "name">
+
 type ColorInputProps = {
   name: string
-  defaultValue?: null | Pick<Color, "id" | "name">
+  defaultValue?: null | ColorValue
   disabled?: boolean
   hasError?: boolean
 }
@@ -103,8 +107,8 @@ const InputTrigger = forwardRef<
   React.ComponentRef<"button">,
   {
     disabled: boolean
-    color: null | Pick<Color, "id" | "name">
-    setColor: React.Dispatch<null | Pick<Color, "id" | "name">>
+    color: null | ColorValue
+    setColor: React.Dispatch<null | ColorValue>
     hasError: boolean
     triggerElement: React.ElementType<React.ComponentPropsWithoutRef<"button">>
   }
@@ -152,7 +156,11 @@ const InputTrigger = forwardRef<
         side="left"
         adornment={
           <BaseTextInput.Adornment>
-            <Icon href="icon-palette-solid" />
+            {color != null ? (
+              <ColorSwatch color={color} />
+            ) : (
+              <Icon href="icon-palette-solid" />
+            )}
           </BaseTextInput.Adornment>
         }
       />
@@ -172,10 +180,10 @@ function Combobox({
   onSelectedItem,
   onClose,
 }: {
-  color: null | Pick<Color, "id" | "name">
+  color: null | ColorValue
   colors: SerializeFrom<typeof loader>["colors"]
   onInputValueChange: React.Dispatch<string>
-  onSelectedItem: React.Dispatch<null | Pick<Color, "id" | "name">>
+  onSelectedItem: React.Dispatch<null | ColorValue>
   onClose: () => void
 }) {
   const combobox = useCombobox({
@@ -220,7 +228,10 @@ function Combobox({
         />
       )}
       list={
-        <SuggestionList {...combobox.getMenuProps()}>
+        <SuggestionList
+          {...combobox.getMenuProps()}
+          className="md:max-h-75 md:overflow-y-auto"
+        >
           {colors.map((color, index) => (
             <SuggestionItem
               // For some reason, if `key` is not passed before
@@ -234,7 +245,7 @@ function Combobox({
               key={color.id}
               {...combobox.getItemProps({ item: color, index })}
               isValue={selectedColor?.id === color.id}
-              leftAdornment={<Icon href="icon-palette-solid" />}
+              leftAdornment={<ColorSwatch color={color} />}
               label={color.name}
             />
           ))}
