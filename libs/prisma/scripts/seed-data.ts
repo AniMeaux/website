@@ -6,6 +6,7 @@ import {
   ActivityResource,
   AdoptionOption,
   AnimalDietPrescriber,
+  AnimalWeigher,
   Diagnosis,
   FosterFamilyAge,
   FosterFamilyAnswer,
@@ -606,7 +607,9 @@ async function seedAnimalWeighings() {
             .startOf("day")
             .minus({ weeks: index * 2 })
             .toJSDate(),
-          weighedBy: faker.helpers.maybe(() => faker.person.firstName()),
+          weighedBy: faker.helpers.maybe(() =>
+            faker.helpers.arrayElement(Object.values(AnimalWeigher)),
+          ),
           weightInGrams: Math.round(
             weightInGrams * faker.number.float({ min: 0.9, max: 1.1 }),
           ),
@@ -677,7 +680,9 @@ function createAnimalInput({
       status === Status.ADOPTED
         ? faker.helpers.arrayElement(Object.values(AdoptionOption))
         : null,
-    alias: faker.helpers.maybe(() => faker.person.firstName()),
+    alias: faker.helpers.maybe(() =>
+      faker.helpers.arrayElement(Object.values(AnimalWeigher)),
+    ),
     avatar: faker.string.uuid(),
     birthdate,
     breedId: breeds.length > 0 ? faker.helpers.arrayElement(breeds) : null,

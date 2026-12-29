@@ -1,4 +1,9 @@
-import type { Animal, AnimalWeighing, Prisma } from "@animeaux/prisma/server"
+import type {
+  Animal,
+  AnimalWeigher,
+  AnimalWeighing,
+  Prisma,
+} from "@animeaux/prisma/server"
 import { DateTime } from "luxon"
 
 import { ActivityAction } from "#i/activity/action.js"
@@ -24,7 +29,7 @@ const COMPARABLE_DAYS = 30
 
 type WeighingInput = {
   date: Date
-  weighedBy: null | string
+  weighedBy: null | AnimalWeigher
   /** In kilograms. */
   weight: number
 }

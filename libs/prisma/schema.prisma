@@ -381,6 +381,12 @@ model AnimalDiet {
   startDate    DateTime?
 }
 
+enum AnimalWeigher {
+  ASSOCIATION
+  FOSTER_FAMILY
+  VETERINARIAN
+}
+
 model AnimalWeighing {
   id        String   @id @default(uuid()) @db.Uuid
   createdAt DateTime @default(now())
@@ -390,8 +396,7 @@ model AnimalWeighing {
   animalId String @db.VarChar(255)
 
   date          DateTime
-  /// Can be someone outside of the team, like a veterinarian.
-  weighedBy     String?  @db.VarChar(255)
+  weighedBy     AnimalWeigher?
   /// An integer, so small weights are exact.
   weightInGrams Int
 

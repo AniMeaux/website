@@ -22,6 +22,7 @@ import {
   SPECIES_TRANSLATION,
 } from "#i/animals/species.js"
 import { STATUS_TRANSLATION } from "#i/animals/status.js"
+import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
 import {
   AGE_TO_HOST_TRANSLATION,
@@ -604,7 +605,7 @@ function formatWeighing(value: unknown) {
   return [
     formatWeight(weightInGrams),
     `le ${formatDate(date)}`,
-    weighedBy == null ? null : `par ${weighedBy}`,
+    weighedBy == null ? null : `par ${WEIGHER_AGENT_TRANSLATION[weighedBy]}`,
   ]
     .filter((detail) => detail != null)
     .join(", ")

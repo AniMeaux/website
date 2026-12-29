@@ -100,11 +100,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     UserGroup.ANIMAL_MANAGER,
   ])
 
-  const canSeeWeighings = hasGroups(currentUser, [
-    UserGroup.ADMIN,
-    UserGroup.ANIMAL_MANAGER,
-  ])
-
   const animalWithFosterFamily = await prisma.animal.findUnique({
     where: { id: result.data.id },
     select: {
@@ -150,7 +145,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       ...(isCurrentUserAnimalAdmin
         ? {
             comments: canSeeComments,
-            weighings: canSeeWeighings ? ANIMAL_WEIGHINGS_ARGS : false,
+            weighings: ANIMAL_WEIGHINGS_ARGS,
             diagnosis: true,
             diagnosisDate: true,
             diagnosisVeterinarian: true,

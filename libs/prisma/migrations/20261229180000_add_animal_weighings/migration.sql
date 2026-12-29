@@ -1,3 +1,6 @@
+-- CreateEnum
+CREATE TYPE "AnimalWeigher" AS ENUM ('ASSOCIATION', 'FOSTER_FAMILY', 'VETERINARIAN');
+
 -- CreateTable
 CREATE TABLE "AnimalWeighing" (
     "id" UUID NOT NULL,
@@ -5,7 +8,7 @@ CREATE TABLE "AnimalWeighing" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "animalId" VARCHAR(255) NOT NULL,
     "date" TIMESTAMP(3) NOT NULL,
-    "weighedBy" VARCHAR(255),
+    "weighedBy" "AnimalWeigher",
     "weightInGrams" INTEGER NOT NULL,
 
     CONSTRAINT "AnimalWeighing_pkey" PRIMARY KEY ("id")

@@ -1,13 +1,12 @@
 import { FormDataDelegate } from "@animeaux/form-data"
+import { AnimalWeigher } from "@animeaux/prisma"
 import { normalizeNumber, zu } from "@animeaux/zod-utils"
 
 export const WeighingFormData = FormDataDelegate.create(
   zu.object({
     date: zu.string().min(1, "Veuillez entrer une date").pipe(zu.coerce.date()),
     weighedBy: zu
-      .string()
-      .trim()
-      .max(255, "Veuillez entrer 255 caractères maximum")
+      .union([zu.nativeEnum(AnimalWeigher), zu.literal("")])
       .transform((value) => value || null),
     weight: zu.preprocess(
       (value) => {

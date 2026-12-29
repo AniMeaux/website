@@ -6,6 +6,11 @@ import { useEffect, useId, useState } from "react"
 
 import type { WeighingErrors } from "#i/animals/weighings/form-data.js"
 import { WeighingFormData } from "#i/animals/weighings/form-data.js"
+import {
+  SORTED_WEIGHERS,
+  WEIGHER_AGENT_TRANSLATION,
+  WEIGHER_TRANSLATION,
+} from "#i/animals/weighings/weigher.js"
 import { formatKilograms, formatWeight } from "#i/animals/weighings/weight.js"
 import { Action } from "#i/core/actions.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
@@ -14,6 +19,7 @@ import { Form } from "#i/core/form-elements/form.js"
 import type { InputProps } from "#i/core/form-elements/input.js"
 import { Input } from "#i/core/form-elements/input.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
+import { Select } from "#i/core/form-elements/select.js"
 import { Card } from "#i/core/layout/card.js"
 import { Dialog } from "#i/core/popovers/dialog.js"
 import { MoreMenu } from "#i/core/popovers/more-menu.js"
@@ -30,11 +36,11 @@ type Weighing = NonNullable<
 const VISIBLE_COUNT = 3
 
 export function WeighingsCard() {
-  const { animal } = useLoaderData<loader>()
+  const { animal, canEdit } = useLoaderData<loader>()
   const [isExpanded, setIsExpanded] = useState(false)
   const { weighings } = animal
 
-  // Only managers can see the weighings.
+  // Volunteers can't see the weighings.
   if (weighings == null) {
     return null
   }
@@ -49,7 +55,7 @@ export function WeighingsCard() {
       <Card.Header>
         <Card.Title>Poids</Card.Title>
 
-        {weighings.length > 0 ? (
+        {canEdit && weighings.length > 0 ? (
           <AddAction>
             <Action variant="text" aria-label="Ajouter une pesée">
               Ajouter
@@ -66,14 +72,16 @@ export function WeighingsCard() {
             titleElementType="h3"
             title="Aucune pesée"
             message={
-              isDeceased
+              isDeceased || !canEdit
                 ? "Cette fiche n’a pas de pesée."
                 : "Ajoutez une première pesée pour suivre son poids."
             }
             action={
-              <AddAction>
-                <Action variant="secondary">Ajouter une pesée</Action>
-              </AddAction>
+              canEdit ? (
+                <AddAction>
+                  <Action variant="secondary">Ajouter une pesée</Action>
+                </AddAction>
+              ) : null
             }
           />
         ) : (
@@ -114,10 +122,11 @@ export function WeighingsCard() {
 }
 
 function WeighingItem({ weighing }: { weighing: Weighing }) {
+  const { canEdit } = useLoaderData<loader>()
   const [isEditing, setIsEditing] = useState(false)
 
   return (
-    <li className="flex items-center gap-2 border-t border-bordure-ligne py-1 first:border-t-0">
+    <li className="flex min-h-13 items-center gap-2 border-t border-bordure-ligne py-1 first:border-t-0">
       <p className="flex min-w-0 flex-1 flex-wrap gap-x-3">
         <strong className="text-body-emphasis">
           {formatWeight(weighing.weightInGrams)}
@@ -125,34 +134,40 @@ function WeighingItem({ weighing }: { weighing: Weighing }) {
 
         <span className="min-w-0 wrap-break-word text-texte-secondaire">
           {formatDate(weighing.date)}
-          {weighing.weighedBy != null ? `, par ${weighing.weighedBy}` : null}
+          {weighing.weighedBy != null
+            ? `, par ${WEIGHER_AGENT_TRANSLATION[weighing.weighedBy]}`
+            : null}
         </span>
       </p>
 
-      <MoreMenu
-        variant="ghost"
-        label={`Actions pour la pesée du ${formatDate(weighing.date)}`}
-      >
-        <MoreMenu.ActionItem
-          icon="icon-pen-solid"
-          onSelect={() => setIsEditing(true)}
-        >
-          Modifier
-        </MoreMenu.ActionItem>
+      {canEdit ? (
+        <>
+          {" "}
+          <MoreMenu
+            variant="ghost"
+            label={`Actions pour la pesée du ${formatDate(weighing.date)}`}
+          >
+            <MoreMenu.ActionItem
+              icon="icon-pen-solid"
+              onSelect={() => setIsEditing(true)}
+            >
+              Modifier
+            </MoreMenu.ActionItem>
 
-        <MoreMenu.DeleteItem>
-          <DeleteDialogContent weighing={weighing} />
-        </MoreMenu.DeleteItem>
-      </MoreMenu>
-
-      <Dialog open={isEditing} onOpenChange={setIsEditing}>
-        <Dialog.Content variant="info">
-          <WeighingForm
-            weighing={weighing}
-            onDone={() => setIsEditing(false)}
-          />
-        </Dialog.Content>
-      </Dialog>
+            <MoreMenu.DeleteItem>
+              <DeleteDialogContent weighing={weighing} />
+            </MoreMenu.DeleteItem>
+          </MoreMenu>
+          <Dialog open={isEditing} onOpenChange={setIsEditing}>
+            <Dialog.Content variant="info">
+              <WeighingForm
+                weighing={weighing}
+                onDone={() => setIsEditing(false)}
+              />
+            </Dialog.Content>
+          </Dialog>
+        </>
+      ) : null}
     </li>
   )
 }
@@ -180,6 +195,7 @@ function WeighingForm({
 }) {
   const { animal } = useLoaderData<loader>()
   const fetcher = useFetcher<action>()
+  const weighedById = useId()
   const errors = fetcher.data?.weighingErrors
   const isDone =
     fetcher.state === "idle" && fetcher.data != null && errors == null
@@ -241,12 +257,23 @@ function WeighingForm({
         defaultValue={weighing == null ? today : toIsoDateValue(weighing.date)}
       />
 
-      <Field
-        label="Pesé par"
-        name={WeighingFormData.keys.weighedBy}
-        errors={errors}
-        defaultValue={weighing?.weighedBy ?? undefined}
-      />
+      <Form.Field>
+        <Form.Label htmlFor={weighedById}>Pesé par</Form.Label>
+
+        <Select
+          id={weighedById}
+          name={WeighingFormData.keys.weighedBy}
+          defaultValue={weighing?.weighedBy ?? ""}
+        >
+          <option value="">Non renseigné</option>
+
+          {SORTED_WEIGHERS.map((weigher) => (
+            <option key={weigher} value={weigher}>
+              {WEIGHER_TRANSLATION[weigher]}
+            </option>
+          ))}
+        </Select>
+      </Form.Field>
 
       <Dialog.Actions>
         <Dialog.CloseAction>Annuler</Dialog.CloseAction>
