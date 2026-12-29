@@ -1,4 +1,4 @@
-import { formatAge, getShortLocation } from "@animeaux/core"
+import { cn, formatAge, getShortLocation } from "@animeaux/core"
 import { Status, UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type {
@@ -7,10 +7,14 @@ import type {
   MetaFunction,
 } from "@remix-run/node"
 import { json, redirect } from "@remix-run/node"
-import { useLoaderData } from "@remix-run/react"
+import { useLoaderData, useSearchParams } from "@remix-run/react"
 import { DateTime } from "luxon"
 
 import { AgreementItem } from "#i/animals/agreements.js"
+import {
+  getAnimalHealthTabPath,
+  isAnimalHealthTab,
+} from "#i/animals/health/tab.js"
 import { ActionFormData as ProfileActionFormData } from "#i/animals/profile/form.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { NotAdoptableError } from "#i/animals/situation/db.server.js"
@@ -44,6 +48,7 @@ import { ActionFormData } from "./action-form-data.js"
 import { CopyAction } from "./copy-action.js"
 import { HeaderCard } from "./header-card.js"
 import { HealthCard } from "./health-card.js"
+import { HealthTab } from "./health-tab.js"
 import { SiteCard } from "./site-card.js"
 import { SituationCard } from "./situation-card.js"
 
@@ -127,12 +132,22 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         ? {
             comments: canSeeComments,
             diagnosis: true,
+            diagnosisDate: true,
+            diagnosisVeterinarian: true,
             diet: { select: ANIMAL_DIET_SELECT },
             iCadNumber: true,
             isSterilizationMandatory: true,
             isSterilized: true,
             isVaccinationMandatory: true,
+            lastDewormingDate: true,
+            lastDewormingProduct: true,
+            lastFleaTreatmentDate: true,
+            lastFleaTreatmentProduct: true,
+            lastVaccinationDate: true,
             nextVaccinationDate: true,
+            screeningFelvDate: true,
+            screeningFivDate: true,
+            sterilizationDate: true,
           }
         : {}),
     },
@@ -170,6 +185,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     canEdit,
     canLikeName,
     canSeeFosterFamilyDetails,
+    canSeeHealthTab: isCurrentUserAnimalAdmin,
     canSeeManagerDetails,
   })
 }
@@ -184,6 +200,8 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 }
 
 export type action = typeof action
+
+type ActionData = { productError?: string }
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -217,6 +235,35 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   switch (formData.data.action) {
+    case "GIVE_DEWORMING":
+    case "GIVE_FLEA_TREATMENT": {
+      const { action, product } = formData.data
+
+      if (product == null || product === "") {
+        return json<ActionData>(
+          { productError: "Veuillez entrer un produit" },
+          { status: 400 },
+        )
+      }
+
+      if (product.length > 255) {
+        return json<ActionData>(
+          { productError: "Veuillez entrer 255 caractères maximum" },
+          { status: 400 },
+        )
+      }
+
+      await catchNotFound(() =>
+        db.animal.health.setTreatmentGivenToday(
+          id,
+          action === "GIVE_DEWORMING" ? "DEWORMING" : "FLEA_TREATMENT",
+          product,
+          currentUser,
+        ),
+      )
+      break
+    }
+
     case "LIKE_NAME": {
       assertCurrentUserHasGroups(currentUser, [UserGroup.ADMIN])
 
@@ -234,11 +281,11 @@ export async function action({ request, params }: ActionFunctionArgs) {
     }
 
     default: {
-      return formData.data.action satisfies never
+      throw new Error(formData.data.action satisfies never)
     }
   }
 
-  return json({})
+  return json<ActionData>({})
 }
 
 async function catchNotFound(callback: () => Promise<void>) {
@@ -263,11 +310,66 @@ export function ErrorBoundary() {
 }
 
 export default function Route() {
+  const { animal, canSeeHealthTab } = useLoaderData<typeof loader>()
+  const [searchParams] = useSearchParams()
+  const isHealthTab = canSeeHealthTab && isAnimalHealthTab(searchParams)
+
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
         <HeaderCard />
 
+        {canSeeHealthTab ? (
+          <nav aria-label="Sections de la fiche" className="flex gap-1">
+            <TabLink
+              isActive={!isHealthTab}
+              to={Routes.animals.id(animal.id).toString()}
+            >
+              Résumé
+            </TabLink>
+
+            <TabLink
+              isActive={isHealthTab}
+              to={getAnimalHealthTabPath(animal.id)}
+            >
+              Santé
+            </TabLink>
+          </nav>
+        ) : null}
+
+        {isHealthTab ? <HealthTab /> : <SummaryTab />}
+      </PageLayout.Content>
+    </PageLayout.Root>
+  )
+}
+
+function TabLink({
+  isActive,
+  to,
+  children,
+}: {
+  isActive: boolean
+  to: string
+  children: React.ReactNode
+}) {
+  return (
+    <BaseLink
+      replace
+      to={to}
+      aria-current={isActive ? "page" : undefined}
+      className={cn(
+        "flex min-h-10 flex-none items-center rounded-full px-3 text-body-emphasis transition-colors ease-in-out focus-ring-spaced focus-visible:focus-ring",
+        isActive ? "bg-charte-marine text-fond-blanc" : "hover:bg-doux-gris",
+      )}
+    >
+      {children}
+    </BaseLink>
+  )
+}
+
+function SummaryTab() {
+  return (
+    <>
         <section className="grid grid-cols-1 gap-3 md:hidden">
           <SiteCard />
           <ProfileCard />
@@ -294,8 +396,7 @@ export default function Route() {
             <AgreementsCard />
           </aside>
         </section>
-      </PageLayout.Content>
-    </PageLayout.Root>
+    </>
   )
 }
 

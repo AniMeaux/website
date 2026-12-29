@@ -16,6 +16,7 @@ export const Routes = {
       ({
         toString: () => `/animals/${id}` as const,
         edit: {
+          health: { toString: () => `/animals/${id}/edit/health` as const },
           pictures: { toString: () => `/animals/${id}/edit/pictures` as const },
           profile: { toString: () => `/animals/${id}/edit/profile` as const },
           situation: {

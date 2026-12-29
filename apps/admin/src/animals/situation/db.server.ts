@@ -7,11 +7,14 @@ import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
 import { isAdoptionOptionUnknown } from "#i/animals/adoption.js"
-import type { AnimalDietData } from "#i/animals/situation/diet.server.js"
+import type {
+  AnimalDraftHealth,
+  AnimalDraftHealthWithDiet,
+  NullableDraftHealth,
+} from "#i/animals/health/db.server.js"
+import { normalizeVaccination } from "#i/animals/health/db.server.js"
 import {
-  ANIMAL_DIET_SELECT,
   createDietUpsert,
-  serializeDietForActivity,
   validateDiet,
 } from "#i/animals/situation/diet.server.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
@@ -23,33 +26,21 @@ type SituationKeys =
   | "adoptionDate"
   | "adoptionOption"
   | "comments"
-  | "diagnosis"
   | "fosterFamilyId"
   | "freeCity"
   | "freeComment"
-  | "isSterilizationMandatory"
-  | "isSterilized"
-  | "isVaccinationMandatory"
   | "managerId"
-  | "nextVaccinationDate"
   | "pickUpDate"
   | "pickUpLocation"
   | "pickUpReason"
-  | "screeningFelv"
-  | "screeningFiv"
   | "status"
 
 export type AnimalSituation = Pick<Animal, SituationKeys>
-type AnimalSituationWithDiet = AnimalSituation & {
-  /** `null` when the question was not answered. */
-  diet: null | AnimalDietData
-}
 type AnimalDraftSituation = Pick<AnimalDraft, SituationKeys>
 
 export class MissingAdoptionDateError extends Error {}
 export class MissingAdoptionOptionError extends Error {}
 export class MissingManagerError extends Error {}
-export class MissingNextVaccinationError extends Error {}
 export class MissingPickUpLocationError extends Error {}
 export class NotAdoptableError extends Error {}
 export class NotManagerError extends Error {}
@@ -57,21 +48,17 @@ export class NotManagerError extends Error {}
 export class AnimalSituationDbDelegate {
   async update(
     id: Animal["id"],
-    { diet, ...data }: AnimalSituationWithDiet,
+    data: AnimalSituation,
     currentUser: { id: string },
   ) {
     await prisma.$transaction(async (prisma) => {
-      const currentAnimal = await prisma.animal.findUnique({
-        where: { id },
-        include: { diet: { select: ANIMAL_DIET_SELECT } },
-      })
+      const currentAnimal = await prisma.animal.findUnique({ where: { id } })
 
       if (currentAnimal == null) {
         throw new NotFoundError()
       }
 
       await this.validate(prisma, data, currentAnimal)
-      validateDiet(diet)
       this.normalize(data, currentAnimal)
 
       const newAnimal = await prisma.animal.update({
@@ -82,9 +69,7 @@ export class AnimalSituationDbDelegate {
           hasPendingRequest:
             currentAnimal.hasPendingRequest &&
             ADOPTABLE_ANIMAL_STATUS.includes(data.status),
-          diet: createDietUpsert(diet),
         },
-        include: { diet: { select: ANIMAL_DIET_SELECT } },
       })
 
       await Activity.create({
@@ -92,8 +77,8 @@ export class AnimalSituationDbDelegate {
         action: ActivityAction.Enum.UPDATE,
         resource: ActivityResource.Enum.ANIMAL,
         resourceId: id,
-        before: serializeDietForActivity(currentAnimal),
-        after: serializeDietForActivity(newAnimal),
+        before: currentAnimal,
+        after: newAnimal,
       })
     })
   }
@@ -135,15 +120,18 @@ export class AnimalSituationDbDelegate {
 
   async updateDraft(
     ownerId: AnimalDraft["ownerId"],
-    { diet, ...data }: AnimalSituationWithDiet,
+    situation: AnimalSituation,
+    { diet, ...health }: AnimalDraftHealthWithDiet,
   ) {
     await prisma.$transaction(async (prisma) => {
-      await this.validate(prisma, data)
+      await this.validate(prisma, situation)
       validateDiet(diet)
-      this.normalize(data)
+      this.normalize(situation)
+      normalizeVaccination(health)
+
       await prisma.animalDraft.update({
         where: { ownerId },
-        data: { ...data, diet: createDietUpsert(diet) },
+        data: { ...situation, ...health, diet: createDietUpsert(diet) },
       })
     })
   }
@@ -153,11 +141,7 @@ export class AnimalSituationDbDelegate {
     newData: AnimalSituation,
     currentData?: null | Pick<
       AnimalSituation,
-      | "adoptionOption"
-      | "managerId"
-      | "nextVaccinationDate"
-      | "pickUpLocation"
-      | "status"
+      "adoptionOption" | "managerId" | "pickUpLocation" | "status"
     >,
   ) {
     if (newData.status === Status.ADOPTED) {
@@ -211,15 +195,6 @@ export class AnimalSituationDbDelegate {
     ) {
       throw new MissingPickUpLocationError()
     }
-
-    // Once a vaccination date is set, we cannot stop vaccinating the animal.
-    if (
-      newData.isVaccinationMandatory &&
-      newData.nextVaccinationDate == null &&
-      currentData?.nextVaccinationDate != null
-    ) {
-      throw new MissingNextVaccinationError()
-    }
   }
 
   normalize(
@@ -241,13 +216,11 @@ export class AnimalSituationDbDelegate {
     if (!ACTIVE_ANIMAL_STATUS.includes(data.status)) {
       data.fosterFamilyId = null
     }
-
-    if (!data.isVaccinationMandatory) {
-      data.nextVaccinationDate = null
-    }
   }
 
-  async assertDraftIsValid(draft?: null | AnimalDraftSituation) {
+  async assertDraftIsValid(
+    draft?: null | (AnimalDraftSituation & NullableDraftHealth),
+  ) {
     if (!this.draftHasSituation(draft)) {
       throw redirect(Routes.animals.new.situation.toString())
     }
@@ -260,8 +233,8 @@ export class AnimalSituationDbDelegate {
   }
 
   draftHasSituation(
-    draft?: null | AnimalDraftSituation,
-  ): draft is AnimalSituation {
+    draft?: null | (AnimalDraftSituation & NullableDraftHealth),
+  ): draft is AnimalSituation & AnimalDraftHealth {
     return (
       draft != null &&
       draft.diagnosis != null &&
