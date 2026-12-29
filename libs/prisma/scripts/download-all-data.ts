@@ -37,6 +37,7 @@ const prisma = new PrismaClient()
 const DOWNLOADERS: Record<TableName, () => Promise<object[]>> = {
   activity: () => prisma.activity.findMany(),
   animal: () => prisma.animal.findMany(),
+  animalDiet: () => prisma.animalDiet.findMany(),
   animalDraft: () => prisma.animalDraft.findMany(),
   breed: () => prisma.breed.findMany(),
   color: () => prisma.color.findMany(),
