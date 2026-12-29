@@ -28,6 +28,12 @@ import { NotAdoptableError } from "#i/animals/situation/db.server.js"
 import { ANIMAL_DIET_SELECT } from "#i/animals/situation/diet.server.js"
 import { ActionFormData as SituationActionFormData } from "#i/animals/situation/form.js"
 import { getSpeciesLabels, SPECIES_ICON } from "#i/animals/species.js"
+import {
+  ANIMAL_WEIGHINGS_ARGS,
+  InvalidWeighingError,
+} from "#i/animals/weighings/db.server.js"
+import type { WeighingErrors } from "#i/animals/weighings/form-data.js"
+import { WeighingFormData } from "#i/animals/weighings/form-data.js"
 import { Action } from "#i/core/actions.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
@@ -94,6 +100,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     UserGroup.ANIMAL_MANAGER,
   ])
 
+  const canSeeWeighings = hasGroups(currentUser, [
+    UserGroup.ADMIN,
+    UserGroup.ANIMAL_MANAGER,
+  ])
+
   const animalWithFosterFamily = await prisma.animal.findUnique({
     where: { id: result.data.id },
     select: {
@@ -139,6 +150,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       ...(isCurrentUserAnimalAdmin
         ? {
             comments: canSeeComments,
+            weighings: canSeeWeighings ? ANIMAL_WEIGHINGS_ARGS : false,
             diagnosis: true,
             diagnosisDate: true,
             diagnosisVeterinarian: true,
@@ -225,7 +237,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 export type action = typeof action
 
-type ActionData = { productError?: string }
+type ActionData = { productError?: string; weighingErrors?: WeighingErrors }
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -259,6 +271,54 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   switch (formData.data.action) {
+    case "ADD_WEIGHING":
+    case "UPDATE_WEIGHING": {
+      const { action, weighingId } = formData.data
+      const weighing = WeighingFormData.safeParse(rawFormData)
+
+      if (!weighing.success) {
+        return json<ActionData>(
+          { weighingErrors: weighing.error.flatten().fieldErrors },
+          { status: 400 },
+        )
+      }
+
+      try {
+        if (action === "ADD_WEIGHING") {
+          await catchNotFound(() =>
+            db.animal.weighing.create(id, weighing.data, currentUser),
+          )
+        } else {
+          await catchNotFound(() =>
+            db.animal.weighing.update(
+              id,
+              getWeighingId(weighingId),
+              weighing.data,
+              currentUser,
+            ),
+          )
+        }
+      } catch (error) {
+        if (error instanceof InvalidWeighingError) {
+          return json<ActionData>(
+            { weighingErrors: { [error.key]: [error.message] } },
+            { status: 400 },
+          )
+        }
+
+        throw error
+      }
+      break
+    }
+
+    case "DELETE_WEIGHING": {
+      const weighingId = getWeighingId(formData.data.weighingId)
+      await catchNotFound(() =>
+        db.animal.weighing.delete(id, weighingId, currentUser),
+      )
+      break
+    }
+
     case "GIVE_DEWORMING":
     case "GIVE_FLEA_TREATMENT": {
       const { action, product } = formData.data
@@ -310,6 +370,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 
   return json<ActionData>({})
+}
+
+function getWeighingId(weighingId: undefined | string) {
+  if (weighingId == null) {
+    throw badRequest()
+  }
+
+  return weighingId
 }
 
 async function catchNotFound(callback: () => Promise<void>) {

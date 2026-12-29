@@ -35,6 +35,7 @@ import {
 import { createUpCommingSterilisationWhere } from "#i/animals/situation/health.server.js"
 import { SORTED_SPECIES } from "#i/animals/species.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
+import { AnimalWeighingDbDelegate } from "#i/animals/weighings/db.server.js"
 import { deleteImage } from "#i/core/cloudinary.server.js"
 import { NotFoundError, PrismaErrorCodes } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
@@ -43,6 +44,7 @@ import { prisma } from "#i/core/prisma.server.js"
 export class AnimalDbDelegate {
   readonly health = new AnimalHealthDbDelegate()
   readonly likedName = new LikedAnimalNameDbDelegate()
+  readonly weighing = new AnimalWeighingDbDelegate()
   readonly picture = new AnimalPictureDbDelegate()
   readonly profile = new AnimalProfileDbDelegate()
   readonly situation = new AnimalSituationDbDelegate()
