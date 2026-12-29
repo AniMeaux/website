@@ -27,6 +27,7 @@ import {
   SORTED_SCREENING_RESULTS,
 } from "#i/animals/screening.js"
 import {
+  AnimalDietFilter,
   AnimalIdentification,
   AnimalSearchParams,
   AnimalSort,
@@ -870,7 +871,8 @@ function HealthFilter({
         (animalSearchParams.nextVaccinationDateEnd == null ? 0 : 1) +
         animalSearchParams.fivResults.size +
         animalSearchParams.felvResults.size +
-        animalSearchParams.diagnosis.size
+        animalSearchParams.diagnosis.size +
+        animalSearchParams.diets.size
       }
       hiddenContent={
         <>
@@ -932,6 +934,15 @@ function HealthFilter({
               type="hidden"
               name={AnimalSearchParams.keys.diagnosis}
               value={diagnosis}
+            />
+          ))}
+
+          {Array.from(animalSearchParams.diets).map((diet) => (
+            <input
+              key={diet}
+              type="hidden"
+              name={AnimalSearchParams.keys.diets}
+              value={diet}
             />
           ))}
         </>
@@ -1161,6 +1172,26 @@ function HealthFilter({
                   onChange={() => {}}
                 />
               ))}
+            </ToggleInputList>
+          </Form.Field>
+        ) : null}
+
+        {isCurrentUserAnimalAdmin ? (
+          <Form.Field>
+            <Form.Label>Alimentation</Form.Label>
+
+            <ToggleInputList>
+              <ToggleInput
+                type="checkbox"
+                label="Alimentation spécifique"
+                name={AnimalSearchParams.keys.diets}
+                value={AnimalDietFilter.SPECIFIC}
+                icon={<Icon href="icon-bowl-food-solid" />}
+                checked={animalSearchParams.diets.has(
+                  AnimalDietFilter.SPECIFIC,
+                )}
+                onChange={() => {}}
+              />
             </ToggleInputList>
           </Form.Field>
         ) : null}

@@ -7,6 +7,13 @@ import { ActivityAction } from "#i/activity/action.js"
 import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
 import { isAdoptionOptionUnknown } from "#i/animals/adoption.js"
+import type { AnimalDietData } from "#i/animals/situation/diet.server.js"
+import {
+  ANIMAL_DIET_SELECT,
+  createDietUpsert,
+  serializeDietForActivity,
+  validateDiet,
+} from "#i/animals/situation/diet.server.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { NotFoundError } from "#i/core/errors.server.js"
 import { Routes } from "#i/core/navigation.js"
@@ -33,6 +40,10 @@ type SituationKeys =
   | "status"
 
 export type AnimalSituation = Pick<Animal, SituationKeys>
+type AnimalSituationWithDiet = AnimalSituation & {
+  /** `null` when the question was not answered. */
+  diet: null | AnimalDietData
+}
 type AnimalDraftSituation = Pick<AnimalDraft, SituationKeys>
 
 export class MissingAdoptionDateError extends Error {}
@@ -46,12 +57,13 @@ export class NotManagerError extends Error {}
 export class AnimalSituationDbDelegate {
   async update(
     id: Animal["id"],
-    data: AnimalSituation,
+    { diet, ...data }: AnimalSituationWithDiet,
     currentUser: { id: string },
   ) {
     await prisma.$transaction(async (prisma) => {
       const currentAnimal = await prisma.animal.findUnique({
         where: { id },
+        include: { diet: { select: ANIMAL_DIET_SELECT } },
       })
 
       if (currentAnimal == null) {
@@ -59,6 +71,7 @@ export class AnimalSituationDbDelegate {
       }
 
       await this.validate(prisma, data, currentAnimal)
+      validateDiet(diet)
       this.normalize(data, currentAnimal)
 
       const newAnimal = await prisma.animal.update({
@@ -69,7 +82,9 @@ export class AnimalSituationDbDelegate {
           hasPendingRequest:
             currentAnimal.hasPendingRequest &&
             ADOPTABLE_ANIMAL_STATUS.includes(data.status),
+          diet: createDietUpsert(diet),
         },
+        include: { diet: { select: ANIMAL_DIET_SELECT } },
       })
 
       await Activity.create({
@@ -77,8 +92,8 @@ export class AnimalSituationDbDelegate {
         action: ActivityAction.Enum.UPDATE,
         resource: ActivityResource.Enum.ANIMAL,
         resourceId: id,
-        before: currentAnimal,
-        after: newAnimal,
+        before: serializeDietForActivity(currentAnimal),
+        after: serializeDietForActivity(newAnimal),
       })
     })
   }
@@ -118,11 +133,18 @@ export class AnimalSituationDbDelegate {
     })
   }
 
-  async updateDraft(ownerId: AnimalDraft["ownerId"], data: AnimalSituation) {
+  async updateDraft(
+    ownerId: AnimalDraft["ownerId"],
+    { diet, ...data }: AnimalSituationWithDiet,
+  ) {
     await prisma.$transaction(async (prisma) => {
       await this.validate(prisma, data)
+      validateDiet(diet)
       this.normalize(data)
-      await prisma.animalDraft.update({ where: { ownerId }, data })
+      await prisma.animalDraft.update({
+        where: { ownerId },
+        data: { ...data, diet: createDietUpsert(diet) },
+      })
     })
   }
 

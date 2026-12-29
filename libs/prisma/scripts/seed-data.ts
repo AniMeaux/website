@@ -539,8 +539,49 @@ async function seedAnimals() {
     }),
   ])
 
+  await seedAnimalDiets()
+
   const count = await prisma.animal.count()
   console.log(`- 👍 ${count} animals`)
+}
+
+async function seedAnimalDiets() {
+  const animals = await prisma.animal.findMany({ select: { id: true } })
+
+  await prisma.animalDiet.createMany({
+    // Not every animal has an answer.
+    data: faker.helpers
+      .arrayElements(animals, Math.floor(animals.length / 2))
+      .map(({ id }) => {
+        if (faker.datatype.boolean()) {
+          return { animalId: id, isSpecific: false }
+        }
+
+        return {
+          animalId: id,
+          isSpecific: true,
+          endDate: faker.helpers.maybe(() =>
+            DateTime.fromJSDate(faker.date.soon({ days: 60 }))
+              .startOf("day")
+              .toJSDate(),
+          ),
+          food: faker.lorem.words({ min: 1, max: 4 }),
+          prescribedBy: faker.helpers.maybe(() => faker.person.fullName()),
+          quantity: faker.helpers.maybe(
+            () => `${faker.number.int({ min: 40, max: 400 })} g par jour`,
+          ),
+          reason: faker.helpers.maybe(() => faker.lorem.sentence()),
+          startDate: faker.helpers.maybe(() =>
+            DateTime.fromJSDate(faker.date.recent({ days: 60 }))
+              .startOf("day")
+              .toJSDate(),
+          ),
+        }
+      }),
+  })
+
+  const count = await prisma.animalDiet.count()
+  console.log(`- 👍 ${count} animal diets`)
 }
 
 function createAnimalInput({

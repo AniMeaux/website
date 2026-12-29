@@ -14,6 +14,7 @@ import { AgreementItem } from "#i/animals/agreements.js"
 import { ActionFormData as ProfileActionFormData } from "#i/animals/profile/form.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { NotAdoptableError } from "#i/animals/situation/db.server.js"
+import { ANIMAL_DIET_SELECT } from "#i/animals/situation/diet.server.js"
 import { ActionFormData as SituationActionFormData } from "#i/animals/situation/form.js"
 import { getSpeciesLabels, SPECIES_ICON } from "#i/animals/species.js"
 import { Action } from "#i/core/actions.js"
@@ -126,6 +127,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         ? {
             comments: canSeeComments,
             diagnosis: true,
+            diet: { select: ANIMAL_DIET_SELECT },
             iCadNumber: true,
             isSterilizationMandatory: true,
             isSterilized: true,

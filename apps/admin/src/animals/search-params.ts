@@ -58,6 +58,10 @@ export enum AnimalVaccination {
   NOT_MANDATORY = "NM",
 }
 
+export enum AnimalDietFilter {
+  SPECIFIC = "S",
+}
+
 export enum AnimalIdentification {
   NO_ICAD_NUMBER = "NICN",
 }
@@ -71,6 +75,7 @@ export const AnimalSearchParams = SearchParamsIO.create({
     birthdateEnd: "be",
     birthdateStart: "bs",
     diagnosis: "dia",
+    diets: "diet",
     felvResults: "felv",
     fivResults: "fiv",
     fosterFamiliesId: "ffid",
@@ -112,6 +117,7 @@ export const AnimalSearchParams = SearchParamsIO.create({
         keys.birthdateStart,
       ),
       diagnosis: SearchParamsIO.getValues(searchParams, keys.diagnosis),
+      diets: SearchParamsIO.getValues(searchParams, keys.diets),
       felvResults: SearchParamsIO.getValues(searchParams, keys.felvResults),
       fivResults: SearchParamsIO.getValues(searchParams, keys.fivResults),
       fosterFamiliesId: SearchParamsIO.getValues(
@@ -196,6 +202,8 @@ export const AnimalSearchParams = SearchParamsIO.create({
     )
 
     SearchParamsIO.setValues(searchParams, keys.diagnosis, data.diagnosis)
+
+    SearchParamsIO.setValues(searchParams, keys.diets, data.diets)
 
     SearchParamsIO.setValues(searchParams, keys.felvResults, data.felvResults)
 
@@ -289,6 +297,7 @@ const AnimalSearchParamsSchema = zu.object({
   birthdateEnd: zu.searchParams.date().transform(endOfDay),
   birthdateStart: zu.searchParams.date(),
   diagnosis: zu.searchParams.set(zu.searchParams.nativeEnum(Diagnosis)),
+  diets: zu.searchParams.set(zu.searchParams.nativeEnum(AnimalDietFilter)),
   felvResults: zu.searchParams.set(zu.searchParams.nativeEnum(ScreeningResult)),
   fivResults: zu.searchParams.set(zu.searchParams.nativeEnum(ScreeningResult)),
   fosterFamiliesId: zu.searchParams.set(
