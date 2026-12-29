@@ -510,13 +510,13 @@ async function seedColors() {
         markShade: ColorShade.BLACK,
       },
       {
-        name: "Tigré et gris",
+        name: "Tigré gris",
         pattern: ColorPattern.TABBY,
         mainShade: ColorShade.GREY,
         markShade: ColorShade.BLACK,
       },
       {
-        name: "Tigré et roux",
+        name: "Tigré roux",
         pattern: ColorPattern.TABBY,
         mainShade: ColorShade.RED,
         markShade: ColorShade.BROWN,

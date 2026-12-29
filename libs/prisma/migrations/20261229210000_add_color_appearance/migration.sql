@@ -9,7 +9,7 @@ ALTER TABLE "Color" ADD COLUMN     "mainShade" "ColorShade",
 ADD COLUMN     "markShade" "ColorShade",
 ADD COLUMN     "pattern" "ColorPattern";
 
--- "Tigré" alone was ambiguous next to the other tabby colors.
+-- Name all the tabby colors the same way.
 UPDATE "Color"
 SET "name" = 'Tigré brun'
 WHERE lower(trim("name")) = 'tigré'
@@ -19,6 +19,16 @@ UPDATE "Color"
 SET "name" = 'Tigré brun et blanc'
 WHERE lower(trim("name")) = 'tigré et blanc'
 AND NOT EXISTS (SELECT 1 FROM "Color" WHERE lower(trim("name")) = 'tigré brun et blanc');
+
+UPDATE "Color"
+SET "name" = 'Tigré gris'
+WHERE lower(trim("name")) = 'tigré et gris'
+AND NOT EXISTS (SELECT 1 FROM "Color" WHERE lower(trim("name")) = 'tigré gris');
+
+UPDATE "Color"
+SET "name" = 'Tigré roux'
+WHERE lower(trim("name")) = 'tigré et roux'
+AND NOT EXISTS (SELECT 1 FROM "Color" WHERE lower(trim("name")) = 'tigré roux');
 
 -- Add the missing colors.
 INSERT INTO "Color" ("id", "updatedAt", "name")
@@ -68,8 +78,8 @@ FROM (
     ('roux et blanc', 'WITH_WHITE', 'RED', 'WHITE'),
     ('tigré brun', 'TABBY', 'BROWN', 'BLACK'),
     ('tigré brun et blanc', 'TABBY_WITH_WHITE', 'BROWN', 'BLACK'),
-    ('tigré et gris', 'TABBY', 'GREY', 'BLACK'),
-    ('tigré et roux', 'TABBY', 'RED', 'BROWN'),
+    ('tigré gris', 'TABBY', 'GREY', 'BLACK'),
+    ('tigré roux', 'TABBY', 'RED', 'BROWN'),
     ('tricolore', 'TRICOLOR', 'RED', 'BLACK'),
     ('typé siamois', 'COLORPOINT', 'CREAM', 'CHOCOLATE'),
     ('crème et blanc', 'WITH_WHITE', 'CREAM', 'WHITE'),
