@@ -9,6 +9,7 @@ import { json, redirect } from "@remix-run/node"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 
 import { AnimalCreationSteps } from "#i/animals/creation-steps.js"
+import { getHealthFromFormData } from "#i/animals/health/fields.js"
 import {
   MissingAdoptionDateError,
   MissingAdoptionOptionError,
@@ -22,9 +23,8 @@ import {
   MissingDietFoodError,
 } from "#i/animals/situation/diet.server.js"
 import {
-  ActionFormData,
   AnimalSituationForm,
-  getDietFromFormData,
+  CreateActionFormData,
 } from "#i/animals/situation/form.js"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
@@ -66,7 +66,7 @@ export const meta: MetaFunction = () => {
 }
 
 type ActionData = {
-  errors?: zu.inferFlattenedErrors<typeof ActionFormData.schema>
+  errors?: zu.inferFlattenedErrors<typeof CreateActionFormData.schema>
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -81,7 +81,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
   await db.animal.profile.assertDraftIsValid(currentUser.draft)
 
-  const formData = ActionFormData.safeParse(await request.formData())
+  const formData = CreateActionFormData.safeParse(await request.formData())
   if (!formData.success) {
     return json<ActionData>(
       { errors: formData.error.flatten() },
@@ -90,33 +90,23 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 
   try {
-    await db.animal.situation.updateDraft(currentUser.id, {
-      adoptionDate: formData.data.adoptionDate ?? null,
-      adoptionOption: formData.data.adoptionOption ?? null,
-      comments: formData.data.comments || null,
-      diagnosis: formData.data.diagnosis,
-      diet: getDietFromFormData(formData.data),
-      fosterFamilyId: formData.data.fosterFamilyId ?? null,
-      freeCity: formData.data.freeCity || null,
-      freeComment: formData.data.freeComment || null,
-      isSterilizationMandatory:
-        formData.data.isSterilized !==
-        ActionFormData.schema.shape.isSterilized.Enum.NOT_MANDATORY,
-      isSterilized:
-        formData.data.isSterilized ===
-        ActionFormData.schema.shape.isSterilized.Enum.YES,
-      isVaccinationMandatory:
-        formData.data.vaccination ===
-        ActionFormData.schema.shape.vaccination.Enum.MANDATORY,
-      managerId: formData.data.managerId ?? null,
-      nextVaccinationDate: formData.data.nextVaccinationDate ?? null,
-      pickUpDate: formData.data.pickUpDate,
-      pickUpLocation: formData.data.pickUpLocation ?? null,
-      pickUpReason: formData.data.pickUpReason,
-      screeningFelv: formData.data.screeningFelv,
-      screeningFiv: formData.data.screeningFiv,
-      status: formData.data.status,
-    })
+    await db.animal.situation.updateDraft(
+      currentUser.id,
+      {
+        adoptionDate: formData.data.adoptionDate ?? null,
+        adoptionOption: formData.data.adoptionOption ?? null,
+        comments: formData.data.comments || null,
+        fosterFamilyId: formData.data.fosterFamilyId ?? null,
+        freeCity: formData.data.freeCity || null,
+        freeComment: formData.data.freeComment || null,
+        managerId: formData.data.managerId ?? null,
+        pickUpDate: formData.data.pickUpDate,
+        pickUpLocation: formData.data.pickUpLocation ?? null,
+        pickUpReason: formData.data.pickUpReason,
+        status: formData.data.status,
+      },
+      getHealthFromFormData(formData.data),
+    )
   } catch (error) {
     if (error instanceof MissingAdoptionDateError) {
       return json<ActionData>(

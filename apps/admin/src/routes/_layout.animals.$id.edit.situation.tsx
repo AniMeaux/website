@@ -13,19 +13,12 @@ import {
   MissingAdoptionDateError,
   MissingAdoptionOptionError,
   MissingManagerError,
-  MissingNextVaccinationError,
   MissingPickUpLocationError,
   NotManagerError,
 } from "#i/animals/situation/db.server.js"
 import {
-  ANIMAL_DIET_SELECT,
-  InvalidDietEndDateError,
-  MissingDietFoodError,
-} from "#i/animals/situation/diet.server.js"
-import {
   ActionFormData,
   AnimalSituationForm,
-  getDietFromFormData,
 } from "#i/animals/situation/form.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
@@ -66,23 +59,14 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       adoptionOption: true,
       alias: true,
       comments: true,
-      diagnosis: true,
-      diet: { select: ANIMAL_DIET_SELECT },
       fosterFamily: { select: { id: true, displayName: true } },
       freeCity: true,
       freeComment: true,
-      gender: true,
-      isSterilizationMandatory: true,
-      isSterilized: true,
-      isVaccinationMandatory: true,
       manager: { select: { id: true, displayName: true } },
       name: true,
-      nextVaccinationDate: true,
       pickUpDate: true,
       pickUpLocation: true,
       pickUpReason: true,
-      screeningFelv: true,
-      screeningFiv: true,
       species: true,
       status: true,
     },
@@ -144,27 +128,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
         adoptionDate: formData.data.adoptionDate ?? null,
         adoptionOption: formData.data.adoptionOption ?? null,
         comments: formData.data.comments || null,
-        diagnosis: formData.data.diagnosis,
-        diet: getDietFromFormData(formData.data),
         fosterFamilyId: formData.data.fosterFamilyId ?? null,
         freeCity: formData.data.freeCity || null,
         freeComment: formData.data.freeComment || null,
-        isSterilizationMandatory:
-          formData.data.isSterilized !==
-          ActionFormData.schema.shape.isSterilized.Enum.NOT_MANDATORY,
-        isSterilized:
-          formData.data.isSterilized ===
-          ActionFormData.schema.shape.isSterilized.Enum.YES,
-        isVaccinationMandatory:
-          formData.data.vaccination ===
-          ActionFormData.schema.shape.vaccination.Enum.MANDATORY,
         managerId: formData.data.managerId ?? null,
-        nextVaccinationDate: formData.data.nextVaccinationDate ?? null,
         pickUpDate: formData.data.pickUpDate,
         pickUpLocation: formData.data.pickUpLocation ?? null,
         pickUpReason: formData.data.pickUpReason,
-        screeningFelv: formData.data.screeningFelv,
-        screeningFiv: formData.data.screeningFiv,
         status: formData.data.status,
       },
       currentUser,
@@ -247,48 +217,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
             formErrors: [],
             fieldErrors: {
               pickUpLocation: ["Veuillez choisir un lieu"],
-            },
-          },
-        },
-        { status: 400 },
-      )
-    }
-
-    if (error instanceof MissingNextVaccinationError) {
-      return json<ActionData>(
-        {
-          errors: {
-            formErrors: [],
-            fieldErrors: {
-              nextVaccinationDate: ["Veuillez entrer une date"],
-            },
-          },
-        },
-        { status: 400 },
-      )
-    }
-
-    if (error instanceof MissingDietFoodError) {
-      return json<ActionData>(
-        {
-          errors: {
-            formErrors: [],
-            fieldErrors: {
-              dietFood: ["Veuillez entrer une alimentation"],
-            },
-          },
-        },
-        { status: 400 },
-      )
-    }
-
-    if (error instanceof InvalidDietEndDateError) {
-      return json<ActionData>(
-        {
-          errors: {
-            formErrors: [],
-            fieldErrors: {
-              dietEndDate: ["Veuillez entrer une date après le début"],
             },
           },
         },

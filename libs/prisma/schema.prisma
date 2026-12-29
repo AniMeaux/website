@@ -265,6 +265,8 @@ model Animal {
   comments                 String?
   description              String?
   diagnosis                Diagnosis       @default(UNKNOWN)
+  diagnosisDate            DateTime?
+  diagnosisVeterinarian    String?         @db.VarChar(255)
   diet                     AnimalDiet?
   fosterFamily             FosterFamily?   @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
   fosterFamilyId           String?
@@ -279,6 +281,11 @@ model Animal {
   isSterilizationMandatory Boolean         @default(true)
   isSterilized             Boolean
   isVaccinationMandatory   Boolean         @default(true)
+  lastDewormingDate        DateTime?
+  lastDewormingProduct     String?         @db.VarChar(255)
+  lastFleaTreatmentDate    DateTime?
+  lastFleaTreatmentProduct String?         @db.VarChar(255)
+  lastVaccinationDate      DateTime?
   manager                  User?           @relation(fields: [managerId], references: [id], onDelete: Restrict)
   managerId                String?
   name                     String          @db.VarChar(255)
@@ -288,9 +295,12 @@ model Animal {
   pickUpReason             PickUpReason    @default(OTHER)
   pictures                 String[]
   screeningFelv            ScreeningResult @default(UNKNOWN)
+  screeningFelvDate        DateTime?
   screeningFiv             ScreeningResult @default(UNKNOWN)
+  screeningFivDate         DateTime?
   species                  Species
   status                   Status
+  sterilizationDate        DateTime?
 
   @@index([species])
   @@index([status])
