@@ -7,10 +7,12 @@ export type ColorAppearance = Pick<Color, "mainShade" | "markShade" | "pattern">
 export const COLOR_PATTERN_TRANSLATION: Record<ColorPattern, string> = {
   [ColorPattern.BICOLOR]: "Deux couleurs",
   [ColorPattern.BRINDLE]: "Bringé",
+  [ColorPattern.CHARCOAL]: "Charbonné",
   [ColorPattern.COLORPOINT]: "Typé siamois",
   [ColorPattern.MERLE]: "Merle",
   [ColorPattern.SOLID]: "Uni",
   [ColorPattern.TABBY]: "Tigré",
+  [ColorPattern.TABBY_TRICOLOR]: "Tigré tricolore",
   [ColorPattern.TABBY_WITH_WHITE]: "Tigré avec du blanc",
   [ColorPattern.TORTOISESHELL]: "Écaille",
   [ColorPattern.TRICOLOR]: "Tricolore",
@@ -32,6 +34,8 @@ export const COLOR_SHADE_TRANSLATION: Record<ColorShade, string> = {
   [ColorShade.FAWN]: "Fauve",
   [ColorShade.GREY]: "Gris",
   [ColorShade.RED]: "Roux",
+  [ColorShade.SAND]: "Sable",
+  [ColorShade.TAN]: "Feu",
   [ColorShade.WHITE]: "Blanc",
 }
 

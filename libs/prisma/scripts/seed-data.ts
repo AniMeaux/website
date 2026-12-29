@@ -563,6 +563,40 @@ async function seedColors() {
         mainShade: ColorShade.CREAM,
         markShade: ColorShade.BLUE,
       },
+      {
+        name: "Beige et blanc",
+        pattern: ColorPattern.WITH_WHITE,
+        mainShade: ColorShade.BEIGE,
+        markShade: ColorShade.WHITE,
+      },
+      {
+        name: "Fauve charbonné",
+        pattern: ColorPattern.CHARCOAL,
+        mainShade: ColorShade.FAWN,
+        markShade: ColorShade.BLACK,
+      },
+      {
+        name: "Noir et feu",
+        pattern: ColorPattern.BICOLOR,
+        mainShade: ColorShade.BLACK,
+        markShade: ColorShade.TAN,
+      },
+      {
+        name: "Sable",
+        pattern: ColorPattern.SOLID,
+        mainShade: ColorShade.SAND,
+      },
+      {
+        name: "Tan",
+        pattern: ColorPattern.SOLID,
+        mainShade: ColorShade.TAN,
+      },
+      {
+        name: "Tigré tricolore",
+        pattern: ColorPattern.TABBY_TRICOLOR,
+        mainShade: ColorShade.RED,
+        markShade: ColorShade.BLACK,
+      },
     ],
   })
 

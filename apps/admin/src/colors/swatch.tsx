@@ -146,6 +146,20 @@ const ILLUSTRATIONS = [
     ColorShade.BROWN,
   ),
   getIllustrationKey(ColorPattern.TRICOLOR, ColorShade.CREAM, ColorShade.BLUE),
+  getIllustrationKey(
+    ColorPattern.WITH_WHITE,
+    ColorShade.BEIGE,
+    ColorShade.WHITE,
+  ),
+  getIllustrationKey(ColorPattern.CHARCOAL, ColorShade.FAWN, ColorShade.BLACK),
+  getIllustrationKey(ColorPattern.BICOLOR, ColorShade.BLACK, ColorShade.TAN),
+  getIllustrationKey(ColorPattern.SOLID, ColorShade.SAND),
+  getIllustrationKey(ColorPattern.SOLID, ColorShade.TAN),
+  getIllustrationKey(
+    ColorPattern.TABBY_TRICOLOR,
+    ColorShade.RED,
+    ColorShade.BLACK,
+  ),
 ]
 
 const ROW_COUNT = Math.ceil(ILLUSTRATIONS.length / COLUMN_COUNT)
@@ -161,6 +175,8 @@ const SHADE_COLOR: Record<ColorShade, string> = {
   [ColorShade.FAWN]: "#a87b56",
   [ColorShade.GREY]: "#7b7875",
   [ColorShade.RED]: "#c46a20",
+  [ColorShade.SAND]: "#d9ab68",
+  [ColorShade.TAN]: "#a85f24",
   [ColorShade.WHITE]: "#ebe8e4",
 }
 
@@ -191,6 +207,15 @@ function DrawnSwatch({
         strokeWidth={2.5}
       />
     ),
+    [ColorPattern.CHARCOAL]: (
+      <>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.1" stopColor={markColor} />
+          <stop offset="0.8" stopColor={markColor} stopOpacity={0} />
+        </linearGradient>
+        <path d="M0 0H24V24H0Z" fill={`url(#${gradientId})`} />
+      </>
+    ),
     [ColorPattern.COLORPOINT]: (
       <>
         <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
@@ -206,6 +231,18 @@ function DrawnSwatch({
     [ColorPattern.SOLID]: null,
     [ColorPattern.TABBY]: (
       <path d={STRIPES_PATH} fill="none" stroke={markColor} strokeWidth={2.5} />
+    ),
+    [ColorPattern.TABBY_TRICOLOR]: (
+      <>
+        <path d="M16 0H24V24H10Z" fill={SHADE_COLOR[ColorShade.BROWN]} />
+        <path
+          d={STRIPES_PATH}
+          fill="none"
+          stroke={markColor}
+          strokeWidth={2.5}
+        />
+        <path d="M0 0H12Q8 8 0 9Z" fill={SHADE_COLOR[ColorShade.WHITE]} />
+      </>
     ),
     [ColorPattern.TABBY_WITH_WHITE]: (
       <>
