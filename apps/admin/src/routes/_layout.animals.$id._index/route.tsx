@@ -40,7 +40,6 @@ import { BaseLink } from "#i/core/base-link.js"
 import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
-import { DynamicImage } from "#i/core/data-display/image.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { ARTICLE_COMPONENTS, Markdown } from "#i/core/data-display/markdown.js"
 import { db } from "#i/core/db.server.js"
@@ -63,6 +62,7 @@ import { CopyAction } from "./copy-action.js"
 import { HeaderCard } from "./header-card.js"
 import { HealthCard } from "./health-card.js"
 import { HealthTab } from "./health-tab.js"
+import { PicturesCard } from "./pictures-card.js"
 import { SiteCard } from "./site-card.js"
 import { SituationCard } from "./situation-card.js"
 
@@ -638,52 +638,6 @@ function DescriptionCard() {
             </Markdown>
           </article>
         )}
-      </Card.Content>
-    </Card>
-  )
-}
-
-function PicturesCard() {
-  const { animal, canEdit } = useLoaderData<typeof loader>()
-  const allPictures = [animal.avatar].concat(animal.pictures)
-
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>Photos</Card.Title>
-
-        {canEdit ? (
-          <Action asChild variant="text">
-            <BaseLink
-              to={Routes.animals.id(animal.id).edit.pictures.toString()}
-            >
-              Modifier
-            </BaseLink>
-          </Action>
-        ) : null}
-      </Card.Header>
-
-      <Card.Content>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(80px,1fr))] justify-center gap-2 md:grid-cols-[repeat(auto-fill,minmax(100px,1fr))] md:gap-5">
-          {allPictures.map((pictureId, index) => (
-            <BaseLink
-              key={pictureId}
-              to={Routes.animals
-                .id(animal.id)
-                .pictures.pictureId(pictureId)
-                .toString()}
-              className="flex aspect-4/3 rounded-2 transition-transform ease-in-out focus-ring-spaced focus-visible:focus-ring active:scale-95"
-            >
-              <DynamicImage
-                imageId={pictureId}
-                alt={`Photo ${index + 1} de ${getAnimalDisplayName(animal)}`}
-                sizeMapping={{ md: "200px", default: "160px" }}
-                fallbackSize="512"
-                className="w-full rounded-2"
-              />
-            </BaseLink>
-          ))}
-        </div>
       </Card.Content>
     </Card>
   )

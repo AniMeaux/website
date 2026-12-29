@@ -204,6 +204,11 @@ export const Routes = {
   downloads: {
     animals: {
       toString: () => "/downloads/animals" as const,
+      id: (id: string) => ({
+        pictures: {
+          toString: () => `/downloads/animals/${id}/pictures` as const,
+        },
+      }),
     },
     picture: {
       id: (id: string) => ({

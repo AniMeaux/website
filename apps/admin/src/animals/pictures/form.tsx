@@ -1,3 +1,4 @@
+import { cn } from "@animeaux/core"
 import { FormDataDelegate } from "@animeaux/form-data"
 import type { Animal } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
@@ -5,6 +6,7 @@ import type { SerializeFrom } from "@remix-run/node"
 import type { FetcherWithComponents } from "@remix-run/react"
 import { useFormAction } from "@remix-run/react"
 import { useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import invariant from "tiny-invariant"
 
 import { getAllAnimalPictures } from "#i/animals/pictures/all-pictures.js"
@@ -14,6 +16,7 @@ import {
   useDragItem,
   useDropContainer,
 } from "#i/animals/pictures/drag-and-drop.js"
+import { MainPictureChip } from "#i/animals/pictures/main-picture-chip.js"
 import { Action } from "#i/core/actions.js"
 import { InlineHelper } from "#i/core/data-display/helper.js"
 import type { ImageFile, ImageFileOrId } from "#i/core/data-display/image.js"
@@ -26,6 +29,7 @@ import {
 } from "#i/core/data-display/image.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { ImageInput } from "#i/core/form-elements/image-input.js"
+import type { IconName } from "#i/generated/icon.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const ActionFormData = FormDataDelegate.create(
@@ -119,7 +123,8 @@ export function AnimalPicturesForm({
     >
       <Form.Fields>
         <InlineHelper variant="info">
-          La première photo sera utilisée comme avatar.
+          La première photo est la principale, elle sert d’avatar. Changez
+          l’ordre avec les flèches ou en glissant les photos.
         </InlineHelper>
 
         <Form.Errors errors={formErrors} />
@@ -174,6 +179,16 @@ function ImagesInput({
       key={getImageId(image)}
       image={image}
       index={index}
+      imageCount={images.length}
+      onMove={(newIndex) =>
+        setImages((images) => {
+          const newImages = images.filter(
+            (imageToMove) => imageToMove !== image,
+          )
+          newImages.splice(newIndex, 0, image)
+          return newImages
+        })
+      }
       onRemove={() =>
         setImages((images) =>
           images.filter((imageToRemove) => imageToRemove !== image),
@@ -226,13 +241,17 @@ function ImagesInput({
 function ImageItem({
   image,
   index,
+  imageCount,
+  onMove,
   onRemove,
 }: {
   image: ImageFileOrId
   index: number
+  imageCount: number
+  onMove: React.Dispatch<number>
   onRemove: () => void
 }) {
-  const itemRef = useRef<HTMLLIElement>(null)
+  const itemRef = useRef<HTMLDivElement>(null)
   const handleRef = useRef<HTMLDivElement>(null)
   const { isDragging, isDisabled } = useDragItem({
     data: image,
@@ -242,14 +261,20 @@ function ImageItem({
   })
 
   return (
-    <ImageInput.Preview asChild>
-      <li ref={itemRef} className={isDragging ? "hidden" : undefined}>
+    <li
+      className={cn("flex flex-col gap-1", isDragging ? "hidden" : undefined)}
+    >
+      <ImageInput.Preview ref={itemRef}>
         <ImageInput.PreviewImage
           alt={`Photo ${index + 1}`}
           image={image}
           sizeMapping={{ default: "300px" }}
           fallbackSize="512"
         />
+
+        {index === 0 ? (
+          <MainPictureChip className="absolute top-1 left-1" />
+        ) : null}
 
         <ImageInput.PreviewOverSizeHelper>
           Image trop grande
@@ -268,16 +293,83 @@ function ImageItem({
           </div>
         ) : null}
 
-        <ImageInput.PreviewAction isIconOnly onClick={() => onRemove()}>
+        <ImageInput.PreviewAction
+          isIconOnly
+          title="Retirer"
+          aria-label={`Retirer la photo ${index + 1}`}
+          onClick={() => onRemove()}
+        >
           <Action.Icon href="icon-trash-solid" />
         </ImageInput.PreviewAction>
-      </li>
-    </ImageInput.Preview>
+      </ImageInput.Preview>
+
+      {imageCount > 1 ? (
+        <div className="flex justify-between">
+          <MoveAction
+            icon="icon-angles-left-solid"
+            title="Mettre en premier"
+            label={`Mettre la photo ${index + 1} en premier`}
+            disabled={index === 0}
+            onMove={() => onMove(0)}
+          />
+
+          <MoveAction
+            icon="icon-angle-left-solid"
+            title="Avancer"
+            label={`Avancer la photo ${index + 1}`}
+            disabled={index === 0}
+            onMove={() => onMove(index - 1)}
+          />
+
+          <MoveAction
+            icon="icon-angle-right-solid"
+            title="Reculer"
+            label={`Reculer la photo ${index + 1}`}
+            disabled={index === imageCount - 1}
+            onMove={() => onMove(index + 1)}
+          />
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function MoveAction({
+  icon,
+  label,
+  title,
+  disabled,
+  onMove,
+}: {
+  icon: IconName
+  label: string
+  title: string
+  disabled: boolean
+  onMove: () => void
+}) {
+  return (
+    <Action
+      type="button"
+      isIconOnly
+      variant="ghost"
+      title={title}
+      aria-label={label}
+      disabled={disabled}
+      onClick={(event) => {
+        const button = event.currentTarget
+        flushSync(() => onMove())
+
+        // The browser removes the focus from elements moved in the DOM.
+        button.focus()
+      }}
+    >
+      <Action.Icon href={icon} />
+    </Action>
   )
 }
 
 function ImageItemPlaceholder() {
-  return <li className="aspect-4/3 rounded-3 bg-charte-creme" />
+  return <li className="aspect-4/3 self-start rounded-3 bg-charte-creme" />
 }
 
 function ImageItemInput({
@@ -320,7 +412,7 @@ function ImageItemInput({
   }
 
   return (
-    <li className="flex aspect-4/3">
+    <li className="flex aspect-4/3 self-start">
       <ImageInput.Native ref={inputRef} multiple onChange={handleChange} />
 
       <ImageInput.Trigger

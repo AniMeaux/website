@@ -54,17 +54,18 @@ function ImageInputTrigger({
   )
 }
 
-function ImageInputPreview({
-  className,
-  ...rest
-}: React.ComponentPropsWithoutRef<typeof Primitive.div>) {
+const ImageInputPreview = forwardRef<
+  React.ComponentRef<typeof Primitive.div>,
+  React.ComponentPropsWithoutRef<typeof Primitive.div>
+>(function ImageInputPreview({ className, ...rest }, ref) {
   return (
     <Primitive.div
       {...rest}
+      ref={ref}
       className={cn(className, "relative aspect-4/3 overflow-hidden rounded-3")}
     />
   )
-}
+})
 
 function ImageInputPreviewImage({
   className,
