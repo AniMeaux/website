@@ -5,6 +5,7 @@ import {
   ActivityActorType,
   ActivityResource,
   AdoptionOption,
+  AnimalDietPrescriber,
   Diagnosis,
   FosterFamilyAge,
   FosterFamilyAnswer,
@@ -566,7 +567,9 @@ async function seedAnimalDiets() {
               .toJSDate(),
           ),
           food: faker.lorem.words({ min: 1, max: 4 }),
-          prescribedBy: faker.helpers.maybe(() => faker.person.fullName()),
+          prescribedBy: faker.helpers.maybe(() =>
+            faker.helpers.arrayElement(Object.values(AnimalDietPrescriber)),
+          ),
           quantity: faker.helpers.maybe(
             () => `${faker.number.int({ min: 40, max: 400 })} g par jour`,
           ),

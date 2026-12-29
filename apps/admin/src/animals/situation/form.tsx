@@ -7,6 +7,7 @@ import type {
 } from "@animeaux/prisma"
 import {
   AdoptionOption,
+  AnimalDietPrescriber,
   Diagnosis,
   Gender,
   PickUpReason,
@@ -40,6 +41,10 @@ import {
   SORTED_DIAGNOSIS,
 } from "#i/animals/situation/diagnosis.js"
 import {
+  DIET_PRESCRIBER_TRANSLATION,
+  SORTED_DIET_PRESCRIBER,
+} from "#i/animals/situation/diet.js"
+import {
   ACTIVE_ANIMAL_STATUS,
   SORTED_STATUS,
   STATUS_TRANSLATION,
@@ -53,6 +58,7 @@ import {
   RadioInputList,
 } from "#i/core/form-elements/input-choice.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
+import { Select } from "#i/core/form-elements/select.js"
 import { Textarea } from "#i/core/form-elements/textarea.js"
 import { Separator } from "#i/core/layout/separator.js"
 import { Icon } from "#i/generated/icon.js"
@@ -79,7 +85,10 @@ export const ActionFormData = FormDataDelegate.create(
         .optional(),
     ),
     dietFood: zu.string().trim().optional(),
-    dietPrescribedBy: zu.string().trim().max(255, MAX_LENGTH_ERROR).optional(),
+    // The select has an empty value when nothing is chosen.
+    dietPrescribedBy: zu
+      .union([zu.nativeEnum(AnimalDietPrescriber), zu.literal("")])
+      .optional(),
     dietQuantity: zu.string().trim().max(255, MAX_LENGTH_ERROR).optional(),
     dietReason: zu.string().trim().optional(),
     dietStartDate: zu.text(
@@ -216,7 +225,7 @@ export function AnimalSituationForm({
   const commentsRef = useRef<HTMLTextAreaElement>(null)
   const dietEndDateRef = useRef<HTMLInputElement>(null)
   const dietFoodRef = useRef<HTMLInputElement>(null)
-  const dietPrescribedByRef = useRef<HTMLInputElement>(null)
+  const dietPrescribedByRef = useRef<HTMLSelectElement>(null)
   const dietQuantityRef = useRef<HTMLInputElement>(null)
   const dietStartDateRef = useRef<HTMLInputElement>(null)
   const isSterilizedRef = useRef<HTMLInputElement>(null)
@@ -767,7 +776,7 @@ function DietFields({
   errors?: FormErrors
   endDateRef: React.RefObject<HTMLInputElement>
   foodRef: React.RefObject<HTMLInputElement>
-  prescribedByRef: React.RefObject<HTMLInputElement>
+  prescribedByRef: React.RefObject<HTMLSelectElement>
   quantityRef: React.RefObject<HTMLInputElement>
   startDateRef: React.RefObject<HTMLInputElement>
 }) {
@@ -846,14 +855,22 @@ function DietFields({
               <Form.Label htmlFor={ActionFormData.keys.dietPrescribedBy}>
                 Prescrite par
               </Form.Label>
-              <Input
+              <Select
                 ref={prescribedByRef}
                 id={ActionFormData.keys.dietPrescribedBy}
                 name={ActionFormData.keys.dietPrescribedBy}
                 defaultValue={defaultDiet?.prescribedBy ?? undefined}
                 hasError={errors?.fieldErrors.dietPrescribedBy != null}
                 aria-describedby="dietPrescribedBy-error"
-              />
+              >
+                <option value="">Non précisé</option>
+
+                {SORTED_DIET_PRESCRIBER.map((prescriber) => (
+                  <option key={prescriber} value={prescriber}>
+                    {DIET_PRESCRIBER_TRANSLATION[prescriber]}
+                  </option>
+                ))}
+              </Select>
               {errors?.fieldErrors.dietPrescribedBy != null ? (
                 <Form.ErrorMessage id="dietPrescribedBy-error">
                   {errors.fieldErrors.dietPrescribedBy}

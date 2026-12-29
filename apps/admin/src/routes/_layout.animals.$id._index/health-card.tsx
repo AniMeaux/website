@@ -6,7 +6,10 @@ import {
   SCREENING_RESULT_ICON,
   SCREENING_RESULT_TRANSLATION,
 } from "#i/animals/screening.js"
-import { isDietOver } from "#i/animals/situation/diet.js"
+import {
+  DIET_PRESCRIBER_TRANSLATION,
+  isDietOver,
+} from "#i/animals/situation/diet.js"
 import {
   formatNextVaccinationDate,
   getNextVaccinationState,
@@ -268,8 +271,10 @@ function DietItem() {
       {diet.prescribedBy != null ? (
         <>
           <br />
-          prescrite par{" "}
-          <strong className="text-body-emphasis">{diet.prescribedBy}</strong>
+          prescrite par :{" "}
+          <strong className="text-body-emphasis">
+            {DIET_PRESCRIBER_TRANSLATION[diet.prescribedBy]}
+          </strong>
         </>
       ) : null}
       {period !== "" ? (

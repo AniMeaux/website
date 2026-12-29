@@ -342,6 +342,12 @@ model AnimalDraft {
   status                   Status?
 }
 
+enum AnimalDietPrescriber {
+  ASSOCIATION
+  OTHER
+  VETERINARIAN
+}
+
 /// No row means that the question was not answered.
 /// Belongs either to an animal or to a draft.
 model AnimalDiet {
@@ -358,7 +364,7 @@ model AnimalDiet {
   isSpecific   Boolean
   endDate      DateTime?
   food         String?
-  prescribedBy String?   @db.VarChar(255)
+  prescribedBy AnimalDietPrescriber?
   quantity     String?   @db.VarChar(255)
   reason       String?
   startDate    DateTime?
