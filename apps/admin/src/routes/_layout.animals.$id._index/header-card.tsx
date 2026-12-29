@@ -67,13 +67,17 @@ export function HeaderCard() {
             <div className="grid grid-cols-[auto_minmax(0px,auto)_auto] items-start justify-start gap-1">
               <div
                 className={cn(
-                  "flex h-5.5 items-center",
+                  // Same height as a line of the title, which can wrap.
+                  "flex h-lh items-center",
                   animal.gender === Gender.FEMALE
                     ? "text-texte-femelle"
                     : "text-texte-lien",
                 )}
               >
-                <Icon href={GENDER_ICON[animal.gender].solid} />
+                <Icon
+                  href={GENDER_ICON[animal.gender].solid}
+                  className="icon-6 md:icon-7"
+                />
               </div>
 
               <h1>{animal.name}</h1>
@@ -81,9 +85,9 @@ export function HeaderCard() {
               {isNameLiked ? (
                 <span
                   title="Nom aimé"
-                  className="flex h-5.5 items-center icon-4 text-texte-danger"
+                  className="flex h-lh items-center text-texte-danger"
                 >
-                  <Icon href="icon-heart-solid" />
+                  <Icon href="icon-heart-solid" className="icon-4" />
                 </span>
               ) : null}
             </div>
