@@ -104,13 +104,14 @@ export function HeaderCard() {
           <StatusBadge status={animal.status} className="self-start" />
         </AvatarCard.Lines>
 
-        <div className="self-start">
+        <div className="flex flex-none items-center gap-2 self-start">
+          {canEdit ? <HeaderActions className="hidden lg:flex" /> : null}
           <HeaderMenu />
         </div>
       </AvatarCard.Content>
 
       <Card.Content>
-        <ItemList className="md:grid md:grid-cols-2">
+        <ItemList className="md:flex-row md:flex-wrap md:gap-x-5 md:*:w-auto">
           {animal.fosterFamily != null ? (
             <DropdownSheet>
               <SimpleItem
@@ -221,7 +222,7 @@ export function HeaderCard() {
 
           {animal.diet?.isSpecific && !isDietOver(animal.diet) ? (
             <SimpleItem icon={<Icon href="icon-bowl-food-solid" />}>
-              Alimentation spécifique :{" "}
+              Alimentation :{" "}
               <strong className="text-body-emphasis">{animal.diet.food}</strong>
               {animal.diet.quantity != null
                 ? `, ${animal.diet.quantity}`
@@ -230,27 +231,29 @@ export function HeaderCard() {
           ) : null}
         </ItemList>
 
-        {canEdit ? (
-          <div className="flex flex-wrap gap-2">
-            <Action asChild>
-              <BaseLink
-                to={Routes.animals.id(animal.id).edit.situation.toString()}
-              >
-                Changer la situation
-              </BaseLink>
-            </Action>
-
-            <Action asChild variant="secondary">
-              <BaseLink
-                to={Routes.animals.id(animal.id).edit.profile.toString()}
-              >
-                Modifier
-              </BaseLink>
-            </Action>
-          </div>
-        ) : null}
+        {canEdit ? <HeaderActions className="lg:hidden" /> : null}
       </Card.Content>
     </AvatarCard>
+  )
+}
+
+function HeaderActions({ className }: { className?: string }) {
+  const { animal } = useLoaderData<loader>()
+
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      <Action asChild>
+        <BaseLink to={Routes.animals.id(animal.id).edit.situation.toString()}>
+          Changer la situation
+        </BaseLink>
+      </Action>
+
+      <Action asChild variant="secondary">
+        <BaseLink to={Routes.animals.id(animal.id).edit.profile.toString()}>
+          Modifier
+        </BaseLink>
+      </Action>
+    </div>
   )
 }
 
