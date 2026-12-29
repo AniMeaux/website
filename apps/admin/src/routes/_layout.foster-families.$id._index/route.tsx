@@ -138,6 +138,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           avatar: true,
           birthdate: true,
           gender: true,
+          hasPendingRequest: true,
           id: true,
           isSterilizationMandatory: true,
           isSterilized: true,

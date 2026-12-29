@@ -1,3 +1,4 @@
+import { ADOPTABLE_ANIMAL_STATUS } from "@animeaux/core"
 import type { Animal, AnimalDraft, Prisma } from "@animeaux/prisma/server"
 import { Status, UserGroup } from "@animeaux/prisma/server"
 import { redirect } from "@remix-run/node"
@@ -39,6 +40,7 @@ export class MissingAdoptionOptionError extends Error {}
 export class MissingManagerError extends Error {}
 export class MissingNextVaccinationError extends Error {}
 export class MissingPickUpLocationError extends Error {}
+export class NotAdoptableError extends Error {}
 export class NotManagerError extends Error {}
 
 export class AnimalSituationDbDelegate {
@@ -59,7 +61,51 @@ export class AnimalSituationDbDelegate {
       await this.validate(prisma, data, currentAnimal)
       this.normalize(data, currentAnimal)
 
-      const newAnimal = await prisma.animal.update({ where: { id }, data })
+      const newAnimal = await prisma.animal.update({
+        where: { id },
+        data: {
+          ...data,
+          // A request only makes sense while the animal can be adopted.
+          hasPendingRequest:
+            currentAnimal.hasPendingRequest &&
+            ADOPTABLE_ANIMAL_STATUS.includes(data.status),
+        },
+      })
+
+      await Activity.create({
+        currentUser,
+        action: ActivityAction.Enum.UPDATE,
+        resource: ActivityResource.Enum.ANIMAL,
+        resourceId: id,
+        before: currentAnimal,
+        after: newAnimal,
+      })
+    })
+  }
+
+  async setHasPendingRequest(
+    id: Animal["id"],
+    hasPendingRequest: boolean,
+    currentUser: { id: string },
+  ) {
+    await prisma.$transaction(async (prisma) => {
+      const currentAnimal = await prisma.animal.findUnique({ where: { id } })
+
+      if (currentAnimal == null) {
+        throw new NotFoundError()
+      }
+
+      if (
+        hasPendingRequest &&
+        !ADOPTABLE_ANIMAL_STATUS.includes(currentAnimal.status)
+      ) {
+        throw new NotAdoptableError()
+      }
+
+      const newAnimal = await prisma.animal.update({
+        where: { id },
+        data: { hasPendingRequest },
+      })
 
       await Activity.create({
         currentUser,

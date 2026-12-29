@@ -46,7 +46,10 @@ export function AnimalItem({
       Partial<
         Pick<
           Animal,
-          "isSterilizationMandatory" | "isSterilized" | "nextVaccinationDate"
+          | "hasPendingRequest"
+          | "isSterilizationMandatory"
+          | "isSterilized"
+          | "nextVaccinationDate"
         >
       >
   >
@@ -116,6 +119,15 @@ export function AnimalItem({
 
           {vaccinationBadge}
         </span>
+
+        {animal.hasPendingRequest ? (
+          <span
+            title="Demande en cours"
+            className="absolute top-1.75 right-1.75 flex size-6.5 items-center justify-center rounded-full bg-fond-blanc icon-4 text-texte-lien"
+          >
+            <Icon href="icon-handshake-solid" />
+          </span>
+        ) : null}
 
         <StatusBadge
           status={animal.status}

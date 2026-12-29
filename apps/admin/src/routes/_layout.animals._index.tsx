@@ -146,6 +146,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         avatar: true,
         birthdate: true,
         gender: true,
+        hasPendingRequest: true,
         id: true,
         name: true,
         species: true,

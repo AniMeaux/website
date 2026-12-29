@@ -270,6 +270,7 @@ model Animal {
   freeCity                 String?         @db.VarChar(255)
   freeComment              String?
   gender                   Gender
+  hasPendingRequest        Boolean         @default(false)
   iCadNumber               String?
   isOkCats                 Boolean?
   isOkChildren             Boolean?
@@ -337,6 +338,13 @@ model AnimalDraft {
   screeningFiv             ScreeningResult?
   species                  Species?
   status                   Status?
+}
+
+/// Names liked by admins, suggested by the name generator of the website.
+model LikedAnimalName {
+  name      String   @id @db.VarChar(255)
+  createdAt DateTime @default(now())
+  gender    Gender
 }
 
 model Event {

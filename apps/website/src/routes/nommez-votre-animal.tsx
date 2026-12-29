@@ -3,7 +3,7 @@ import { Gender } from "@animeaux/prisma"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
 import { Form, useLoaderData, useSearchParams } from "@remix-run/react"
-import { orderBy } from "es-toolkit/array"
+import { orderBy, uniqBy } from "es-toolkit/array"
 import { useEffect, useState } from "react"
 import invariant from "tiny-invariant"
 import { z } from "zod"
@@ -23,9 +23,23 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url)
   const params = getParams(url.searchParams)
 
+  const likedNames = await prisma.likedAnimalName.findMany({
+    select: { name: true, gender: true },
+  })
+
+  const allNames = uniqBy(
+    animalNames.concat(
+      likedNames.map((likedName) => ({
+        label: likedName.name,
+        gender: likedName.gender,
+      })),
+    ),
+    (name) => name.label.toLowerCase(),
+  )
+
   const animals = await prisma.animal.findMany({
     where: {
-      name: { in: animalNames.map((name) => name.label), mode: "insensitive" },
+      name: { in: allNames.map((name) => name.label), mode: "insensitive" },
       status: { in: ACTIVE_ANIMAL_STATUS },
     },
     select: { name: true },
@@ -34,7 +48,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const usedNames = animals.map((animal) => animal.name.toLowerCase())
 
   // Remove names used by active animals.
-  let names = animalNames.filter(
+  let names = allNames.filter(
     (name) => !usedNames.includes(name.label.toLowerCase()),
   )
 
