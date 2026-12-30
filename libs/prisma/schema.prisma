@@ -29,6 +29,7 @@ model User {
   password            Password?
   activities          Activity[]
   preVisitedFamilies  FosterFamily[]
+  likedAnimalNames    LikedAnimalName[]
 }
 
 model Password {
@@ -440,9 +441,18 @@ model AnimalWeighing {
 
 /// Names liked by admins, suggested by the name generator of the website.
 model LikedAnimalName {
-  name      String   @id @db.VarChar(255)
+  id        String   @id @default(uuid()) @db.VarChar(255)
   createdAt DateTime @default(now())
-  gender    Gender
+
+  name   String @db.VarChar(255)
+  gender Gender
+
+  /// Null when the user is unknown: liked before likes were linked to users, or
+  /// the user has been deleted.
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String? @db.VarChar(255)
+
+  @@unique([userId, name])
 }
 
 model Event {
