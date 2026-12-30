@@ -7,6 +7,7 @@ import { BaseLink } from "#i/core/base-link.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { Card } from "#i/core/layout/card.js"
 import { Routes } from "#i/core/navigation.js"
+import { formatAbsence } from "#i/foster-families/absences/absence.js"
 import {
   AVAILABILITY_TRANSLATION,
   AvailabilityIcon,
@@ -68,6 +69,18 @@ export function SituationCard() {
             )}
           </SimpleItem>
 
+          {fosterFamily.absences.map((absence) => (
+            <SimpleItem
+              key={absence.id}
+              icon={<Icon href="icon-calendar-days-solid" />}
+            >
+              Absente{" "}
+              <strong className="text-body-emphasis">
+                {formatAbsence(absence)}
+              </strong>
+            </SimpleItem>
+          ))}
+
           {preVisitAuthor != null || fosterFamily.preVisitDate != null ? (
             <SimpleItem icon={<Icon href="icon-badge-check-solid" />}>
               Pré-visite faite
@@ -99,6 +112,16 @@ export function SituationCard() {
             </SimpleItem>
           ) : null}
         </ItemList>
+
+        <Action asChild variant="secondary">
+          <BaseLink
+            to={Routes.fosterFamilies
+              .id(fosterFamily.id)
+              .availability.toString()}
+          >
+            Disponibilité et absences
+          </BaseLink>
+        </Action>
       </Card.Content>
     </Card>
   )

@@ -127,6 +127,24 @@ model FosterFamily {
   draftFosterAnimals AnimalDraft[]
   fosterAnimals      Animal[]
   familyAnimals      FosterFamilyAnimal[]
+  absences           FosterFamilyAbsence[]
+}
+
+/// During an absence, the foster family is unavailable whatever its own
+/// availability, which is left untouched.
+model FosterFamilyAbsence {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fosterFamily   FosterFamily @relation(fields: [fosterFamilyId], references: [id], onDelete: Cascade)
+  fosterFamilyId String       @db.VarChar(255)
+
+  startDate DateTime
+  /// Included in the absence.
+  endDate   DateTime
+
+  @@index([fosterFamilyId, endDate])
 }
 
 // An animal owned by the foster family, not one of ours.

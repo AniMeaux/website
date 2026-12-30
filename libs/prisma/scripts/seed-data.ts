@@ -248,6 +248,7 @@ async function seedFosterFamilies() {
   })
 
   await seedFosterFamilyAnimals()
+  await seedFosterFamilyAbsences()
 
   const count = await prisma.fosterFamily.count()
   console.log(`- 👍 ${count} foster families`)
@@ -283,6 +284,35 @@ function createHousehold() {
           ).sort((a, b) => a - b)
         : [],
   }
+}
+
+async function seedFosterFamilyAbsences() {
+  const fosterFamilies = await prisma.fosterFamily.findMany({
+    select: { id: true },
+  })
+
+  const today = DateTime.utc().startOf("day")
+
+  await prisma.fosterFamilyAbsence.createMany({
+    data: faker.helpers
+      .arrayElements(fosterFamilies, Math.ceil(fosterFamilies.length / 3))
+      .map(({ id }) => {
+        const startDate = today.plus({
+          days: faker.number.int({ min: -5, max: 30 }),
+        })
+
+        return {
+          fosterFamilyId: id,
+          startDate: startDate.toJSDate(),
+          endDate: startDate
+            .plus({ days: faker.number.int({ min: 0, max: 20 }) })
+            .toJSDate(),
+        }
+      }),
+  })
+
+  const count = await prisma.fosterFamilyAbsence.count()
+  console.log(`- 👍 ${count} foster family absences`)
 }
 
 async function seedFosterFamilyAnimals() {
