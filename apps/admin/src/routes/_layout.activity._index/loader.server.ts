@@ -9,6 +9,8 @@ import { db } from "#i/core/db.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -45,7 +47,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         animal: { select: { name: true, alias: true, avatar: true } },
         fosterFamily: {
           select: {
-            availability: true,
+            ...getAvailabilitySelect(),
             displayName: true,
           },
         },
@@ -57,7 +59,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   return json({
     users,
-    activities,
+    activities: activities.map(({ fosterFamily, ...activity }) => ({
+      ...activity,
+      fosterFamily: fosterFamily == null ? null : applyAbsences(fosterFamily),
+    })),
     totalCount,
     pageCount,
   })

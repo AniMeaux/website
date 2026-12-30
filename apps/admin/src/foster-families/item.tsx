@@ -3,6 +3,7 @@ import type { FosterFamily } from "@animeaux/prisma"
 import { forwardRef } from "react"
 
 import { SuggestionItem } from "#i/core/form-elements/resource-input.js"
+import { FosterFamilyAbsenceChip } from "#i/foster-families/absences/chip.js"
 import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 
@@ -20,7 +21,8 @@ export const FosterFamilySuggestionItem = forwardRef<
       | "isArchived"
       | "isBanned"
       | "zipCode"
-    >
+    > &
+      React.ComponentProps<typeof FosterFamilyAbsenceChip>
   }
 >(function FosterFamilySuggestionItem({ fosterFamily, ...rest }, ref) {
   return (
@@ -34,6 +36,7 @@ export const FosterFamilySuggestionItem = forwardRef<
       secondaryLabel={
         <>
           {getShortLocation(fosterFamily)}{" "}
+          <FosterFamilyAbsenceChip absence={fosterFamily.absence} />{" "}
           <FosterFamilyVisibilityChips fosterFamily={fosterFamily} />
         </>
       }

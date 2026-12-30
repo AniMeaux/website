@@ -38,6 +38,8 @@ import { prisma } from "#i/core/prisma.server.js"
 import { forbidden } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 import { hasGroups } from "#i/users/groups.js"
 
 // Multiple of 6, 5, 4 and 3 to be nicely displayed.
@@ -119,7 +121,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
             },
           },
           select: {
-            availability: true,
+            ...getAvailabilitySelect(),
             displayName: true,
             id: true,
           },
@@ -182,7 +184,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     pageCount,
     animals,
     managers,
-    fosterFamilies,
+    fosterFamilies: fosterFamilies?.map(applyAbsences) ?? null,
     possiblePickUpLocations: possiblePickUpLocations.map((group) => {
       invariant(group.pickUpLocation != null, "pickUpLocation should exists")
       return group.pickUpLocation

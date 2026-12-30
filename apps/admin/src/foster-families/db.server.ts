@@ -33,6 +33,10 @@ import {
 } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
+import {
+  createAvailabilityWhere,
+  FosterFamilyAbsenceDbDelegate,
+} from "#i/foster-families/absences/db.server.js"
 import type { CatAndDogCount } from "#i/foster-families/capacity.js"
 import { CAPACITY_SPECIES } from "#i/foster-families/capacity.js"
 import { getYoungChildBirthYears } from "#i/foster-families/children.js"
@@ -77,6 +81,8 @@ const INCLUDE_FAMILY_ANIMALS = {
 } satisfies Prisma.FosterFamilyInclude
 
 export class FosterFamilyDbDelegate {
+  readonly absence = new FosterFamilyAbsenceDbDelegate()
+
   async fuzzySearch<T extends Prisma.FosterFamilySelect>(
     displayName: undefined | string,
     {
@@ -428,7 +434,7 @@ export class FosterFamilyDbDelegate {
     const where: Prisma.FosterFamilyWhereInput[] = []
 
     if (tab === FosterFamilyTab.AVAILABLE) {
-      where.push({ availability: FosterFamilyAvailability.AVAILABLE })
+      where.push(createAvailabilityWhere(FosterFamilyAvailability.AVAILABLE))
     }
 
     if (searchParams.zipCode != null) {
@@ -452,7 +458,7 @@ export class FosterFamilyDbDelegate {
 
     if (searchParams.availability.size > 0) {
       where.push({
-        availability: { in: Array.from(searchParams.availability) },
+        OR: Array.from(searchParams.availability).map(createAvailabilityWhere),
       })
     }
 

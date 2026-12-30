@@ -40,6 +40,7 @@ import { BaseLink } from "#i/core/base-link.js"
 import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
+import { BlockHelper } from "#i/core/data-display/helper.js"
 import { ItemList, SimpleItem } from "#i/core/data-display/item.js"
 import { ARTICLE_COMPONENTS, Markdown } from "#i/core/data-display/markdown.js"
 import { db } from "#i/core/db.server.js"
@@ -54,6 +55,11 @@ import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import {
+  applyAbsences,
+  formatAbsence,
+} from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 import { Icon } from "#i/generated/icon.js"
 import { hasGroups } from "#i/users/groups.js"
 
@@ -113,7 +119,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       description: true,
       fosterFamily: {
         select: {
-          availability: true,
+          ...getAvailabilitySelect(),
           address: true,
           city: true,
           displayName: true,
@@ -151,6 +157,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             diagnosisVeterinarian: true,
             diet: { select: ANIMAL_DIET_SELECT },
             iCadNumber: true,
+            isSterilizationDateUnknown: true,
             isSterilizationMandatory: true,
             isSterilized: true,
             isVaccinationMandatory: true,
@@ -197,7 +204,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       ...animal,
 
       // Volunteers can only know the city.
-      fosterFamily: isCurrentUserAnimalAdmin ? fosterFamily : null,
+      fosterFamily:
+        isCurrentUserAnimalAdmin && fosterFamily != null
+          ? applyAbsences(fosterFamily)
+          : null,
       fosterLocation:
         fosterFamily == null ? null : getShortLocation(fosterFamily),
     },
@@ -407,6 +417,7 @@ export default function Route() {
   return (
     <PageLayout.Root>
       <PageLayout.Content className="flex flex-col gap-3 md:gap-5">
+        <FosterFamilyAbsenceHelper />
         <HeaderCard />
 
         {canSeeHealthTab ? (
@@ -448,6 +459,23 @@ export default function Route() {
         )}
       </PageLayout.Content>
     </PageLayout.Root>
+  )
+}
+
+function FosterFamilyAbsenceHelper() {
+  const { animal } = useLoaderData<typeof loader>()
+  const { fosterFamily } = animal
+
+  if (fosterFamily?.absence == null) {
+    return null
+  }
+
+  return (
+    <BlockHelper variant="warning" icon="icon-calendar-days-solid">
+      La famille d’accueil {fosterFamily.displayName}{" "}
+      {fosterFamily.absence.isCurrent ? "est" : "sera"} absente{" "}
+      {formatAbsence(fosterFamily.absence)}. Pensez à organiser sa garde.
+    </BlockHelper>
   )
 }
 

@@ -20,6 +20,8 @@ import { assertPageExists } from "#i/core/pagination.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 import { FosterFamilyFilters } from "#i/foster-families/filter-form.js"
 import { FosterFamilyList } from "#i/foster-families/list.js"
 import {
@@ -67,8 +69,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       where,
       select: {
         _count: { select: { fosterAnimals: true } },
-        availability: true,
-        availabilityExpirationDate: true,
+        ...getAvailabilitySelect(),
         city: true,
         displayName: true,
         emergencies: true,
@@ -93,7 +94,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return json({
     totalCount,
     pageCount,
-    fosterFamilies,
+    fosterFamilies: fosterFamilies.map(applyAbsences),
     possibleCities: possibleCities.map((group) => group.city),
   })
 }

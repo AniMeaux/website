@@ -1,6 +1,5 @@
 import type { FosterFamily, User } from "@animeaux/prisma"
 import {
-  FosterFamilyAvailability,
   FosterFamilyGarden,
   FosterFamilyHousing,
   FosterFamilyType,
@@ -9,7 +8,6 @@ import type { zu } from "@animeaux/zod-utils"
 import type { SerializeFrom } from "@remix-run/node"
 import type { FetcherWithComponents } from "@remix-run/react"
 import { useLocation } from "@remix-run/react"
-import { DateTime } from "luxon"
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -52,10 +50,9 @@ import {
 import type { ActionFormDataForUpdate } from "#i/foster-families/action-form-data.js"
 import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
-  AVAILABILITY_TRANSLATION,
-  AvailabilityIcon,
-  SORTED_AVAILABILITIES,
-} from "#i/foster-families/availability.js"
+  AvailabilityField,
+  EmergenciesField,
+} from "#i/foster-families/availability-fields.js"
 import { ChildrenField } from "#i/foster-families/children-field.js"
 import type { DefaultFamilyAnimal } from "#i/foster-families/family-animals-field.js"
 import { FamilyAnimalsField } from "#i/foster-families/family-animals-field.js"
@@ -200,13 +197,6 @@ export function FosterFamilyForm({
       commentsRef.current?.focus()
     }
   }, [hash])
-
-  const [availabilityState, setAvailabilityState] = useState(
-    defaultFosterFamily?.availability ?? FosterFamilyAvailability.UNKNOWN,
-  )
-
-  const [availabilityExpirationDateState, setAvailabilityExpirationDateState] =
-    useState(toIsoDateValue(defaultFosterFamily?.availabilityExpirationDate))
 
   const [preVisitDateState, setPreVisitDateState] = useState(
     toIsoDateValue(defaultFosterFamily?.preVisitDate),
@@ -487,103 +477,13 @@ export function FosterFamilyForm({
 
           <Separator />
 
-          <Form.Row>
-            <Form.Field>
-              <Form.Label>
-                Disponibilité <RequiredStar />
-              </Form.Label>
-
-              <RadioInputList>
-                {SORTED_AVAILABILITIES.map((availability) => (
-                  <RadioInput
-                    key={availability}
-                    icon={<AvailabilityIcon availability={availability} />}
-                    label={AVAILABILITY_TRANSLATION[availability]}
-                    name={ActionFormData.keys.availability}
-                    value={availability}
-                    checked={availability === availabilityState}
-                    onChange={() => setAvailabilityState(availability)}
-                    disabled={defaultFosterFamily?.isBanned}
-                  />
-                ))}
-              </RadioInputList>
-
-              {defaultFosterFamily?.isBanned ? (
-                <Form.HelperMessage>
-                  La disponibilité d’une famille d’accueil bannie ne peut pas
-                  être modifiée
-                </Form.HelperMessage>
-              ) : null}
-            </Form.Field>
-
-            {availabilityState !== FosterFamilyAvailability.UNKNOWN &&
-            !defaultFosterFamily?.isBanned ? (
-              <Form.Field>
-                <Form.Label
-                  htmlFor={ActionFormData.keys.availabilityExpirationDate}
-                >
-                  Jusqu’au
-                </Form.Label>
-
-                <Input
-                  ref={availabilityDateRef}
-                  id={ActionFormData.keys.availabilityExpirationDate}
-                  type="date"
-                  min={toIsoDateValue(DateTime.now().toJSDate())}
-                  name={ActionFormData.keys.availabilityExpirationDate}
-                  value={availabilityExpirationDateState}
-                  onChange={(event) =>
-                    setAvailabilityExpirationDateState(event.target.value)
-                  }
-                  hasError={
-                    fetcher.data?.errors?.fieldErrors
-                      .availabilityExpirationDate != null
-                  }
-                  aria-describedby={
-                    fetcher.data?.errors?.fieldErrors
-                      .availabilityExpirationDate != null
-                      ? "availabilityExpirationDate-error"
-                      : "availabilityExpirationDate-helper"
-                  }
-                  leftAdornment={
-                    <Input.Adornment>
-                      <Icon href="icon-calendar-days-solid" />
-                    </Input.Adornment>
-                  }
-                  rightAdornment={
-                    availabilityExpirationDateState !== "" ? (
-                      <Input.ActionAdornment
-                        onClick={() => setAvailabilityExpirationDateState("")}
-                      >
-                        <Icon href="icon-x-mark-solid" />
-                      </Input.ActionAdornment>
-                    ) : null
-                  }
-                />
-
-                {fetcher.data?.errors?.fieldErrors.availabilityExpirationDate !=
-                null ? (
-                  <Form.ErrorMessage id="availabilityExpirationDate-error">
-                    {fetcher.data.errors.fieldErrors.availabilityExpirationDate}
-                  </Form.ErrorMessage>
-                ) : null}
-
-                <Form.HelperMessage id="availabilityExpirationDate-helper">
-                  Une fois la date passée, la famille d’accueil sera{" "}
-                  <strong className="text-caption-emphasis">
-                    {
-                      AVAILABILITY_TRANSLATION[
-                        availabilityState === FosterFamilyAvailability.AVAILABLE
-                          ? FosterFamilyAvailability.UNAVAILABLE
-                          : FosterFamilyAvailability.AVAILABLE
-                      ]
-                    }
-                  </strong>
-                  .
-                </Form.HelperMessage>
-              </Form.Field>
-            ) : null}
-          </Form.Row>
+          <AvailabilityField
+            dateRef={availabilityDateRef}
+            defaultFosterFamily={defaultFosterFamily}
+            errors={
+              fetcher.data?.errors?.fieldErrors.availabilityExpirationDate
+            }
+          />
 
           <Separator />
 
@@ -847,33 +747,6 @@ function GardenField({
           }
         />
       ))}
-    </InlineChoicesField>
-  )
-}
-
-function EmergenciesField({
-  defaultFosterFamily,
-}: {
-  defaultFosterFamily?: DefaultFosterFamily
-}) {
-  return (
-    <InlineChoicesField
-      icon="icon-siren-on-solid"
-      label="Accepte les accueils court terme et d’urgence"
-    >
-      <RadioInput
-        label="Oui"
-        name={ActionFormData.keys.emergencies}
-        value={ActionFormData.schema.shape.emergencies.Enum.YES}
-        defaultChecked={defaultFosterFamily?.emergencies === true}
-      />
-
-      <RadioInput
-        label="Non"
-        name={ActionFormData.keys.emergencies}
-        value={ActionFormData.schema.shape.emergencies.Enum.NO}
-        defaultChecked={defaultFosterFamily?.emergencies !== true}
-      />
     </InlineChoicesField>
   )
 }

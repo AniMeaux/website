@@ -61,6 +61,9 @@ export const Routes = {
     toString: () => "/foster-families" as const,
     id: (id: string) => ({
       toString: () => `/foster-families/${id}` as const,
+      availability: {
+        toString: () => `/foster-families/${id}/availability` as const,
+      },
       edit: { toString: () => `/foster-families/${id}/edit` as const },
     }),
     new: { toString: () => "/foster-families/new" as const },

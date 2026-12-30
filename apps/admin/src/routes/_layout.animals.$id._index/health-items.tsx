@@ -89,7 +89,11 @@ export function SterilizationItem() {
           <strong className="text-body-emphasis">
             {animal.gender === Gender.FEMALE ? "stérilisée" : "stérilisé"}
           </strong>
-          <DateSuffix date={animal.sterilizationDate} />
+          {animal.isSterilizationDateUnknown ? (
+            ", date non connue"
+          ) : (
+            <DateSuffix date={animal.sterilizationDate} />
+          )}
         </>
       ) : animal.isSterilizationMandatory ? (
         <>

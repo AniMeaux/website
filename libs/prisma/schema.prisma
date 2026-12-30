@@ -23,8 +23,8 @@ model User {
   isDisabled           Boolean     @default(false)
   shouldChangePassword Boolean     @default(true)
 
-  draft               AnimalDraft?   @relation("Draft_ownerToUser")
-  draftManagedAnimals AnimalDraft[]  @relation("Draft_managerToUser")
+  draft               AnimalDraft?      @relation("Draft_ownerToUser")
+  draftManagedAnimals AnimalDraft[]     @relation("Draft_managerToUser")
   managedAnimals      Animal[]
   password            Password?
   activities          Activity[]
@@ -127,6 +127,24 @@ model FosterFamily {
   draftFosterAnimals AnimalDraft[]
   fosterAnimals      Animal[]
   familyAnimals      FosterFamilyAnimal[]
+  absences           FosterFamilyAbsence[]
+}
+
+/// During an absence, the foster family is unavailable whatever its own
+/// availability, which is left untouched.
+model FosterFamilyAbsence {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fosterFamily   FosterFamily @relation(fields: [fosterFamilyId], references: [id], onDelete: Cascade)
+  fosterFamilyId String       @db.VarChar(255)
+
+  startDate DateTime
+  /// Included in the absence.
+  endDate   DateTime
+
+  @@index([fosterFamilyId, endDate])
 }
 
 // An animal owned by the foster family, not one of ours.
@@ -289,55 +307,56 @@ model Animal {
   updatedAt  DateTime   @updatedAt
   activities Activity[]
 
-  adoptionDate             DateTime?
-  adoptionOption           AdoptionOption?
-  alias                    String?         @db.VarChar(255)
-  avatar                   String
-  birthdate                DateTime
-  breed                    Breed?          @relation(fields: [breedId], references: [id], onDelete: Restrict)
-  breedId                  String?
-  color                    Color?          @relation(fields: [colorId], references: [id], onDelete: Restrict)
-  colorId                  String?
-  comments                 String?
-  description              String?
-  diagnosis                Diagnosis       @default(UNKNOWN)
-  diagnosisDate            DateTime?
-  diagnosisVeterinarian    String?         @db.VarChar(255)
-  diet                     AnimalDiet?
-  fosterFamily             FosterFamily?   @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
-  fosterFamilyId           String?
-  freeCity                 String?         @db.VarChar(255)
-  freeComment              String?
-  gender                   Gender
-  hasPendingRequest        Boolean         @default(false)
-  iCadNumber               String?
-  isOkCats                 Boolean?
-  isOkChildren             Boolean?
-  isOkDogs                 Boolean?
-  isSterilizationMandatory Boolean         @default(true)
-  isSterilized             Boolean
-  isVaccinationMandatory   Boolean         @default(true)
-  lastDewormingDate        DateTime?
-  lastDewormingProduct     String?         @db.VarChar(255)
-  lastFleaTreatmentDate    DateTime?
-  lastFleaTreatmentProduct String?         @db.VarChar(255)
-  lastVaccinationDate      DateTime?
-  manager                  User?           @relation(fields: [managerId], references: [id], onDelete: Restrict)
-  managerId                String?
-  name                     String          @db.VarChar(255)
-  nextVaccinationDate      DateTime?
-  pickUpDate               DateTime
-  pickUpLocation           String?
-  pickUpReason             PickUpReason    @default(OTHER)
-  pictures                 String[]
-  screeningFelv            ScreeningResult @default(UNKNOWN)
-  screeningFelvDate        DateTime?
-  screeningFiv             ScreeningResult @default(UNKNOWN)
-  screeningFivDate         DateTime?
-  species                  Species
-  status                   Status
-  sterilizationDate        DateTime?
-  weighings                AnimalWeighing[]
+  adoptionDate               DateTime?
+  adoptionOption             AdoptionOption?
+  alias                      String?          @db.VarChar(255)
+  avatar                     String
+  birthdate                  DateTime
+  breed                      Breed?           @relation(fields: [breedId], references: [id], onDelete: Restrict)
+  breedId                    String?
+  color                      Color?           @relation(fields: [colorId], references: [id], onDelete: Restrict)
+  colorId                    String?
+  comments                   String?
+  description                String?
+  diagnosis                  Diagnosis        @default(UNKNOWN)
+  diagnosisDate              DateTime?
+  diagnosisVeterinarian      String?          @db.VarChar(255)
+  diet                       AnimalDiet?
+  fosterFamily               FosterFamily?    @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
+  fosterFamilyId             String?
+  freeCity                   String?          @db.VarChar(255)
+  freeComment                String?
+  gender                     Gender
+  hasPendingRequest          Boolean          @default(false)
+  iCadNumber                 String?
+  isOkCats                   Boolean?
+  isOkChildren               Boolean?
+  isOkDogs                   Boolean?
+  isSterilizationDateUnknown Boolean          @default(false)
+  isSterilizationMandatory   Boolean          @default(true)
+  isSterilized               Boolean
+  isVaccinationMandatory     Boolean          @default(true)
+  lastDewormingDate          DateTime?
+  lastDewormingProduct       String?          @db.VarChar(255)
+  lastFleaTreatmentDate      DateTime?
+  lastFleaTreatmentProduct   String?          @db.VarChar(255)
+  lastVaccinationDate        DateTime?
+  manager                    User?            @relation(fields: [managerId], references: [id], onDelete: Restrict)
+  managerId                  String?
+  name                       String           @db.VarChar(255)
+  nextVaccinationDate        DateTime?
+  pickUpDate                 DateTime
+  pickUpLocation             String?
+  pickUpReason               PickUpReason     @default(OTHER)
+  pictures                   String[]
+  screeningFelv              ScreeningResult  @default(UNKNOWN)
+  screeningFelvDate          DateTime?
+  screeningFiv               ScreeningResult  @default(UNKNOWN)
+  screeningFivDate           DateTime?
+  species                    Species
+  status                     Status
+  sterilizationDate          DateTime?
+  weighings                  AnimalWeighing[]
 
   @@index([species])
   @@index([status])
@@ -350,43 +369,50 @@ model AnimalDraft {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  adoptionDate             DateTime?
-  adoptionOption           AdoptionOption?
-  alias                    String?          @db.VarChar(255)
-  birthdate                DateTime?
-  breed                    Breed?           @relation(fields: [breedId], references: [id])
-  breedId                  String?
-  color                    Color?           @relation(fields: [colorId], references: [id])
-  colorId                  String?
-  comments                 String?
-  description              String?
-  diagnosis                Diagnosis?       @default(UNKNOWN)
-  diet                     AnimalDiet?
-  fosterFamily             FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
-  fosterFamilyId           String?
-  freeCity                 String?          @db.VarChar(255)
-  freeComment              String?
-  gender                   Gender?
-  iCadNumber               String?
-  isOkCats                 Boolean?
-  isOkChildren             Boolean?
-  isOkDogs                 Boolean?
-  isSterilizationMandatory Boolean?
-  isSterilized             Boolean?
-  isVaccinationMandatory   Boolean?
-  manager                  User?            @relation("Draft_managerToUser", fields: [managerId], references: [id])
-  managerId                String?
-  name                     String?          @db.VarChar(255)
-  nextVaccinationDate      DateTime?
-  owner                    User             @relation("Draft_ownerToUser", fields: [ownerId], references: [id], onDelete: Cascade)
-  ownerId                  String           @unique
-  pickUpDate               DateTime?
-  pickUpLocation           String?
-  pickUpReason             PickUpReason?
-  screeningFelv            ScreeningResult?
-  screeningFiv             ScreeningResult?
-  species                  Species?
-  status                   Status?
+  adoptionDate               DateTime?
+  adoptionOption             AdoptionOption?
+  alias                      String?          @db.VarChar(255)
+  birthdate                  DateTime?
+  breed                      Breed?           @relation(fields: [breedId], references: [id])
+  breedId                    String?
+  color                      Color?           @relation(fields: [colorId], references: [id])
+  colorId                    String?
+  comments                   String?
+  description                String?
+  diagnosis                  Diagnosis?       @default(UNKNOWN)
+  diet                       AnimalDiet?
+  fosterFamily               FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
+  fosterFamilyId             String?
+  freeCity                   String?          @db.VarChar(255)
+  freeComment                String?
+  gender                     Gender?
+  iCadNumber                 String?
+  isOkCats                   Boolean?
+  isOkChildren               Boolean?
+  isOkDogs                   Boolean?
+  isSterilizationDateUnknown Boolean          @default(false)
+  isSterilizationMandatory   Boolean?
+  isSterilized               Boolean?
+  isVaccinationMandatory     Boolean?
+  lastDewormingDate          DateTime?
+  lastDewormingProduct       String?          @db.VarChar(255)
+  lastFleaTreatmentDate      DateTime?
+  lastFleaTreatmentProduct   String?          @db.VarChar(255)
+  lastVaccinationDate        DateTime?
+  manager                    User?            @relation("Draft_managerToUser", fields: [managerId], references: [id])
+  managerId                  String?
+  name                       String?          @db.VarChar(255)
+  nextVaccinationDate        DateTime?
+  owner                      User             @relation("Draft_ownerToUser", fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId                    String           @unique
+  pickUpDate                 DateTime?
+  pickUpLocation             String?
+  pickUpReason               PickUpReason?
+  screeningFelv              ScreeningResult?
+  screeningFiv               ScreeningResult?
+  species                    Species?
+  status                     Status?
+  sterilizationDate          DateTime?
 }
 
 enum AnimalDietPrescriber {
@@ -412,7 +438,7 @@ model AnimalDiet {
   endDate      DateTime?
   food         String?
   prescribedBy AnimalDietPrescriber?
-  quantity     String?   @db.VarChar(255)
+  quantity     String?               @db.VarChar(255)
   reason       String?
   startDate    DateTime?
 }

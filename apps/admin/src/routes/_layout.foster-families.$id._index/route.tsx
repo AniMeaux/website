@@ -47,6 +47,9 @@ import { Dialog } from "#i/core/popovers/dialog.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { badRequest, notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { FosterFamilyAbsenceChip } from "#i/foster-families/absences/chip.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   AVATAR_COLOR_BY_AVAILABILITY,
@@ -111,8 +114,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           childrenBirthYears: true,
           surface: true,
           familyAnimals: FAMILY_ANIMALS_ARGS,
-          availability: true,
-          availabilityExpirationDate: true,
+          ...getAvailabilitySelect(),
           city: true,
           comments: true,
           displayName: true,
@@ -165,7 +167,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   return json({
     fosterFamily: {
-      ...fosterFamily,
+      ...applyAbsences(fosterFamily),
       catAndDogCount: catAndDogCounts.get(fosterFamily.id) ?? {
         fostered: 0,
         owned: 0,
@@ -470,6 +472,10 @@ function HeaderCard() {
           <AvatarCard.FirstLine>
             <h1>{fosterFamily.displayName}</h1>
           </AvatarCard.FirstLine>
+
+          <span className="flex empty:hidden">
+            <FosterFamilyAbsenceChip absence={fosterFamily.absence} />
+          </span>
         </AvatarCard.Lines>
 
         <Action asChild variant="text">
