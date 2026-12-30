@@ -376,6 +376,11 @@ model AnimalDraft {
   isSterilizationMandatory   Boolean?
   isSterilized               Boolean?
   isVaccinationMandatory     Boolean?
+  lastDewormingDate          DateTime?
+  lastDewormingProduct       String?          @db.VarChar(255)
+  lastFleaTreatmentDate      DateTime?
+  lastFleaTreatmentProduct   String?          @db.VarChar(255)
+  lastVaccinationDate        DateTime?
   manager                    User?            @relation("Draft_managerToUser", fields: [managerId], references: [id])
   managerId                  String?
   name                       String?          @db.VarChar(255)

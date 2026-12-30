@@ -68,6 +68,11 @@ export const HEALTH_SHAPE = {
   isSterilized: zu.enum(["YES", "NO", "NOT_MANDATORY"], {
     required_error: "Veuillez choisir une option",
   }),
+  lastDewormingDate: OptionalDateSchema,
+  lastDewormingProduct: OptionalTextSchema,
+  lastFleaTreatmentDate: OptionalDateSchema,
+  lastFleaTreatmentProduct: OptionalTextSchema,
+  lastVaccinationDate: OptionalDateSchema,
   nextVaccinationDate: OptionalDateSchema,
   screeningFelv: zu
     .nativeEnum(ScreeningResult)
@@ -82,11 +87,6 @@ export const ActionFormData = FormDataDelegate.create(
     ...HEALTH_SHAPE,
     diagnosisDate: OptionalDateSchema,
     diagnosisVeterinarian: OptionalTextSchema,
-    lastDewormingDate: OptionalDateSchema,
-    lastDewormingProduct: OptionalTextSchema,
-    lastFleaTreatmentDate: OptionalDateSchema,
-    lastFleaTreatmentProduct: OptionalTextSchema,
-    lastVaccinationDate: OptionalDateSchema,
     screeningFelvDate: OptionalDateSchema,
     screeningFivDate: OptionalDateSchema,
   }),
@@ -134,6 +134,11 @@ export function getHealthFromFormData(data: DraftHealthData) {
     isSterilized: data.isSterilized === HEALTH_SHAPE.isSterilized.Enum.YES,
     isVaccinationMandatory:
       data.vaccination === HEALTH_SHAPE.vaccination.Enum.MANDATORY,
+    lastDewormingDate: data.lastDewormingDate ?? null,
+    lastDewormingProduct: data.lastDewormingProduct || null,
+    lastFleaTreatmentDate: data.lastFleaTreatmentDate ?? null,
+    lastFleaTreatmentProduct: data.lastFleaTreatmentProduct || null,
+    lastVaccinationDate: data.lastVaccinationDate ?? null,
     nextVaccinationDate: data.nextVaccinationDate ?? null,
     screeningFelv: data.screeningFelv,
     screeningFiv: data.screeningFiv,
@@ -145,11 +150,6 @@ export function getHealthDetailsFromFormData(data: HealthData) {
   return {
     diagnosisDate: data.diagnosisDate ?? null,
     diagnosisVeterinarian: data.diagnosisVeterinarian || null,
-    lastDewormingDate: data.lastDewormingDate ?? null,
-    lastDewormingProduct: data.lastDewormingProduct || null,
-    lastFleaTreatmentDate: data.lastFleaTreatmentDate ?? null,
-    lastFleaTreatmentProduct: data.lastFleaTreatmentProduct || null,
-    lastVaccinationDate: data.lastVaccinationDate ?? null,
     screeningFelvDate: data.screeningFelvDate ?? null,
     screeningFivDate: data.screeningFivDate ?? null,
   }
@@ -168,6 +168,11 @@ export type DefaultHealth = SerializeFrom<
     | "isSterilizationMandatory"
     | "isSterilized"
     | "isVaccinationMandatory"
+    | "lastDewormingDate"
+    | "lastDewormingProduct"
+    | "lastFleaTreatmentDate"
+    | "lastFleaTreatmentProduct"
+    | "lastVaccinationDate"
     | "nextVaccinationDate"
     | "screeningFelv"
     | "screeningFiv"
@@ -179,11 +184,6 @@ export type DefaultHealth = SerializeFrom<
         Animal,
         | "diagnosisDate"
         | "diagnosisVeterinarian"
-        | "lastDewormingDate"
-        | "lastDewormingProduct"
-        | "lastFleaTreatmentDate"
-        | "lastFleaTreatmentProduct"
-        | "lastVaccinationDate"
         | "screeningFelvDate"
         | "screeningFivDate"
       >
@@ -308,15 +308,13 @@ export function HealthFields({
       </Form.Field>
 
       <Form.Row>
-        {!isCreate ? (
-          <DateField
-            isPast
-            label="Dernière vaccination"
-            name="lastVaccinationDate"
-            defaultValue={defaultAnimal?.lastVaccinationDate}
-            errors={errors}
-          />
-        ) : null}
+        <DateField
+          isPast
+          label="Dernière vaccination"
+          name="lastVaccinationDate"
+          defaultValue={defaultAnimal?.lastVaccinationDate}
+          errors={errors}
+        />
 
         {isVaccinationMandatoryState ? (
           <DateField
@@ -330,45 +328,41 @@ export function HealthFields({
         ) : null}
       </Form.Row>
 
-      {!isCreate ? (
-        <>
-          <Separator />
+      <Separator />
 
-          <Form.Row>
-            <DateField
-              isPast
-              label="Dernier vermifuge"
-              name="lastDewormingDate"
-              defaultValue={defaultAnimal?.lastDewormingDate}
-              errors={errors}
-            />
+      <Form.Row>
+        <DateField
+          isPast
+          label="Dernier vermifuge"
+          name="lastDewormingDate"
+          defaultValue={defaultAnimal?.lastDewormingDate}
+          errors={errors}
+        />
 
-            <TextField
-              label="Vermifuge utilisé"
-              name="lastDewormingProduct"
-              defaultValue={defaultAnimal?.lastDewormingProduct}
-              errors={errors}
-            />
-          </Form.Row>
+        <TextField
+          label="Vermifuge utilisé"
+          name="lastDewormingProduct"
+          defaultValue={defaultAnimal?.lastDewormingProduct}
+          errors={errors}
+        />
+      </Form.Row>
 
-          <Form.Row>
-            <DateField
-              isPast
-              label="Dernier antipuce"
-              name="lastFleaTreatmentDate"
-              defaultValue={defaultAnimal?.lastFleaTreatmentDate}
-              errors={errors}
-            />
+      <Form.Row>
+        <DateField
+          isPast
+          label="Dernier antipuce"
+          name="lastFleaTreatmentDate"
+          defaultValue={defaultAnimal?.lastFleaTreatmentDate}
+          errors={errors}
+        />
 
-            <TextField
-              label="Antipuce utilisé"
-              name="lastFleaTreatmentProduct"
-              defaultValue={defaultAnimal?.lastFleaTreatmentProduct}
-              errors={errors}
-            />
-          </Form.Row>
-        </>
-      ) : null}
+        <TextField
+          label="Antipuce utilisé"
+          name="lastFleaTreatmentProduct"
+          defaultValue={defaultAnimal?.lastFleaTreatmentProduct}
+          errors={errors}
+        />
+      </Form.Row>
 
       {defaultAnimal?.species === Species.CAT ? (
         <>
