@@ -4,8 +4,10 @@ import { zu } from "@animeaux/zod-utils"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
 import { useLoaderData } from "@remix-run/react"
+import { useEffect, useRef } from "react"
 
 import { getAllAnimalPictures } from "#i/animals/pictures/all-pictures.js"
+import { MainPictureChip } from "#i/animals/pictures/main-picture-chip.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
@@ -15,11 +17,12 @@ import { db } from "#i/core/db.server.js"
 import type { RouteHandle } from "#i/core/handles.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
 import { useCurrentUserForMonitoring } from "#i/core/monitoring.js"
-import { Routes } from "#i/core/navigation.js"
+import { Routes, useNavigate } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import type { IconName } from "#i/generated/icon.js"
 import { DownloadPictureLink } from "#i/routes/downloads.picture.$id/link.js"
 
 export const handle: RouteHandle = {
@@ -92,9 +95,38 @@ export default function Route() {
   const allPictures = getAllAnimalPictures(animal)
   const visiblePictureIndex = allPictures.indexOf(visiblePictureId)
 
+  const previousPath = getPicturePath(allPictures[visiblePictureIndex - 1])
+  const nextPath = getPicturePath(allPictures[visiblePictureIndex + 1])
+
+  function getPicturePath(pictureId: undefined | string) {
+    return pictureId == null
+      ? null
+      : Routes.animals.id(animal.id).pictures.pictureId(pictureId).toString()
+  }
+
+  useArrowKeys({ previousPath, nextPath })
+  const swipeProps = useSwipe({ previousPath, nextPath })
+
+  const visibleThumbnailRef = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    visibleThumbnailRef.current?.scrollIntoView({
+      block: "nearest",
+      inline: "center",
+    })
+  }, [visiblePictureId])
+
   return (
     <main className="grid size-full grid-cols-1 grid-rows-[auto_minmax(0px,1fr)_auto]">
-      <header className="flex min-h-12.5 items-center justify-end pt-safe-1 px-safe-3 pb-1 md:min-h-15 md:pt-safe-2 md:px-safe-5 md:pb-2">
+      <header className="flex min-h-12.5 items-center justify-between gap-2 pt-safe-1 px-safe-3 pb-1 md:min-h-15 md:pt-safe-2 md:px-safe-5 md:pb-2">
+        <div className="flex items-center gap-2">
+          <p aria-live="polite" className="text-body-emphasis">
+            <span className="sr-only">Photo </span>
+            {visiblePictureIndex + 1} / {allPictures.length}
+          </p>
+
+          {visiblePictureIndex === 0 ? <MainPictureChip /> : null}
+        </div>
+
         <DownloadPictureLink
           pictureId={visiblePictureId}
           fileName={`${getAnimalDisplayName(animal)} (${
@@ -109,8 +141,13 @@ export default function Route() {
         </DownloadPictureLink>
       </header>
 
-      <div className="flex flex-col items-center justify-center">
+      <div
+        {...swipeProps}
+        className="relative flex flex-col items-center justify-center"
+      >
         <DynamicImage
+          // Don't keep displaying the previous picture while this one loads.
+          key={visiblePictureId}
           imageId={visiblePictureId}
           alt={`Photo ${visiblePictureIndex + 1} de ${getAnimalDisplayName(
             animal,
@@ -121,6 +158,24 @@ export default function Route() {
           background="none"
           className="max-h-full min-h-0 max-w-full min-w-0"
         />
+
+        {allPictures.length > 1 ? (
+          <>
+            <SiblingPictureLink
+              icon="icon-angle-left-solid"
+              label="Photo précédente"
+              to={previousPath}
+              className="left-safe-3 md:left-safe-5"
+            />
+
+            <SiblingPictureLink
+              icon="icon-angle-right-solid"
+              label="Photo suivante"
+              to={nextPath}
+              className="right-safe-3 md:right-safe-5"
+            />
+          </>
+        ) : null}
       </div>
 
       <footer className="flex justify-center pt-1 pb-safe-1 md:pt-2 md:pb-safe-2">
@@ -128,6 +183,9 @@ export default function Route() {
           {allPictures.map((pictureId, index) => (
             <BaseLink
               key={pictureId}
+              ref={
+                pictureId === visiblePictureId ? visibleThumbnailRef : undefined
+              }
               to={Routes.animals
                 .id(animal.id)
                 .pictures.pictureId(pictureId)
@@ -153,4 +211,122 @@ export default function Route() {
       </footer>
     </main>
   )
+}
+
+function SiblingPictureLink({
+  icon,
+  label,
+  to,
+  className,
+}: {
+  icon: IconName
+  label: string
+  to: null | string
+  className?: string
+}) {
+  // There is nothing before the first picture nor after the last one.
+  if (to == null) {
+    return null
+  }
+
+  return (
+    <div className={cn("absolute top-1/2 -translate-y-1/2", className)}>
+      <Action
+        asChild
+        isIconOnly
+        variant="floating"
+        title={label}
+        aria-label={label}
+        className="shadow-popover-md"
+      >
+        <BaseLink to={to} replace>
+          <Action.Icon href={icon} />
+        </BaseLink>
+      </Action>
+    </div>
+  )
+}
+
+type SiblingPaths = {
+  previousPath: null | string
+  nextPath: null | string
+}
+
+function useArrowKeys({ previousPath, nextPath }: SiblingPaths) {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      // Preserve native shortcuts, like `Alt + ArrowLeft` to go back.
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return
+      }
+
+      const path =
+        event.key === "ArrowLeft"
+          ? previousPath
+          : event.key === "ArrowRight"
+            ? nextPath
+            : null
+
+      if (path != null) {
+        event.preventDefault()
+        navigate(path, { replace: true })
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [navigate, nextPath, previousPath])
+}
+
+const MIN_SWIPE_DISTANCE_PX = 50
+
+function useSwipe({
+  previousPath,
+  nextPath,
+}: SiblingPaths): React.HTMLAttributes<HTMLElement> {
+  const navigate = useNavigate()
+  const startRef = useRef<null | { x: number; y: number }>(null)
+
+  return {
+    onTouchStart: (event) => {
+      const touch = event.touches[0]
+
+      // Ignore gestures with multiple fingers, like zooming.
+      startRef.current =
+        touch == null || event.touches.length > 1
+          ? null
+          : { x: touch.clientX, y: touch.clientY }
+    },
+
+    onTouchCancel: () => {
+      startRef.current = null
+    },
+
+    onTouchEnd: (event) => {
+      const start = startRef.current
+      const touch = event.changedTouches[0]
+      startRef.current = null
+
+      if (start == null || touch == null) {
+        return
+      }
+
+      const deltaX = touch.clientX - start.x
+      const deltaY = touch.clientY - start.y
+
+      if (
+        Math.abs(deltaX) < MIN_SWIPE_DISTANCE_PX ||
+        Math.abs(deltaX) < Math.abs(deltaY)
+      ) {
+        return
+      }
+
+      const path = deltaX > 0 ? previousPath : nextPath
+      if (path != null) {
+        navigate(path, { replace: true })
+      }
+    },
+  }
 }
