@@ -14,15 +14,15 @@ import swatches from "#i/images/color-swatches.webp"
  */
 export function ColorSwatch({
   color,
-  className,
+  size = "sm",
 }: {
   color: ColorAppearance
-  className?: string
+  size?: ColorSwatchSize
 }) {
   const { pattern, mainShade, markShade } = color
 
   if (pattern == null || mainShade == null) {
-    return <Icon href="icon-palette-solid" className={className} />
+    return <Icon href="icon-palette-solid" />
   }
 
   const index = ILLUSTRATIONS.indexOf(
@@ -34,8 +34,8 @@ export function ColorSwatch({
       // It only decorates the name it's displayed with.
       aria-hidden
       className={cn(
-        "block size-6 flex-none overflow-hidden rounded-1 border border-bordure-choix",
-        className,
+        "block flex-none overflow-hidden border border-bordure-choix",
+        SIZE_CLASS_NAME[size],
       )}
     >
       {index === -1 ? (
@@ -59,6 +59,13 @@ export function ColorSwatch({
       )}
     </span>
   )
+}
+
+type ColorSwatchSize = "md" | "sm"
+
+const SIZE_CLASS_NAME: Record<ColorSwatchSize, string> = {
+  md: cn("size-10 rounded-2"),
+  sm: cn("size-6 rounded-1"),
 }
 
 function getIllustrationKey(

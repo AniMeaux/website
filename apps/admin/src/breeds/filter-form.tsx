@@ -1,4 +1,5 @@
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
+import { useId } from "react"
 
 import {
   SORTED_SPECIES,
@@ -10,6 +11,7 @@ import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Filters } from "#i/core/controllers/filters.js"
 import { ControlledInput } from "#i/core/form-elements/controlled-input.js"
+import { Form } from "#i/core/form-elements/form.js"
 import {
   ToggleInput,
   ToggleInputList,
@@ -17,6 +19,7 @@ import {
 import { Icon } from "#i/generated/icon.js"
 
 export function BreedFilterForm() {
+  const id = useId()
   const [searchParams, setSearchParams] = useOptimisticSearchParams()
   const breedSearchParams = BreedSearchParams.parse(searchParams)
 
@@ -30,6 +33,36 @@ export function BreedFilterForm() {
         </Action>
       </Filters.Actions>
 
+      <Form.Field>
+        <Form.Label htmlFor={`${id}-name`}>Chercher</Form.Label>
+
+        <ControlledInput
+          id={`${id}-name`}
+          placeholder="Nom"
+          name={BreedSearchParams.keys.name}
+          value={breedSearchParams.name ?? ""}
+          rightAdornment={
+            breedSearchParams.name != null ? (
+              <ControlledInput.ActionAdornment
+                onClick={() => {
+                  setSearchParams((searchParams) => {
+                    return BreedSearchParams.set(
+                      searchParams,
+                      (breedSearchParams) => ({
+                        ...breedSearchParams,
+                        name: undefined,
+                      }),
+                    )
+                  })
+                }}
+              >
+                <Icon href="icon-x-mark-solid" />
+              </ControlledInput.ActionAdornment>
+            ) : null
+          }
+        />
+      </Form.Field>
+
       <Filters.Sort
         name={BreedSearchParams.keys.sort}
         value={breedSearchParams.sort}
@@ -39,77 +72,24 @@ export function BreedFilterForm() {
         <option value={BreedSort.ANIMAL_COUNT}>Nombre d’animaux</option>
       </Filters.Sort>
 
-      <Filters.Content>
-        <Filters.Filter
-          value={BreedSearchParams.keys.species}
-          label="Espèces"
-          count={breedSearchParams.species.size}
-          hiddenContent={Array.from(breedSearchParams.species).map(
-            (species) => (
-              <input
-                key={species}
-                type="hidden"
-                name={BreedSearchParams.keys.species}
-                value={species}
-              />
-            ),
-          )}
-        >
-          <ToggleInputList>
-            {SORTED_SPECIES.map((species) => (
-              <ToggleInput
-                key={species}
-                type="checkbox"
-                label={SPECIES_TRANSLATION[species]}
-                name={BreedSearchParams.keys.species}
-                value={species}
-                icon={<Icon href={SPECIES_ICON[species]} />}
-                checked={breedSearchParams.species.has(species)}
-                onChange={() => {}}
-              />
-            ))}
-          </ToggleInputList>
-        </Filters.Filter>
+      <Form.Field role="group" aria-labelledby={`${id}-species`}>
+        <Form.Label id={`${id}-species`}>Espèces</Form.Label>
 
-        <Filters.Filter
-          value={BreedSearchParams.keys.name}
-          label="Nom"
-          count={breedSearchParams.name == null ? 0 : 1}
-          hiddenContent={
-            breedSearchParams.name != null ? (
-              <input
-                type="hidden"
-                name={BreedSearchParams.keys.name}
-                value={breedSearchParams.name}
-              />
-            ) : null
-          }
-        >
-          <ControlledInput
-            name={BreedSearchParams.keys.name}
-            value={breedSearchParams.name ?? ""}
-            rightAdornment={
-              breedSearchParams.name != null ? (
-                <ControlledInput.ActionAdornment
-                  onClick={() => {
-                    setSearchParams((searchParams) => {
-                      return BreedSearchParams.set(
-                        searchParams,
-                        (breedSearchParams) => ({
-                          ...breedSearchParams,
-                          name: undefined,
-                        }),
-                      )
-                    })
-                  }}
-                >
-                  <Icon href="icon-x-mark-solid" />
-                </ControlledInput.ActionAdornment>
-              ) : null
-            }
-          />
-        </Filters.Filter>
-      </Filters.Content>
+        <ToggleInputList>
+          {SORTED_SPECIES.map((species) => (
+            <ToggleInput
+              key={species}
+              type="checkbox"
+              label={SPECIES_TRANSLATION[species]}
+              name={BreedSearchParams.keys.species}
+              value={species}
+              icon={<Icon href={SPECIES_ICON[species]} />}
+              checked={breedSearchParams.species.has(species)}
+              onChange={() => {}}
+            />
+          ))}
+        </ToggleInputList>
+      </Form.Field>
     </Filters>
   )
 }

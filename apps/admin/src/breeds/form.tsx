@@ -19,6 +19,7 @@ import {
   RadioInputList,
 } from "#i/core/form-elements/input-choice.js"
 import { RequiredStar } from "#i/core/form-elements/required-star.js"
+import { Card } from "#i/core/layout/card.js"
 import { Icon } from "#i/generated/icon.js"
 
 export const ActionFormData = FormDataDelegate.create(
@@ -33,8 +34,11 @@ export const ActionFormData = FormDataDelegate.create(
 export function BreedForm({
   defaultBreed,
   fetcher,
+  animalCount = 0,
   cancelFallbackTo,
 }: {
+  /** Number of animals the change applies to. */
+  animalCount?: number
   cancelFallbackTo: string
   defaultBreed?: SerializeFrom<Pick<Breed, "name" | "species">>
   fetcher: FetcherWithComponents<{
@@ -59,70 +63,80 @@ export function BreedForm({
   }, [fetcher.data?.errors])
 
   return (
-    <Form asChild hasHeader>
+    <Form asChild className="gap-3! md:max-w-190 md:gap-5!">
       <fetcher.Form method="POST" noValidate>
-        <Form.Fields>
-          <Form.Errors errors={fetcher.data?.errors?.formErrors} />
+        <Form.Errors errors={fetcher.data?.errors?.formErrors} />
 
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.name}>
-              Nom <RequiredStar />
-            </Form.Label>
+        <Card className="w-full">
+          <Card.Content>
+            <Form.Fields className="gap-3">
+              <Form.Field>
+                <Form.Label htmlFor={ActionFormData.keys.name}>
+                  Nom <RequiredStar />
+                </Form.Label>
 
-            <Input
-              ref={nameRef}
-              id={ActionFormData.keys.name}
-              type="text"
-              name={ActionFormData.keys.name}
-              defaultValue={defaultBreed?.name}
-              hasError={fetcher.data?.errors?.fieldErrors.name != null}
-              aria-describedby="name-error"
-              leftAdornment={
-                <Input.Adornment>
-                  <Icon href="icon-dna-solid" />
-                </Input.Adornment>
-              }
-            />
-
-            {fetcher.data?.errors?.fieldErrors.name != null ? (
-              <Form.ErrorMessage id="name-error">
-                {fetcher.data.errors.fieldErrors.name}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
-
-          <Form.Field>
-            <Form.Label>
-              Espèce <RequiredStar />
-            </Form.Label>
-
-            <RadioInputList>
-              {SORTED_SPECIES.map((species, index) => (
-                <RadioInput
-                  ref={index === 0 ? speciesRef : null}
-                  key={species}
-                  icon={<Icon href={SPECIES_ICON[species]} />}
-                  label={SPECIES_TRANSLATION[species]}
-                  name={ActionFormData.keys.species}
-                  value={species}
-                  defaultChecked={defaultBreed?.species === species}
-                  aria-describedby="species-error"
+                <Input
+                  ref={nameRef}
+                  id={ActionFormData.keys.name}
+                  type="text"
+                  name={ActionFormData.keys.name}
+                  defaultValue={defaultBreed?.name}
+                  hasError={fetcher.data?.errors?.fieldErrors.name != null}
+                  aria-describedby="name-error"
                 />
-              ))}
-            </RadioInputList>
 
-            {fetcher.data?.errors?.fieldErrors.species != null ? (
-              <Form.ErrorMessage id="species-error">
-                {fetcher.data.errors.fieldErrors.species}
-              </Form.ErrorMessage>
-            ) : null}
-          </Form.Field>
-        </Form.Fields>
+                {fetcher.data?.errors?.fieldErrors.name != null ? (
+                  <Form.ErrorMessage id="name-error">
+                    {fetcher.data.errors.fieldErrors.name}
+                  </Form.ErrorMessage>
+                ) : null}
+              </Form.Field>
 
-        <Form.Actions>
+              <Form.Field role="radiogroup" aria-labelledby="species-label">
+                <Form.Label id="species-label">
+                  Espèce <RequiredStar />
+                </Form.Label>
+
+                <RadioInputList>
+                  {SORTED_SPECIES.map((species, index) => (
+                    <RadioInput
+                      ref={index === 0 ? speciesRef : null}
+                      key={species}
+                      icon={<Icon href={SPECIES_ICON[species]} />}
+                      label={SPECIES_TRANSLATION[species]}
+                      name={ActionFormData.keys.species}
+                      value={species}
+                      defaultChecked={defaultBreed?.species === species}
+                      aria-describedby="species-error"
+                    />
+                  ))}
+                </RadioInputList>
+
+                {fetcher.data?.errors?.fieldErrors.species != null ? (
+                  <Form.ErrorMessage id="species-error">
+                    {fetcher.data.errors.fieldErrors.species}
+                  </Form.ErrorMessage>
+                ) : null}
+              </Form.Field>
+
+              {animalCount > 0 ? (
+                <Form.HelperMessage>
+                  {animalCount > 1
+                    ? `Le changement s’applique aux ${animalCount} animaux de cette race.`
+                    : "Le changement s’applique à l’animal de cette race."}
+                </Form.HelperMessage>
+              ) : null}
+            </Form.Fields>
+          </Card.Content>
+        </Card>
+
+        <Form.Actions className="px-4 md:px-0">
           <Form.CancelAction fallbackTo={cancelFallbackTo} />
 
-          <Action type="submit">{isCreate ? "Créer" : "Enregistrer"}</Action>
+          <Action type="submit">
+            {isCreate ? "Créer" : "Enregistrer"}
+            <Action.Loader isLoading={fetcher.state !== "idle"} />
+          </Action>
         </Form.Actions>
       </fetcher.Form>
     </Form>

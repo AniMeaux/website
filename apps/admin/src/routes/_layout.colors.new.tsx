@@ -12,7 +12,6 @@ import { ActionFormData, ColorForm } from "#i/colors/form.js"
 import { ErrorPage } from "#i/core/data-display/error-page.js"
 import { db } from "#i/core/db.server.js"
 import { AlreadyExistError } from "#i/core/errors.server.js"
-import { Card } from "#i/core/layout/card.js"
 import { PageLayout } from "#i/core/layout/page.js"
 import { Routes, useBackIfPossible } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -83,19 +82,19 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
-      <PageLayout.Content className="flex flex-col items-center">
-        <Card className="w-full md:max-w-150">
-          <Card.Header>
-            <Card.Title>Nouvelle couleur</Card.Title>
-          </Card.Header>
+      <PageLayout.Header.Root className="flex flex-col gap-2">
+        <PageLayout.Header.BackLink to={Routes.colors.toString()}>
+          Couleurs
+        </PageLayout.Header.BackLink>
 
-          <Card.Content>
-            <ColorForm
-              cancelFallbackTo={Routes.colors.toString()}
-              fetcher={fetcher}
-            />
-          </Card.Content>
-        </Card>
+        <PageLayout.Header.Title>Nouvelle couleur</PageLayout.Header.Title>
+      </PageLayout.Header.Root>
+
+      <PageLayout.Content>
+        <ColorForm
+          cancelFallbackTo={Routes.colors.toString()}
+          fetcher={fetcher}
+        />
       </PageLayout.Content>
     </PageLayout.Root>
   )

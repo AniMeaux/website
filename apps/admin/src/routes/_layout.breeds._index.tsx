@@ -126,6 +126,17 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
+      <PageLayout.Header.Root className="grid grid-cols-fr-auto items-center gap-2">
+        <PageLayout.Header.Title>Races</PageLayout.Header.Title>
+
+        <Action asChild>
+          <BaseLink to={Routes.breeds.new.toString()}>
+            <Action.Icon href="icon-plus-solid" />
+            Créer
+          </BaseLink>
+        </Action>
+      </PageLayout.Header.Root>
+
       <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
         <SortAndFiltersAction hasSort totalCount={totalCount}>
           <BreedFilterForm />
@@ -133,19 +144,6 @@ export default function Route() {
 
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
-            <Card.Header>
-              <Card.Title>
-                {totalCount} {totalCount > 1 ? "races" : "race"}
-              </Card.Title>
-
-              <Action asChild>
-                <BaseLink to={Routes.breeds.new.toString()}>
-                  <Action.Icon href="icon-plus-solid" />
-                  Créer
-                </BaseLink>
-              </Action>
-            </Card.Header>
-
             <Card.Content hasListItems>
               {breeds.length > 0 ? (
                 <ul className="grid grid-cols-1">
@@ -222,7 +220,9 @@ export function BreedItem({
       <span className="text-body-emphasis">{breed.name}</span>
 
       <span className="text-caption-default text-texte-secondaire">
-        {breed._count.animals} {breed._count.animals > 1 ? "animaux" : "animal"}
+        {breed._count.animals === 0
+          ? "Aucun animal"
+          : `${breed._count.animals} ${breed._count.animals > 1 ? "animaux" : "animal"}`}
       </span>
 
       <MoreMenu variant="ghost" label={`Actions pour ${breed.name}`}>
@@ -234,8 +234,9 @@ export function BreedItem({
               <Dialog.Header>Supprimer {breed.name}</Dialog.Header>
 
               <Dialog.Message>
-                La race ne peut être supprimée tant que des animaux sont de
-                cette race.
+                {breed._count.animals > 1
+                  ? `${breed._count.animals} animaux sont de cette race. Choisissez-leur d’abord une autre race pour pouvoir la supprimer.`
+                  : "1 animal est de cette race. Choisissez-lui d’abord une autre race pour pouvoir la supprimer."}
               </Dialog.Message>
 
               <Dialog.Actions>

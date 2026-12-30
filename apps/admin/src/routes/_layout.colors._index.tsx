@@ -34,7 +34,7 @@ import { badRequest, notFound } from "#i/core/response.server.js"
 import { PageSearchParams } from "#i/core/search-params.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 
-const COLOR_COUNT_PER_PAGE = 20
+const COLOR_COUNT_PER_PAGE = 50
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -127,6 +127,17 @@ export default function Route() {
 
   return (
     <PageLayout.Root>
+      <PageLayout.Header.Root className="grid grid-cols-fr-auto items-center gap-2">
+        <PageLayout.Header.Title>Couleurs</PageLayout.Header.Title>
+
+        <Action asChild>
+          <BaseLink to={Routes.colors.new.toString()}>
+            <Action.Icon href="icon-plus-solid" />
+            Créer
+          </BaseLink>
+        </Action>
+      </PageLayout.Header.Root>
+
       <PageLayout.Content className="flex flex-col gap-3 md:flex-row md:gap-5">
         <SortAndFiltersAction hasSort totalCount={totalCount}>
           <ColorFilterForm />
@@ -134,19 +145,6 @@ export default function Route() {
 
         <section className="flex flex-col md:min-w-0 md:flex-2 md:shrink-2">
           <Card>
-            <Card.Header>
-              <Card.Title>
-                {totalCount} {totalCount > 1 ? "couleurs" : "couleur"}
-              </Card.Title>
-
-              <Action asChild>
-                <BaseLink to={Routes.colors.new.toString()}>
-                  <Action.Icon href="icon-plus-solid" />
-                  Créer
-                </BaseLink>
-              </Action>
-            </Card.Header>
-
             <Card.Content hasListItems>
               {colors.length > 0 ? (
                 <ul className="grid grid-cols-1">
@@ -215,14 +213,16 @@ export function ColorItem({
         className,
       )}
     >
-      <span className="flex size-6 items-center justify-center icon-5 text-texte-secondaire">
-        <ColorSwatch color={color} />
+      <span className="flex size-10 items-center justify-center icon-5 text-texte-secondaire">
+        <ColorSwatch color={color} size="md" />
       </span>
 
       <span className="text-body-emphasis">{color.name}</span>
 
       <span className="text-caption-default text-texte-secondaire">
-        {color._count.animals} {color._count.animals > 1 ? "animaux" : "animal"}
+        {color._count.animals === 0
+          ? "Aucun animal"
+          : `${color._count.animals} ${color._count.animals > 1 ? "animaux" : "animal"}`}
       </span>
 
       <MoreMenu variant="ghost" label={`Actions pour ${color.name}`}>
@@ -234,8 +234,9 @@ export function ColorItem({
               <Dialog.Header>Supprimer {color.name}</Dialog.Header>
 
               <Dialog.Message>
-                La couleur ne peut être supprimée tant que des animaux sont de
-                cette couleur.
+                {color._count.animals > 1
+                  ? `${color._count.animals} animaux sont de cette couleur. Choisissez-leur d’abord une autre couleur pour pouvoir la supprimer.`
+                  : "1 animal est de cette couleur. Choisissez-lui d’abord une autre couleur pour pouvoir la supprimer."}
               </Dialog.Message>
 
               <Dialog.Actions>

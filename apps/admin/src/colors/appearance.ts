@@ -24,6 +24,61 @@ export const SORTED_COLOR_PATTERNS = orderEnumBy(
   (pattern) => COLOR_PATTERN_TRANSLATION[pattern],
 )
 
+/** Illustrates each pattern with a common color, to help choosing it. */
+export const COLOR_PATTERN_EXAMPLE: Record<
+  ColorPattern,
+  Omit<ColorAppearance, "pattern">
+> = {
+  [ColorPattern.BICOLOR]: {
+    mainShade: ColorShade.FAWN,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.BRINDLE]: {
+    mainShade: ColorShade.FAWN,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.CHARCOAL]: {
+    mainShade: ColorShade.FAWN,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.COLORPOINT]: {
+    mainShade: ColorShade.CREAM,
+    markShade: ColorShade.CHOCOLATE,
+  },
+  [ColorPattern.MERLE]: {
+    mainShade: ColorShade.BLUE,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.SOLID]: {
+    mainShade: ColorShade.BROWN,
+    markShade: null,
+  },
+  [ColorPattern.TABBY]: {
+    mainShade: ColorShade.BROWN,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.TABBY_TRICOLOR]: {
+    mainShade: ColorShade.RED,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.TABBY_WITH_WHITE]: {
+    mainShade: ColorShade.BROWN,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.TORTOISESHELL]: {
+    mainShade: ColorShade.BLACK,
+    markShade: ColorShade.RED,
+  },
+  [ColorPattern.TRICOLOR]: {
+    mainShade: ColorShade.RED,
+    markShade: ColorShade.BLACK,
+  },
+  [ColorPattern.WITH_WHITE]: {
+    mainShade: ColorShade.BROWN,
+    markShade: ColorShade.WHITE,
+  },
+}
+
 export const COLOR_SHADE_TRANSLATION: Record<ColorShade, string> = {
   [ColorShade.BEIGE]: "Beige",
   [ColorShade.BLACK]: "Noir",
