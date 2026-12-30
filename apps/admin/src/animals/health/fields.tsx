@@ -64,6 +64,7 @@ export const HEALTH_SHAPE = {
   dietReason: zu.string().trim().optional(),
   dietStartDate: OptionalDateSchema,
   hasSpecificDiet: zu.enum(["YES", "NO"]).optional(),
+  isSterilizationDateUnknown: zu.checkbox(),
   isSterilized: zu.enum(["YES", "NO", "NOT_MANDATORY"], {
     required_error: "Veuillez choisir une option",
   }),
@@ -72,6 +73,7 @@ export const HEALTH_SHAPE = {
     .nativeEnum(ScreeningResult)
     .default(ScreeningResult.UNKNOWN),
   screeningFiv: zu.nativeEnum(ScreeningResult).default(ScreeningResult.UNKNOWN),
+  sterilizationDate: OptionalDateSchema,
   vaccination: zu.enum(["MANDATORY", "WONT_BE_DONE"]),
 }
 
@@ -80,7 +82,6 @@ export const ActionFormData = FormDataDelegate.create(
     ...HEALTH_SHAPE,
     diagnosisDate: OptionalDateSchema,
     diagnosisVeterinarian: OptionalTextSchema,
-    isSterilizationDateUnknown: zu.checkbox(),
     lastDewormingDate: OptionalDateSchema,
     lastDewormingProduct: OptionalTextSchema,
     lastFleaTreatmentDate: OptionalDateSchema,
@@ -88,7 +89,6 @@ export const ActionFormData = FormDataDelegate.create(
     lastVaccinationDate: OptionalDateSchema,
     screeningFelvDate: OptionalDateSchema,
     screeningFivDate: OptionalDateSchema,
-    sterilizationDate: OptionalDateSchema,
   }),
 )
 
@@ -128,6 +128,7 @@ export function getHealthFromFormData(data: DraftHealthData) {
   return {
     diagnosis: data.diagnosis,
     diet: getDietFromFormData(data),
+    isSterilizationDateUnknown: data.isSterilizationDateUnknown,
     isSterilizationMandatory:
       data.isSterilized !== HEALTH_SHAPE.isSterilized.Enum.NOT_MANDATORY,
     isSterilized: data.isSterilized === HEALTH_SHAPE.isSterilized.Enum.YES,
@@ -136,6 +137,7 @@ export function getHealthFromFormData(data: DraftHealthData) {
     nextVaccinationDate: data.nextVaccinationDate ?? null,
     screeningFelv: data.screeningFelv,
     screeningFiv: data.screeningFiv,
+    sterilizationDate: data.sterilizationDate ?? null,
   }
 }
 
@@ -143,7 +145,6 @@ export function getHealthDetailsFromFormData(data: HealthData) {
   return {
     diagnosisDate: data.diagnosisDate ?? null,
     diagnosisVeterinarian: data.diagnosisVeterinarian || null,
-    isSterilizationDateUnknown: data.isSterilizationDateUnknown,
     lastDewormingDate: data.lastDewormingDate ?? null,
     lastDewormingProduct: data.lastDewormingProduct || null,
     lastFleaTreatmentDate: data.lastFleaTreatmentDate ?? null,
@@ -151,7 +152,6 @@ export function getHealthDetailsFromFormData(data: HealthData) {
     lastVaccinationDate: data.lastVaccinationDate ?? null,
     screeningFelvDate: data.screeningFelvDate ?? null,
     screeningFivDate: data.screeningFivDate ?? null,
-    sterilizationDate: data.sterilizationDate ?? null,
   }
 }
 
@@ -164,6 +164,7 @@ export type DefaultHealth = SerializeFrom<
     AnimalDraft,
     | "diagnosis"
     | "gender"
+    | "isSterilizationDateUnknown"
     | "isSterilizationMandatory"
     | "isSterilized"
     | "isVaccinationMandatory"
@@ -171,13 +172,13 @@ export type DefaultHealth = SerializeFrom<
     | "screeningFelv"
     | "screeningFiv"
     | "species"
+    | "sterilizationDate"
   > &
     Partial<
       Pick<
         Animal,
         | "diagnosisDate"
         | "diagnosisVeterinarian"
-        | "isSterilizationDateUnknown"
         | "lastDewormingDate"
         | "lastDewormingProduct"
         | "lastFleaTreatmentDate"
@@ -185,7 +186,6 @@ export type DefaultHealth = SerializeFrom<
         | "lastVaccinationDate"
         | "screeningFelvDate"
         | "screeningFivDate"
-        | "sterilizationDate"
       >
     > & { diet?: null | DietData }
 >
@@ -195,7 +195,7 @@ export function HealthFields({
   defaultAnimal,
   errors,
 }: {
-  /** The details can only be set once the animal is created. */
+  /** The other details can only be set once the animal is created. */
   isCreate?: boolean
   defaultAnimal?: null | Partial<DefaultHealth>
   errors?: FormErrors
@@ -254,26 +254,25 @@ export function HealthFields({
         </RadioInputList>
       </Form.Field>
 
-      {!isCreate && sterilizedState === YES ? (
-        <div className="flex flex-col gap-2">
-          <DateField
-            isPast
-            isDisabled={isSterilizationDateUnknownState}
-            label="Date de stérilisation"
-            name="sterilizationDate"
-            defaultValue={defaultAnimal?.sterilizationDate}
-            errors={errors}
-          />
-
-          <CheckboxInput
-            label="Date non connue"
-            name={ActionFormData.keys.isSterilizationDateUnknown}
-            checked={isSterilizationDateUnknownState}
-            onChange={(event) =>
-              setIsSterilizationDateUnknownState(event.target.checked)
-            }
-          />
-        </div>
+      {sterilizedState === YES ? (
+        <DateField
+          isPast
+          isDisabled={isSterilizationDateUnknownState}
+          label="Date de stérilisation"
+          name="sterilizationDate"
+          defaultValue={defaultAnimal?.sterilizationDate}
+          errors={errors}
+          alternative={
+            <CheckboxInput
+              label="Date non connue"
+              name={ActionFormData.keys.isSterilizationDateUnknown}
+              checked={isSterilizationDateUnknownState}
+              onChange={(event) =>
+                setIsSterilizationDateUnknownState(event.target.checked)
+              }
+            />
+          }
+        />
       ) : null}
 
       <Separator />
@@ -653,6 +652,7 @@ type BaseFieldProps<TName extends keyof HealthData> = {
 }
 
 function DateField({
+  alternative,
   label,
   name,
   isDisabled = false,
@@ -662,6 +662,8 @@ function DateField({
   defaultValue,
   errors,
 }: BaseFieldProps<Extract<keyof HealthData, `${string}Date`>> & {
+  /** Displayed on the same line as the input. */
+  alternative?: React.ReactNode
   isDisabled?: boolean
   /** For something already done. */
   isPast?: boolean
@@ -675,22 +677,26 @@ function DateField({
         {label} {isRequired ? <RequiredStar /> : null}
       </Form.Label>
 
-      <Input
-        id={name}
-        type="date"
-        disabled={isDisabled}
-        name={name}
-        min={min}
-        max={isPast ? toIsoDateValue(new Date()) : undefined}
-        defaultValue={toIsoDateValue(defaultValue)}
-        hasError={error != null}
-        aria-describedby={`${name}-error`}
-        leftAdornment={
-          <Input.Adornment>
-            <Icon href="icon-calendar-days-solid" />
-          </Input.Adornment>
-        }
-      />
+      <div className="grid auto-cols-fr grid-flow-col gap-2 md:gap-5">
+        <Input
+          id={name}
+          type="date"
+          disabled={isDisabled}
+          name={name}
+          min={min}
+          max={isPast ? toIsoDateValue(new Date()) : undefined}
+          defaultValue={toIsoDateValue(defaultValue)}
+          hasError={error != null}
+          aria-describedby={`${name}-error`}
+          leftAdornment={
+            <Input.Adornment>
+              <Icon href="icon-calendar-days-solid" />
+            </Input.Adornment>
+          }
+        />
+
+        {alternative}
+      </div>
 
       {error != null ? (
         <Form.ErrorMessage id={`${name}-error`}>{error}</Form.ErrorMessage>

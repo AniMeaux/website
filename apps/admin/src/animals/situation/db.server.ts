@@ -12,7 +12,11 @@ import type {
   AnimalDraftHealthWithDiet,
   NullableDraftHealth,
 } from "#i/animals/health/db.server.js"
-import { normalizeVaccination } from "#i/animals/health/db.server.js"
+import {
+  normalizeSterilization,
+  normalizeVaccination,
+  validatePastDates,
+} from "#i/animals/health/db.server.js"
 import {
   createDietUpsert,
   validateDiet,
@@ -127,7 +131,9 @@ export class AnimalSituationDbDelegate {
       await this.validate(prisma, situation)
       validateDiet(diet)
       this.normalize(situation)
+      normalizeSterilization(health)
       normalizeVaccination(health)
+      validatePastDates(health)
 
       await prisma.animalDraft.update({
         where: { ownerId },

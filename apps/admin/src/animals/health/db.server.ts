@@ -17,12 +17,14 @@ import { prisma } from "#i/core/prisma.server.js"
 
 type DraftHealthKeys =
   | "diagnosis"
+  | "isSterilizationDateUnknown"
   | "isSterilizationMandatory"
   | "isSterilized"
   | "isVaccinationMandatory"
   | "nextVaccinationDate"
   | "screeningFelv"
   | "screeningFiv"
+  | "sterilizationDate"
 
 const PAST_DATE_KEYS = [
   "diagnosisDate",
@@ -40,7 +42,6 @@ type HealthKeys =
   | DraftHealthKeys
   | PastDateKey
   | "diagnosisVeterinarian"
-  | "isSterilizationDateUnknown"
   | "lastDewormingProduct"
   | "lastFleaTreatmentProduct"
 
@@ -146,15 +147,7 @@ export class AnimalHealthDbDelegate {
     newData: AnimalHealth,
     currentData: Pick<Animal, "nextVaccinationDate">,
   ) {
-    const endOfToday = DateTime.now().endOf("day").toJSDate()
-    const futureKeys = PAST_DATE_KEYS.filter((key) => {
-      const date = newData[key]
-      return date != null && date > endOfToday
-    })
-
-    if (futureKeys.length > 0) {
-      throw new FutureDateError(futureKeys)
-    }
+    validatePastDates(newData)
 
     // Once a vaccination date is set, we cannot stop vaccinating the animal.
     if (
@@ -168,15 +161,8 @@ export class AnimalHealthDbDelegate {
 
   /** Details only make sense with a matching answer. */
   private normalize(data: AnimalHealth, { species }: Pick<Animal, "species">) {
+    normalizeSterilization(data)
     normalizeVaccination(data)
-
-    if (!data.isSterilized) {
-      data.isSterilizationDateUnknown = false
-    }
-
-    if (!data.isSterilized || data.isSterilizationDateUnknown) {
-      data.sterilizationDate = null
-    }
 
     if (
       species !== Species.CAT ||
@@ -208,6 +194,33 @@ export class AnimalHealthDbDelegate {
     if (data.lastFleaTreatmentDate == null) {
       data.lastFleaTreatmentProduct = null
     }
+  }
+}
+
+export function validatePastDates(data: Partial<Pick<Animal, PastDateKey>>) {
+  const endOfToday = DateTime.now().endOf("day").toJSDate()
+  const futureKeys = PAST_DATE_KEYS.filter((key) => {
+    const date = data[key]
+    return date != null && date > endOfToday
+  })
+
+  if (futureKeys.length > 0) {
+    throw new FutureDateError(futureKeys)
+  }
+}
+
+export function normalizeSterilization(
+  data: Pick<
+    Animal,
+    "isSterilizationDateUnknown" | "isSterilized" | "sterilizationDate"
+  >,
+) {
+  if (!data.isSterilized) {
+    data.isSterilizationDateUnknown = false
+  }
+
+  if (!data.isSterilized || data.isSterilizationDateUnknown) {
+    data.sterilizationDate = null
   }
 }
 

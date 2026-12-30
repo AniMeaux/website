@@ -351,43 +351,45 @@ model AnimalDraft {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  adoptionDate             DateTime?
-  adoptionOption           AdoptionOption?
-  alias                    String?          @db.VarChar(255)
-  birthdate                DateTime?
-  breed                    Breed?           @relation(fields: [breedId], references: [id])
-  breedId                  String?
-  color                    Color?           @relation(fields: [colorId], references: [id])
-  colorId                  String?
-  comments                 String?
-  description              String?
-  diagnosis                Diagnosis?       @default(UNKNOWN)
-  diet                     AnimalDiet?
-  fosterFamily             FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
-  fosterFamilyId           String?
-  freeCity                 String?          @db.VarChar(255)
-  freeComment              String?
-  gender                   Gender?
-  iCadNumber               String?
-  isOkCats                 Boolean?
-  isOkChildren             Boolean?
-  isOkDogs                 Boolean?
-  isSterilizationMandatory Boolean?
-  isSterilized             Boolean?
-  isVaccinationMandatory   Boolean?
-  manager                  User?            @relation("Draft_managerToUser", fields: [managerId], references: [id])
-  managerId                String?
-  name                     String?          @db.VarChar(255)
-  nextVaccinationDate      DateTime?
-  owner                    User             @relation("Draft_ownerToUser", fields: [ownerId], references: [id], onDelete: Cascade)
-  ownerId                  String           @unique
-  pickUpDate               DateTime?
-  pickUpLocation           String?
-  pickUpReason             PickUpReason?
-  screeningFelv            ScreeningResult?
-  screeningFiv             ScreeningResult?
-  species                  Species?
-  status                   Status?
+  adoptionDate               DateTime?
+  adoptionOption             AdoptionOption?
+  alias                      String?          @db.VarChar(255)
+  birthdate                  DateTime?
+  breed                      Breed?           @relation(fields: [breedId], references: [id])
+  breedId                    String?
+  color                      Color?           @relation(fields: [colorId], references: [id])
+  colorId                    String?
+  comments                   String?
+  description                String?
+  diagnosis                  Diagnosis?       @default(UNKNOWN)
+  diet                       AnimalDiet?
+  fosterFamily               FosterFamily?    @relation(fields: [fosterFamilyId], references: [id])
+  fosterFamilyId             String?
+  freeCity                   String?          @db.VarChar(255)
+  freeComment                String?
+  gender                     Gender?
+  iCadNumber                 String?
+  isOkCats                   Boolean?
+  isOkChildren               Boolean?
+  isOkDogs                   Boolean?
+  isSterilizationDateUnknown Boolean          @default(false)
+  isSterilizationMandatory   Boolean?
+  isSterilized               Boolean?
+  isVaccinationMandatory     Boolean?
+  manager                    User?            @relation("Draft_managerToUser", fields: [managerId], references: [id])
+  managerId                  String?
+  name                       String?          @db.VarChar(255)
+  nextVaccinationDate        DateTime?
+  owner                      User             @relation("Draft_ownerToUser", fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId                    String           @unique
+  pickUpDate                 DateTime?
+  pickUpLocation             String?
+  pickUpReason               PickUpReason?
+  screeningFelv              ScreeningResult?
+  screeningFiv               ScreeningResult?
+  species                    Species?
+  status                     Status?
+  sterilizationDate          DateTime?
 }
 
 enum AnimalDietPrescriber {

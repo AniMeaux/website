@@ -10,6 +10,7 @@ import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
 import {
   AnimalHealthDbDelegate,
+  normalizeSterilization,
   normalizeVaccination,
 } from "#i/animals/health/db.server.js"
 import { LikedAnimalNameDbDelegate } from "#i/animals/liked-name.db.server.js"
@@ -65,6 +66,7 @@ export class AnimalDbDelegate {
       await this.profile.validate(prisma, draft)
       await this.situation.validate(prisma, draft)
       this.situation.normalize(draft)
+      normalizeSterilization(draft)
       normalizeVaccination(draft)
 
       const { ownerId, createdAt, updatedAt, ...data } = draft
