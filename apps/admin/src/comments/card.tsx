@@ -10,6 +10,7 @@ import {
   CommentUpdateFormData,
   formatCommentDate,
   getCommentTimeValue,
+  NOTE_LABEL,
 } from "#i/comments/form-data.js"
 import { Action } from "#i/core/actions.js"
 import { Comment } from "#i/core/data-display/comment.js"
@@ -83,21 +84,26 @@ function AddForm() {
 
 function CommentItem({ comment }: { comment: CommentData }) {
   const [isEditing, setIsEditing] = useState(false)
-  const date = formatCommentDate(comment.date)
+  const authorName = comment.authorName ?? NOTE_LABEL
+  const details = [
+    comment.date == null ? null : formatCommentDate(comment.date),
+    comment.isEdited ? "modifié" : null,
+  ].filter((detail) => detail != null)
 
   return (
     <Comment
-      author={{
-        name: comment.authorName,
-        date: comment.editedAt == null ? date : `${date} · modifié`,
-      }}
-      title={comment.isImported ? "Anciens commentaires" : undefined}
+      author={{ name: authorName, date: details.join(" · ") }}
+      icon={comment.authorName == null ? "icon-file-solid" : undefined}
       actions={
         comment.canEdit ? (
           <>
             <MoreMenu
               variant="ghost"
-              label={`Actions pour le commentaire de ${comment.authorName}`}
+              label={
+                comment.authorName == null
+                  ? "Actions pour l’ancienne note"
+                  : `Actions pour le commentaire de ${authorName}`
+              }
             >
               <MoreMenu.ActionItem
                 icon="icon-pen-solid"
@@ -156,7 +162,7 @@ function EditForm({
         <div className="grid grid-cols-2 gap-2">
           <Form.Field>
             <Form.Label htmlFor={`${id}-date`}>
-              Date {comment.isImported ? null : <RequiredStar />}
+              Date {comment.authorName == null ? null : <RequiredStar />}
             </Form.Label>
 
             <Input
@@ -190,7 +196,7 @@ function EditForm({
           </Form.ErrorMessage>
         ) : (
           <Form.HelperMessage id={`${id}-message`}>
-            {comment.isImported
+            {comment.authorName == null
               ? "Laissez vide si vous ne la connaissez pas"
               : "L’heure est facultative"}
           </Form.HelperMessage>

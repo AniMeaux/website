@@ -486,19 +486,14 @@ model Comment {
   fosterFamily   FosterFamily? @relation(fields: [fosterFamilyId], references: [id], onDelete: Cascade)
   fosterFamilyId String?       @db.VarChar(255)
 
-  /// Unset for comments signed by Pollen, or when the user has been deleted.
-  author     User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  authorId   String? @db.VarChar(255)
-  /// Always known, even when there is no user anymore.
-  authorName String  @db.VarChar(255)
+  /// Unset for the notes written before each comment had an author.
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  authorId String? @db.VarChar(255)
 
-  /// The displayed date, it can be edited. Unset when it's unknown.
-  date       DateTime?
-  /// When the text was last changed.
-  editedAt   DateTime?
-  /// Comes from the previous shared text.
-  isImported Boolean   @default(false)
-  text       String
+  /// When the information was given, which can be before it was written here. It
+  /// can be edited. Unset when it's unknown, only for notes without an author.
+  date DateTime?
+  text String
 
   @@index([animalId, date])
   @@index([fosterFamilyId, date])

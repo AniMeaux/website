@@ -6,10 +6,7 @@ CREATE TABLE "Comment" (
     "animalId" VARCHAR(255),
     "fosterFamilyId" VARCHAR(255),
     "authorId" VARCHAR(255),
-    "authorName" VARCHAR(255) NOT NULL,
     "date" TIMESTAMP(3),
-    "editedAt" TIMESTAMP(3),
-    "isImported" BOOLEAN NOT NULL DEFAULT false,
     "text" TEXT NOT NULL,
 
     CONSTRAINT "Comment_pkey" PRIMARY KEY ("id"),
@@ -33,7 +30,7 @@ ALTER TABLE "Comment" ADD CONSTRAINT "Comment_animalId_fkey" FOREIGN KEY ("anima
 ALTER TABLE "Comment" ADD CONSTRAINT "Comment_fosterFamilyId_fkey" FOREIGN KEY ("fosterFamilyId") REFERENCES "FosterFamily"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Comment" ADD CONSTRAINT "Comment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Comment" ADD CONSTRAINT "Comment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- The previous version of the app still runs while this migration is applied,
 -- and can be restored after a failed deployment. It writes the previous columns,
@@ -41,14 +38,12 @@ ALTER TABLE "Comment" ADD CONSTRAINT "Comment_authorId_fkey" FOREIGN KEY ("autho
 CREATE FUNCTION import_legacy_comments() RETURNS trigger AS $$
 BEGIN
   IF NEW."comments" ~ '\S' THEN
-    INSERT INTO "Comment" ("id", "updatedAt", "animalId", "fosterFamilyId", "authorName", "isImported", "text")
+    INSERT INTO "Comment" ("id", "updatedAt", "animalId", "fosterFamilyId", "text")
     VALUES (
       gen_random_uuid(),
       CURRENT_TIMESTAMP,
       CASE WHEN TG_TABLE_NAME = 'Animal' THEN NEW."id" END,
       CASE WHEN TG_TABLE_NAME = 'FosterFamily' THEN NEW."id" END,
-      'Pollen',
-      true,
       NEW."comments"
     );
   END IF;
@@ -78,14 +73,14 @@ FOR EACH ROW WHEN (NEW."comments" IS DISTINCT FROM OLD."comments")
 EXECUTE FUNCTION import_legacy_comments();
 
 -- Import the previous texts as is. We don't know who wrote them nor when, so
--- they are signed by Pollen, without a date. The previous columns are kept.
-INSERT INTO "Comment" ("id", "updatedAt", "animalId", "authorName", "isImported", "text")
-SELECT gen_random_uuid(), CURRENT_TIMESTAMP, "id", 'Pollen', true, "comments"
+-- they have no author nor date. The previous columns are kept.
+INSERT INTO "Comment" ("id", "updatedAt", "animalId", "text")
+SELECT gen_random_uuid(), CURRENT_TIMESTAMP, "id", "comments"
 FROM "Animal"
 WHERE "comments" ~ '\S';
 
-INSERT INTO "Comment" ("id", "updatedAt", "fosterFamilyId", "authorName", "isImported", "text")
-SELECT gen_random_uuid(), CURRENT_TIMESTAMP, "id", 'Pollen', true, "comments"
+INSERT INTO "Comment" ("id", "updatedAt", "fosterFamilyId", "text")
+SELECT gen_random_uuid(), CURRENT_TIMESTAMP, "id", "comments"
 FROM "FosterFamily"
 WHERE "comments" ~ '\S';
 

@@ -2,7 +2,7 @@
  * Split the imported comments into one comment per message.
  *
  * Messages are expected to start with "<initials> <day>/<month>/<year> :".
- * The text before the first message stays signed by Pollen, without a date.
+ * The text before the first message stays in a note without author nor date.
  *
  * By default nothing is changed, only a report is created. It can be done before
  * the `Comment` table exists, as it reads the previous columns:
@@ -30,6 +30,7 @@ import invariant from "tiny-invariant"
 
 const TIME_ZONE = "Europe/Paris"
 const MIN_YEAR = 2010
+const NOTE_LABEL = "Ancienne note"
 
 const HEADER = /^\s*([a-z]{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\s*:/i
 
@@ -282,7 +283,7 @@ async function writeReport(resources: Resource[]) {
         return [
           ...(result.context === ""
             ? []
-            : [row("Découpé", "Pollen", "Date inconnue", result.context)]),
+            : [row("Découpé", NOTE_LABEL, "", result.context)]),
           ...result.messages.map(({ authorName, date, text }) =>
             row(
               "Découpé",
@@ -300,15 +301,15 @@ async function writeReport(resources: Resource[]) {
         return [
           row(
             `À vérifier, laissé tel quel. ${result.reason}`,
-            "Pollen",
-            "Date inconnue",
+            NOTE_LABEL,
+            "",
             original,
           ),
         ]
       }
 
       case "UNCHANGED": {
-        return [row("Inchangé", "Pollen", "Date inconnue", original)]
+        return [row("Inchangé", NOTE_LABEL, "", original)]
       }
 
       default: {
@@ -343,35 +344,46 @@ async function apply(resources: Resource[]) {
           continue
         }
 
-        // Only comments nobody changed since the import, so the original text is
+        // Only notes nobody changed since the import, so the original text is
         // always available in the previous column. It also allows this script to
         // be used several times.
-        const importedWhere = { ...where, isImported: true, text: original }
+        const notes = await prisma.comment.findMany({
+          where: { ...where, authorId: null, text: original },
+        })
 
-        const { count } =
-          result.context === ""
-            ? await prisma.comment.deleteMany({ where: importedWhere })
-            : await prisma.comment.updateMany({
-                where: importedWhere,
-                data: { text: result.context },
-              })
-
-        if (count === 0) {
+        const [note] = notes
+        if (note == null) {
           ignoredCount++
           continue
         }
 
-        invariant(count === 1, "A text should only be imported once")
+        invariant(notes.length === 1, "A text should only be imported once")
+
+        if (result.context === "") {
+          await prisma.comment.delete({ where: { id: note.id } })
+        } else {
+          await prisma.comment.update({
+            where: { id: note.id },
+            // Nobody edited it, so keep `updatedAt`.
+            data: { text: result.context, updatedAt: note.updatedAt },
+          })
+        }
 
         const now = Date.now()
 
         await prisma.comment.createMany({
-          data: result.messages.map(({ header, ...message }, index) => ({
-            ...where,
-            ...message,
+          data: result.messages.map(({ authorId, date, text }, index) => {
             // Keep the order of the messages of the same day.
-            createdAt: new Date(now + index),
-          })),
+            const createdAt = new Date(now + index)
+            return {
+              ...where,
+              authorId,
+              createdAt,
+              date,
+              text,
+              updatedAt: createdAt,
+            }
+          }),
         })
 
         updatedCount++

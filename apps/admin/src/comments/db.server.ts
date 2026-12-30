@@ -22,12 +22,11 @@ export const COMMENTS_ARGS = {
   select: {
     author: { select: { displayName: true } },
     authorId: true,
-    authorName: true,
+    createdAt: true,
     date: true,
-    editedAt: true,
     id: true,
-    isImported: true,
     text: true,
+    updatedAt: true,
   },
 } satisfies Prisma.Animal$commentsArgs
 
@@ -46,11 +45,14 @@ export async function getComments(
     ...COMMENTS_ARGS,
   })
 
-  return comments.map(({ author, authorId, authorName, ...comment }) => ({
-    ...comment,
-    authorName: author?.displayName ?? authorName,
-    canEdit: canEditComment({ authorId }, currentUser),
-  }))
+  return comments.map(
+    ({ author, authorId, createdAt, updatedAt, ...comment }) => ({
+      ...comment,
+      authorName: author?.displayName ?? null,
+      canEdit: canEditComment({ authorId }, currentUser),
+      isEdited: updatedAt > createdAt,
+    }),
+  )
 }
 
 export async function createComment(
@@ -63,10 +65,9 @@ export async function createComment(
   const comment = await prisma.comment.create({
     data: {
       ...resource,
-      ...(await getAuthor(prisma, currentUser)),
-      date: new Date(),
-      text,
+      ...createCommentData(text, currentUser),
     },
+    select: COMMENTS_ARGS.select,
   })
 
   await createActivity(resource, null, comment, currentUser)
@@ -81,8 +82,8 @@ export async function updateComment(
   const { before, after } = await prisma.$transaction(async (prisma) => {
     const before = await findEditableComment(prisma, resource, id, currentUser)
 
-    // We only don't know when the imported comments were written.
-    if (date == null ? !before.isImported : !(date <= new Date())) {
+    // The date is only unknown for the notes without an author.
+    if (date == null ? before.authorId != null : !(date <= new Date())) {
       throw new InvalidCommentDateError()
     }
 
@@ -99,9 +100,11 @@ export async function updateComment(
       where: { id },
       data: {
         date: isSameDate ? undefined : date,
-        editedAt: text === before.text.trim() ? undefined : new Date(),
         text,
+        // A comment is displayed as edited only when its text has changed.
+        updatedAt: text === before.text.trim() ? before.updatedAt : new Date(),
       },
+      select: COMMENTS_ARGS.select,
     })
 
     return { before, after }
@@ -125,8 +128,7 @@ export async function deleteComment(
 }
 
 /** The comment written when creating an animal or a foster family. */
-export async function createFirstComment(
-  prisma: Prisma.TransactionClient,
+export function createFirstComment(
   text: null | string,
   currentUser: Pick<User, "id">,
 ) {
@@ -134,13 +136,7 @@ export async function createFirstComment(
     return undefined
   }
 
-  return {
-    create: {
-      ...(await getAuthor(prisma, currentUser)),
-      date: new Date(),
-      text,
-    },
-  }
+  return { create: createCommentData(text, currentUser) }
 }
 
 /** Activities only support dates at the root of the resource. */
@@ -150,7 +146,10 @@ export function serializeCommentsForActivity<
   return { ...resource, comments: comments.map(serializeForActivity) }
 }
 
-/** Only the author and admins can edit or delete a comment. */
+/**
+ * Only the author and admins can edit or delete a comment. Without an author, only
+ * admins can.
+ */
 function canEditComment(
   comment: Pick<Comment, "authorId">,
   currentUser: CurrentUser,
@@ -167,7 +166,10 @@ async function findEditableComment(
   id: Comment["id"],
   currentUser: CurrentUser,
 ) {
-  const comment = await prisma.comment.findFirst({ where: { ...resource, id } })
+  const comment = await prisma.comment.findFirst({
+    where: { ...resource, id },
+    select: COMMENTS_ARGS.select,
+  })
 
   if (comment == null) {
     throw new NotFoundError()
@@ -194,23 +196,24 @@ async function assertResourceExists({
   }
 }
 
-async function getAuthor(
-  prisma: Prisma.TransactionClient,
-  { id }: Pick<User, "id">,
-) {
-  const { displayName } = await prisma.user.findUniqueOrThrow({
-    where: { id },
-    select: { displayName: true },
-  })
+function createCommentData(text: string, currentUser: Pick<User, "id">) {
+  const now = new Date()
 
-  return { authorId: id, authorName: displayName }
+  return {
+    authorId: currentUser.id,
+    // Exactly the same dates, so it's not displayed as edited.
+    createdAt: now,
+    date: now,
+    text,
+    updatedAt: now,
+  }
 }
 
 /** Comments are part of the history of the resource. */
 async function createActivity(
   { animalId, fosterFamilyId }: CommentResource,
-  before: null | Comment,
-  after: null | Comment,
+  before: null | SelectedComment,
+  after: null | SelectedComment,
   currentUser: CurrentUser,
 ) {
   await Activity.create({
@@ -227,12 +230,10 @@ async function createActivity(
   })
 }
 
-function serializeForActivity(
-  comment: Pick<Comment, "authorId" | "authorName" | "date" | "id" | "text">,
-) {
+function serializeForActivity(comment: SelectedComment) {
   return {
     authorId: comment.authorId,
-    authorName: comment.authorName,
+    authorName: comment.author?.displayName ?? null,
     date: comment.date?.toISOString() ?? null,
     id: comment.id,
     text: comment.text,

@@ -39,11 +39,7 @@ export function parseCommentDate({
     : DateTime.fromISO(`${date}T${time || "00:00"}`).toJSDate()
 }
 
-export function formatCommentDate(isoDate: null | string) {
-  if (isoDate == null) {
-    return "Date inconnue"
-  }
-
+export function formatCommentDate(isoDate: string) {
   const date = DateTime.fromISO(isoDate)
 
   return date.toLocaleString(
@@ -63,6 +59,9 @@ export function getCommentTimeValue(isoDate: null | string) {
 function hasTime(date: DateTime) {
   return +date.startOf("minute") !== +date.startOf("day")
 }
+
+/** Displayed instead of the author, when there is none. */
+export const NOTE_LABEL = "Ancienne note"
 
 export type CommentErrors = {
   [key in keyof typeof CommentUpdateFormData.keys]?: string[]

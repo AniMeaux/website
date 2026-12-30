@@ -882,7 +882,7 @@ async function seedComments() {
   const [animals, fosterFamilies, users] = await Promise.all([
     prisma.animal.findMany({ select: { id: true } }),
     prisma.fosterFamily.findMany({ select: { id: true } }),
-    prisma.user.findMany({ select: { id: true, displayName: true } }),
+    prisma.user.findMany({ select: { id: true } }),
   ])
 
   await prisma.comment.createMany({
@@ -898,9 +898,7 @@ async function seedComments() {
         return {
           ...resource,
           authorId: author?.id,
-          authorName: author?.displayName ?? "Pollen",
           date: author == null ? null : faker.date.past(),
-          isImported: author == null,
           text: faker.lorem.lines(),
         }
       }),

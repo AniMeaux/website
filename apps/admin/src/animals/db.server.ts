@@ -89,7 +89,7 @@ export class AnimalDbDelegate {
         data: {
           ...data,
           ...pictures,
-          comments: await createFirstComment(prisma, comments, currentUser),
+          comments: createFirstComment(comments, currentUser),
           diet: diet == null ? undefined : { create: diet },
         },
         include: ANIMAL_ACTIVITY_INCLUDE,

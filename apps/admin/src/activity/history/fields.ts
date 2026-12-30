@@ -2,7 +2,6 @@ import type {
   Animal,
   AnimalDiet,
   AnimalWeighing,
-  Comment,
   FosterFamily,
   FosterFamilyAnimal,
 } from "@animeaux/prisma"
@@ -25,7 +24,7 @@ import {
 import { STATUS_TRANSLATION } from "#i/animals/status.js"
 import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
-import { formatCommentDate } from "#i/comments/form-data.js"
+import { formatCommentDate, NOTE_LABEL } from "#i/comments/form-data.js"
 import { formatAbsence } from "#i/foster-families/absences/absence.js"
 import {
   AGE_TO_HOST_TRANSLATION,
@@ -667,12 +666,20 @@ function formatComment(value: unknown) {
     return null
   }
 
-  const { authorName, date, text } = value as Pick<
-    Comment,
-    "authorName" | "text"
-  > & { date: null | string }
+  const { authorName, date, text } = value as {
+    authorName: null | string
+    date: null | string
+    text: string
+  }
 
-  return `${authorName}, ${formatCommentDate(date).toLowerCase()}\n${text}`
+  const header = [
+    authorName ?? NOTE_LABEL,
+    date == null ? null : formatCommentDate(date),
+  ]
+    .filter((detail) => detail != null)
+    .join(", ")
+
+  return `${header}\n${text}`
 }
 
 function formatDetail(

@@ -419,11 +419,7 @@ export class FosterFamilyDbDelegate {
       const fosterFamily = await prisma.fosterFamily.create({
         data: {
           ...data,
-          comments: await createFirstComment(
-            prisma,
-            data.comments,
-            currentUser,
-          ),
+          comments: createFirstComment(data.comments, currentUser),
           familyAnimals: { create: data.familyAnimals },
         },
         include: { ...INCLUDE_FAMILY_ANIMALS, comments: COMMENTS_ARGS },
