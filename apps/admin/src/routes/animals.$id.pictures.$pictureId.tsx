@@ -3,8 +3,8 @@ import { UserGroup } from "@animeaux/prisma"
 import { zu } from "@animeaux/zod-utils"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
 import { json } from "@remix-run/node"
-import { useLoaderData } from "@remix-run/react"
-import { useEffect, useRef } from "react"
+import { useLoaderData, useLocation } from "@remix-run/react"
+import { useCallback, useEffect, useRef } from "react"
 
 import { getAllAnimalPictures } from "#i/animals/pictures/all-pictures.js"
 import { MainPictureChip } from "#i/animals/pictures/main-picture-chip.js"
@@ -16,6 +16,7 @@ import { DynamicImage } from "#i/core/data-display/image.js"
 import { db } from "#i/core/db.server.js"
 import type { RouteHandle } from "#i/core/handles.js"
 import { assertIsDefined } from "#i/core/is-defined.server.js"
+import { useLocationState } from "#i/core/location-state.js"
 import { useCurrentUserForMonitoring } from "#i/core/monitoring.js"
 import { Routes, useNavigate } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
@@ -104,7 +105,9 @@ export default function Route() {
       : Routes.animals.id(animal.id).pictures.pictureId(pictureId).toString()
   }
 
-  useArrowKeys({ previousPath, nextPath })
+  const close = useClose(Routes.animals.id(animal.id).toString())
+
+  useKeyboard({ previousPath, nextPath, close })
   const swipeProps = useSwipe({ previousPath, nextPath })
 
   const visibleThumbnailRef = useRef<HTMLAnchorElement>(null)
@@ -127,18 +130,30 @@ export default function Route() {
           {visiblePictureIndex === 0 ? <MainPictureChip /> : null}
         </div>
 
-        <DownloadPictureLink
-          pictureId={visiblePictureId}
-          fileName={`${getAnimalDisplayName(animal)} (${
-            visiblePictureIndex + 1
-          })`}
-          asChild
-        >
-          <Action variant="text">
-            <Action.Icon href="icon-download-solid" />
-            Télécharger
+        <div className="flex items-center gap-2 md:gap-5">
+          <DownloadPictureLink
+            pictureId={visiblePictureId}
+            fileName={`${getAnimalDisplayName(animal)} (${
+              visiblePictureIndex + 1
+            })`}
+            asChild
+          >
+            <Action variant="text">
+              <Action.Icon href="icon-download-solid" />
+              Télécharger
+            </Action>
+          </DownloadPictureLink>
+
+          <Action
+            isIconOnly
+            variant="soft"
+            title="Fermer"
+            aria-label="Fermer"
+            onClick={close}
+          >
+            <Action.Icon href="icon-x-mark-solid" />
           </Action>
-        </DownloadPictureLink>
+        </div>
       </header>
 
       <div
@@ -252,13 +267,45 @@ type SiblingPaths = {
   nextPath: null | string
 }
 
-function useArrowKeys({ previousPath, nextPath }: SiblingPaths) {
+function useClose(animalPath: string) {
+  const { fromApp } = useLocationState()
+  const navigate = useNavigate()
+  const { key: locationKey } = useLocation()
+  const closedLocationKeyRef = useRef<null | string>(null)
+
+  return useCallback(() => {
+    // Going back twice would also leave the page of the animal.
+    if (closedLocationKeyRef.current === locationKey) {
+      return
+    }
+
+    closedLocationKeyRef.current = locationKey
+
+    if (fromApp) {
+      navigate(-1)
+    } else {
+      navigate(animalPath, { replace: true })
+    }
+  }, [animalPath, fromApp, locationKey, navigate])
+}
+
+function useKeyboard({
+  previousPath,
+  nextPath,
+  close,
+}: SiblingPaths & { close: () => void }) {
   const navigate = useNavigate()
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       // Preserve native shortcuts, like `Alt + ArrowLeft` to go back.
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault()
+        close()
         return
       }
 
@@ -277,7 +324,7 @@ function useArrowKeys({ previousPath, nextPath }: SiblingPaths) {
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [navigate, nextPath, previousPath])
+  }, [close, navigate, nextPath, previousPath])
 }
 
 const MIN_SWIPE_DISTANCE_PX = 50
