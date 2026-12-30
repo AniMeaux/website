@@ -1,16 +1,18 @@
 import { cn } from "@animeaux/core"
 
-import { Chip } from "#i/core/data-display/chip.js"
+import { Icon } from "#i/generated/icon.js"
 
 export function MainPictureChip({ className }: { className?: string }) {
   return (
-    <Chip
-      variant="primary"
-      color="yellow"
+    <span
       title="Photo principale"
-      className={cn("pointer-events-none", className)}
+      className={cn(
+        "flex size-6 items-center justify-center rounded-full bg-charte-marine icon-3.5 text-charte-jaune",
+        className,
+      )}
     >
-      Principale
-    </Chip>
+      <Icon href="icon-star-solid" />
+      <span className="sr-only">Photo principale</span>
+    </span>
   )
 }
