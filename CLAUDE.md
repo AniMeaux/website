@@ -14,7 +14,20 @@ Agents must always include a `body`.
 
 ## Pull requests
 
-When asked to open, prepare, or draft a pull request, use `/open-pr`.
+When asked to open, prepare, or When asked to open, prepare, or draft a pull
+request, use `/open-pr`.
+
+Once the checks of a pull request pass, ask the user for their approval to merge
+it, instead of leaving it blocked and waiting for them to do it:
+
+- Never merge without an explicit approval. It is only valid for the pull
+  request it was given for: ask again for the next one, releases included.
+- In the question, state what the merge deploys (`dev` for the dev version,
+  `main` for production), any database migration, and what was not tested.
+- If the review required by GitHub is missing, say so and ask whether to merge
+  without it, using the administrator rights of the user.
+- Do not ask while checks are running or failing.
+- Use a merge commit.
 
 ## Workspace structure
 

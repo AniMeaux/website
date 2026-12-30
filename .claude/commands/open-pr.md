@@ -27,4 +27,5 @@ Workflow:
 10. Verify `gh` is installed and authenticated.
 11. Open the pull request using `gh pr create` with explicit title and body,
     always with `--base dev`. Use `--draft` only when mode is `draft`.
-12. Return only the created pull request URL.
+12. Return the created pull request URL. Once its checks pass, ask for the
+    approval to merge it, as described in `CLAUDE.md`.
