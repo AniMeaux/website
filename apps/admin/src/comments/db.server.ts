@@ -18,15 +18,17 @@ type CurrentUser = Pick<User, "groups" | "id">
 
 /** Most recent first, those without a date are the oldest ones. */
 export const COMMENTS_ARGS = {
-  orderBy: [{ date: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+  orderBy: [
+    { effectiveDate: { sort: "desc", nulls: "last" } },
+    { createdAt: "desc" },
+  ],
   select: {
     author: { select: { displayName: true } },
     authorId: true,
-    createdAt: true,
-    date: true,
+    effectiveDate: true,
     id: true,
     text: true,
-    updatedAt: true,
+    textUpdatedAt: true,
   },
 } satisfies Prisma.Animal$commentsArgs
 
@@ -45,14 +47,12 @@ export async function getComments(
     ...COMMENTS_ARGS,
   })
 
-  return comments.map(
-    ({ author, authorId, createdAt, updatedAt, ...comment }) => ({
-      ...comment,
-      authorName: author?.displayName ?? null,
-      canEdit: canEditComment({ authorId }, currentUser),
-      isEdited: updatedAt > createdAt,
-    }),
-  )
+  return comments.map(({ author, authorId, textUpdatedAt, ...comment }) => ({
+    ...comment,
+    authorName: author?.displayName ?? null,
+    canEdit: canEditComment({ authorId }, currentUser),
+    isEdited: textUpdatedAt != null,
+  }))
 }
 
 export async function createComment(
@@ -76,33 +76,36 @@ export async function createComment(
 export async function updateComment(
   resource: CommentResource,
   id: Comment["id"],
-  { date, text }: Pick<Comment, "date" | "text">,
+  { effectiveDate, text }: Pick<Comment, "effectiveDate" | "text">,
   currentUser: CurrentUser,
 ) {
   const { before, after } = await prisma.$transaction(async (prisma) => {
     const before = await findEditableComment(prisma, resource, id, currentUser)
 
     // The date is only unknown for the notes without an author.
-    if (date == null ? before.authorId != null : !(date <= new Date())) {
+    if (
+      effectiveDate == null
+        ? before.authorId != null
+        : !(effectiveDate <= new Date())
+    ) {
       throw new InvalidCommentDateError()
     }
 
     // The form ignores seconds, they are not a change.
     const isSameDate =
-      date != null &&
-      before.date != null &&
-      DateTime.fromJSDate(before.date).hasSame(
-        DateTime.fromJSDate(date),
+      effectiveDate != null &&
+      before.effectiveDate != null &&
+      DateTime.fromJSDate(before.effectiveDate).hasSame(
+        DateTime.fromJSDate(effectiveDate),
         "minute",
       )
 
     const after = await prisma.comment.update({
       where: { id },
       data: {
-        date: isSameDate ? undefined : date,
+        effectiveDate: isSameDate ? undefined : effectiveDate,
         text,
-        // A comment is displayed as edited only when its text has changed.
-        updatedAt: text === before.text.trim() ? before.updatedAt : new Date(),
+        textUpdatedAt: text === before.text.trim() ? undefined : new Date(),
       },
       select: COMMENTS_ARGS.select,
     })
@@ -197,16 +200,7 @@ async function assertResourceExists({
 }
 
 function createCommentData(text: string, currentUser: Pick<User, "id">) {
-  const now = new Date()
-
-  return {
-    authorId: currentUser.id,
-    // Exactly the same dates, so it's not displayed as edited.
-    createdAt: now,
-    date: now,
-    text,
-    updatedAt: now,
-  }
+  return { authorId: currentUser.id, effectiveDate: new Date(), text }
 }
 
 /** Comments are part of the history of the resource. */
@@ -234,7 +228,7 @@ function serializeForActivity(comment: SelectedComment) {
   return {
     authorId: comment.authorId,
     authorName: comment.author?.displayName ?? null,
-    date: comment.date?.toISOString() ?? null,
+    effectiveDate: comment.effectiveDate?.toISOString() ?? null,
     id: comment.id,
     text: comment.text,
   }

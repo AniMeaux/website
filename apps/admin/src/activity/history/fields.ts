@@ -666,15 +666,15 @@ function formatComment(value: unknown) {
     return null
   }
 
-  const { authorName, date, text } = value as {
+  const { authorName, effectiveDate, text } = value as {
     authorName: null | string
-    date: null | string
+    effectiveDate: null | string
     text: string
   }
 
   const header = [
     authorName ?? NOTE_LABEL,
-    date == null ? null : formatCommentDate(date),
+    effectiveDate == null ? null : formatCommentDate(effectiveDate),
   ]
     .filter((detail) => detail != null)
     .join(", ")

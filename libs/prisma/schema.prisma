@@ -492,11 +492,14 @@ model Comment {
 
   /// When the information was given, which can be before it was written here. It
   /// can be edited. Unset when it's unknown, only for notes without an author.
-  date DateTime?
-  text String
+  effectiveDate DateTime?
 
-  @@index([animalId, date])
-  @@index([fosterFamilyId, date])
+  text          String
+  /// Set only when the text is changed, unlike `updatedAt`.
+  textUpdatedAt DateTime?
+
+  @@index([animalId, effectiveDate])
+  @@index([fosterFamilyId, effectiveDate])
   @@index([authorId])
 }
 

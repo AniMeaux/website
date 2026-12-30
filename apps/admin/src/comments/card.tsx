@@ -86,7 +86,9 @@ function CommentItem({ comment }: { comment: CommentData }) {
   const [isEditing, setIsEditing] = useState(false)
   const authorName = comment.authorName ?? NOTE_LABEL
   const details = [
-    comment.date == null ? null : formatCommentDate(comment.date),
+    comment.effectiveDate == null
+      ? null
+      : formatCommentDate(comment.effectiveDate),
     comment.isEdited ? "modifié" : null,
   ].filter((detail) => detail != null)
 
@@ -170,7 +172,7 @@ function EditForm({
               type="date"
               name={CommentUpdateFormData.keys.date}
               max={toIsoDateValue(DateTime.now().toJSDate())}
-              defaultValue={toIsoDateValue(comment.date)}
+              defaultValue={toIsoDateValue(comment.effectiveDate)}
               hasError={dateError != null}
               aria-describedby={`${id}-message`}
             />
@@ -183,7 +185,7 @@ function EditForm({
               id={`${id}-time`}
               type="time"
               name={CommentUpdateFormData.keys.time}
-              defaultValue={getCommentTimeValue(comment.date)}
+              defaultValue={getCommentTimeValue(comment.effectiveDate)}
               hasError={dateError != null}
               aria-describedby={`${id}-message`}
             />

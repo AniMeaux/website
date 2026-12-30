@@ -364,26 +364,22 @@ async function apply(resources: Resource[]) {
         } else {
           await prisma.comment.update({
             where: { id: note.id },
-            // Nobody edited it, so keep `updatedAt`.
-            data: { text: result.context, updatedAt: note.updatedAt },
+            // Nobody edited it, so don't set `textUpdatedAt`.
+            data: { text: result.context },
           })
         }
 
         const now = Date.now()
 
         await prisma.comment.createMany({
-          data: result.messages.map(({ authorId, date, text }, index) => {
+          data: result.messages.map(({ authorId, date, text }, index) => ({
+            ...where,
+            authorId,
             // Keep the order of the messages of the same day.
-            const createdAt = new Date(now + index)
-            return {
-              ...where,
-              authorId,
-              createdAt,
-              date,
-              text,
-              updatedAt: createdAt,
-            }
-          }),
+            createdAt: new Date(now + index),
+            effectiveDate: date,
+            text,
+          })),
         })
 
         updatedCount++

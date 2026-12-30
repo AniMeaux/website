@@ -61,7 +61,7 @@ export async function handleCommentAction(
     await updateComment(
       resource,
       commentId,
-      { date: parseCommentDate(date), text },
+      { effectiveDate: parseCommentDate(date), text },
       currentUser,
     )
     return {}

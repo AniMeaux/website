@@ -898,7 +898,7 @@ async function seedComments() {
         return {
           ...resource,
           authorId: author?.id,
-          date: author == null ? null : faker.date.past(),
+          effectiveDate: author == null ? null : faker.date.past(),
           text: faker.lorem.lines(),
         }
       }),

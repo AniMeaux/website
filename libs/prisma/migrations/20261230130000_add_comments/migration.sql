@@ -6,8 +6,9 @@ CREATE TABLE "Comment" (
     "animalId" VARCHAR(255),
     "fosterFamilyId" VARCHAR(255),
     "authorId" VARCHAR(255),
-    "date" TIMESTAMP(3),
+    "effectiveDate" TIMESTAMP(3),
     "text" TEXT NOT NULL,
+    "textUpdatedAt" TIMESTAMP(3),
 
     CONSTRAINT "Comment_pkey" PRIMARY KEY ("id"),
     -- A comment is about a single resource. Prisma can't describe it.
@@ -15,10 +16,10 @@ CREATE TABLE "Comment" (
 );
 
 -- CreateIndex
-CREATE INDEX "Comment_animalId_date_idx" ON "Comment"("animalId", "date");
+CREATE INDEX "Comment_animalId_effectiveDate_idx" ON "Comment"("animalId", "effectiveDate");
 
 -- CreateIndex
-CREATE INDEX "Comment_fosterFamilyId_date_idx" ON "Comment"("fosterFamilyId", "date");
+CREATE INDEX "Comment_fosterFamilyId_effectiveDate_idx" ON "Comment"("fosterFamilyId", "effectiveDate");
 
 -- CreateIndex
 CREATE INDEX "Comment_authorId_idx" ON "Comment"("authorId");
