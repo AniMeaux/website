@@ -14,8 +14,7 @@ Agents must always include a `body`.
 
 ## Pull requests
 
-When asked to open, prepare, or When asked to open, prepare, or draft a pull
-request, use `/open-pr`.
+When asked to open, prepare, or draft a pull request, use `/open-pr`.
 
 Once the checks of a pull request pass, ask the user for their approval to merge
 it, instead of leaving it blocked and waiting for them to do it:
