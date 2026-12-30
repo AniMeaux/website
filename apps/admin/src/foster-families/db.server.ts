@@ -26,6 +26,11 @@ import { Activity } from "#i/activity/db.server.js"
 import { ActivityResource } from "#i/activity/resource.js"
 import { SORTED_SPECIES } from "#i/animals/species.js"
 import {
+  COMMENTS_ARGS,
+  createFirstComment,
+  serializeCommentsForActivity,
+} from "#i/comments/db.server.js"
+import {
   EmailAlreadyUsedError,
   NotFoundError,
   PrismaErrorCodes,
@@ -163,7 +168,7 @@ export class FosterFamilyDbDelegate {
     try {
       const fosterFamily = await prisma.fosterFamily.delete({
         where: { id: fosterFamilyId },
-        include: INCLUDE_FAMILY_ANIMALS,
+        include: { ...INCLUDE_FAMILY_ANIMALS, comments: COMMENTS_ARGS },
       })
 
       await Activity.create({
@@ -171,7 +176,7 @@ export class FosterFamilyDbDelegate {
         action: ActivityAction.Enum.DELETE,
         resource: ActivityResource.Enum.FOSTER_FAMILY,
         resourceId: fosterFamilyId,
-        before: fosterFamily,
+        before: serializeCommentsForActivity(fosterFamily),
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -412,8 +417,16 @@ export class FosterFamilyDbDelegate {
 
     try {
       const fosterFamily = await prisma.fosterFamily.create({
-        data: { ...data, familyAnimals: { create: data.familyAnimals } },
-        include: INCLUDE_FAMILY_ANIMALS,
+        data: {
+          ...data,
+          comments: await createFirstComment(
+            prisma,
+            data.comments,
+            currentUser,
+          ),
+          familyAnimals: { create: data.familyAnimals },
+        },
+        include: { ...INCLUDE_FAMILY_ANIMALS, comments: COMMENTS_ARGS },
       })
 
       await Activity.create({
@@ -421,7 +434,7 @@ export class FosterFamilyDbDelegate {
         action: ActivityAction.Enum.CREATE,
         resource: ActivityResource.Enum.FOSTER_FAMILY,
         resourceId: fosterFamily.id,
-        after: fosterFamily,
+        after: serializeCommentsForActivity(fosterFamily),
       })
 
       return fosterFamily.id
@@ -759,7 +772,6 @@ type DataUpdate = Partial<HouseholdData> & {
   availability?: FosterFamilyAvailability
   availabilityExpirationDate?: Date | null
   city?: string
-  comments?: string | null
   displayName?: string
   email?: string
   emergencies?: boolean

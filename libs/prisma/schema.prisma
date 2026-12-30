@@ -30,6 +30,7 @@ model User {
   activities          Activity[]
   preVisitedFamilies  FosterFamily[]
   likedAnimalNames    LikedAnimalName[]
+  comments            Comment[]
 }
 
 model Password {
@@ -92,7 +93,10 @@ model FosterFamily {
   availability               FosterFamilyAvailability  @default(UNKNOWN)
   availabilityExpirationDate DateTime?
   exclusivityReason          String?
-  comments                   String?
+  comments                   Comment[]
+  /// The previous shared text, kept as a backup. It was imported in `Comment`
+  /// and must not be written anymore.
+  legacyComments             String?                   @map("comments")
   displayName                String                    @db.VarChar(255)
   email                      String                    @unique @db.VarChar(255)
   gendersToHost              Gender[]                  @default([])
@@ -319,7 +323,10 @@ model Animal {
   breedId                    String?
   color                      Color?           @relation(fields: [colorId], references: [id], onDelete: Restrict)
   colorId                    String?
-  comments                   String?
+  comments                   Comment[]
+  /// The previous shared text, kept as a backup. It was imported in `Comment`
+  /// and must not be written anymore.
+  legacyComments             String?          @map("comments")
   description                String?
   diagnosis                  Diagnosis        @default(UNKNOWN)
   diagnosisDate              DateTime?
@@ -466,6 +473,36 @@ model AnimalWeighing {
   weightInGrams Int
 
   @@index([animalId, date])
+}
+
+/// A private comment about either an animal or a foster family.
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  animal         Animal?       @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animalId       String?       @db.VarChar(255)
+  fosterFamily   FosterFamily? @relation(fields: [fosterFamilyId], references: [id], onDelete: Cascade)
+  fosterFamilyId String?       @db.VarChar(255)
+
+  /// Unset for comments signed by Pollen, or when the user has been deleted.
+  author     User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId   String? @db.VarChar(255)
+  /// Always known, even when there is no user anymore.
+  authorName String  @db.VarChar(255)
+
+  /// The displayed date, it can be edited. Unset when it's unknown.
+  date       DateTime?
+  /// When the text was last changed.
+  editedAt   DateTime?
+  /// Comes from the previous shared text.
+  isImported Boolean   @default(false)
+  text       String
+
+  @@index([animalId, date])
+  @@index([fosterFamilyId, date])
+  @@index([authorId])
 }
 
 /// Names liked by admins, suggested by the name generator of the website.

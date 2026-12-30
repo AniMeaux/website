@@ -49,6 +49,11 @@ async function copyTables() {
 
   // This needs to be done in sequence.
   for (const tableName of tablesName) {
+    if (tableName === "Comment") {
+      // Triggers import the previous comments of animals and foster families.
+      await destinationClient.query(`TRUNCATE TABLE "Comment"`)
+    }
+
     await new Promise((resolve, reject) => {
       const sourceStream = sourceClient.query(
         to(`COPY "${tableName}" TO STDOUT CSV HEADER`),

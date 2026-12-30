@@ -10,7 +10,6 @@ import {
 import { zu } from "@animeaux/zod-utils"
 import type { SerializeFrom } from "@remix-run/node"
 import type { FetcherWithComponents } from "@remix-run/react"
-import { useLocation } from "@remix-run/react"
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -54,7 +53,6 @@ export const ActionFormData = FormDataDelegate.create(
         .optional(),
     ),
     adoptionOption: zu.nativeEnum(AdoptionOption).optional(),
-    comments: zu.string().trim(),
     fosterFamilyId: zu.string().uuid().optional(),
     freeCity: zu.string().trim().optional(),
     freeComment: zu.string().trim().optional(),
@@ -74,9 +72,15 @@ export const ActionFormData = FormDataDelegate.create(
   }),
 )
 
-/** The health is only asked with the situation when creating an animal. */
+/**
+ * The health is only asked with the situation when creating an animal. Comments
+ * are then added from the page of the animal.
+ */
 export const CreateActionFormData = FormDataDelegate.create(
-  ActionFormData.schema.extend(HEALTH_SHAPE),
+  ActionFormData.schema.extend({
+    ...HEALTH_SHAPE,
+    comments: zu.string().trim(),
+  }),
 )
 
 type FormErrors = zu.inferFlattenedErrors<typeof CreateActionFormData.schema>
@@ -88,7 +92,6 @@ type DefaultAnimal =
         AnimalDraft,
         | "adoptionDate"
         | "adoptionOption"
-        | "comments"
         | "freeCity"
         | "freeComment"
         | "pickUpDate"
@@ -101,7 +104,8 @@ type DefaultAnimal =
         manager?: null | Pick<User, "id" | "displayName">
       }
     > &
-      Partial<DefaultHealth>)
+      Partial<DefaultHealth> &
+      Partial<Pick<AnimalDraft, "comments">>)
 
 export function AnimalSituationForm({
   isCreate = false,
@@ -129,7 +133,6 @@ export function AnimalSituationForm({
 
   const adoptionDateRef = useRef<HTMLInputElement>(null)
   const adoptionOptionRef = useRef<HTMLInputElement>(null)
-  const commentsRef = useRef<HTMLTextAreaElement>(null)
   const fosterFamilyRef = useRef<HTMLButtonElement>(null)
   const managerRef = useRef<HTMLButtonElement>(null)
   const pickUpDateRef = useRef<HTMLInputElement>(null)
@@ -155,13 +158,6 @@ export function AnimalSituationForm({
       }
     }
   }, [fetcher.data?.errors])
-
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (hash === `#${ActionFormData.keys.comments}`) {
-      commentsRef.current?.focus()
-    }
-  }, [hash])
 
   return (
     <Form asChild hasHeader>
@@ -437,24 +433,23 @@ export function AnimalSituationForm({
                 defaultAnimal={defaultAnimal}
                 errors={fetcher.data?.errors}
               />
+
+              <Separator />
+
+              <Form.Field>
+                <Form.Label htmlFor={CreateActionFormData.keys.comments}>
+                  Commentaire privé
+                </Form.Label>
+
+                <Textarea
+                  id={CreateActionFormData.keys.comments}
+                  name={CreateActionFormData.keys.comments}
+                  defaultValue={defaultAnimal?.comments ?? undefined}
+                  rows={5}
+                />
+              </Form.Field>
             </>
           ) : null}
-
-          <Separator />
-
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.comments}>
-              Commentaires privés
-            </Form.Label>
-
-            <Textarea
-              ref={commentsRef}
-              id={ActionFormData.keys.comments}
-              name={ActionFormData.keys.comments}
-              defaultValue={defaultAnimal?.comments ?? undefined}
-              rows={5}
-            />
-          </Form.Field>
         </Form.Fields>
 
         <Form.Actions>
