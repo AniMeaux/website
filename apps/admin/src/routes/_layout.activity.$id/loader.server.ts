@@ -6,6 +6,8 @@ import { json } from "@remix-run/node"
 import { Activity } from "#i/activity/db.server.js"
 import { db } from "#i/core/db.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 
 import { routeParamsSchema } from "./route-params.js"
 
@@ -31,7 +33,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       fosterFamily: {
         select: {
           id: true,
-          availability: true,
+          ...getAvailabilitySelect(),
           displayName: true,
         },
       },
@@ -48,5 +50,13 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     },
   })
 
-  return json({ activity })
+  return json({
+    activity: {
+      ...activity,
+      fosterFamily:
+        activity.fosterFamily == null
+          ? null
+          : applyAbsences(activity.fosterFamily),
+    },
+  })
 }

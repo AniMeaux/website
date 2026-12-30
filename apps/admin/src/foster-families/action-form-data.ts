@@ -124,6 +124,14 @@ export const ActionFormDataForUpdate = FormDataDelegate.create(
   }),
 )
 
+export const AvailabilityFormData = FormDataDelegate.create(
+  ActionFormDataForUpdate.schema.pick({
+    availability: true,
+    availabilityExpirationDate: true,
+    emergencies: true,
+  }),
+)
+
 /** `FormDataDelegate` only supports flat values. */
 function parseJson(value: unknown) {
   if (typeof value !== "string") {

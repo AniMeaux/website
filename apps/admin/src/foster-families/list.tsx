@@ -12,28 +12,33 @@ import {
 } from "#i/animals/species.js"
 import { BaseLink } from "#i/core/base-link.js"
 import { Routes } from "#i/core/navigation.js"
+import { formatAbsence } from "#i/foster-families/absences/absence.js"
+import { FosterFamilyAbsenceChip } from "#i/foster-families/absences/chip.js"
 import { FosterFamilyVisibilityChips } from "#i/foster-families/availability.js"
 import { FosterFamilyAvatar } from "#i/foster-families/avatar.js"
 import { Icon } from "#i/generated/icon.js"
 
-type FosterFamilyListItem = SerializeFrom<
-  Pick<
-    FosterFamily,
-    | "availability"
-    | "availabilityExpirationDate"
-    | "city"
-    | "displayName"
-    | "emergencies"
-    | "id"
-    | "isArchived"
-    | "isBanned"
-    | "speciesToHost"
-    | "zipCode"
-  > & {
-    _count: { fosterAnimals: number }
-    fosterAnimals: Pick<Animal, "avatar" | "id" | "name">[]
-  }
->
+type FosterFamilyListItem = React.ComponentProps<
+  typeof FosterFamilyAbsenceChip
+> &
+  SerializeFrom<
+    Pick<
+      FosterFamily,
+      | "availability"
+      | "availabilityExpirationDate"
+      | "city"
+      | "displayName"
+      | "emergencies"
+      | "id"
+      | "isArchived"
+      | "isBanned"
+      | "speciesToHost"
+      | "zipCode"
+    > & {
+      _count: { fosterAnimals: number }
+      fosterAnimals: Pick<Animal, "avatar" | "id" | "name">[]
+    }
+  >
 
 type FosterFamilyListProps = {
   fosterFamilies: FosterFamilyListItem[]
@@ -97,6 +102,7 @@ function FosterFamilyTable({
             </td>
 
             <td className="py-1 pr-2 wrap-break-word">
+              <FosterFamilyAbsenceChip absence={fosterFamily.absence} />
               {getDetails(fosterFamily).map((detail) => (
                 <span key={detail} className="block">
                   {detail}
@@ -152,6 +158,7 @@ function FosterFamilyRows({
                   <span className="flex flex-wrap items-center gap-x-2">
                     {getShortLocation(fosterFamily)}
                     <SpeciesToHost fosterFamily={fosterFamily} />
+                    <FosterFamilyAbsenceChip absence={fosterFamily.absence} />
                   </span>
 
                   <span>{getDetails(fosterFamily).join(" • ")}</span>
@@ -220,10 +227,16 @@ function FosterAnimals({
 function getDetails(
   fosterFamily: Pick<
     FosterFamilyListItem,
-    "availability" | "availabilityExpirationDate" | "emergencies"
+    "absence" | "availability" | "availabilityExpirationDate" | "emergencies"
   >,
 ) {
   const details: string[] = []
+
+  if (fosterFamily.absence != null && !fosterFamily.absence.isCurrent) {
+    details.push(
+      `Absente ${formatAbsence(fosterFamily.absence, { day: "numeric", month: "short" })}`,
+    )
+  }
 
   if (fosterFamily.availabilityExpirationDate != null) {
     const label =

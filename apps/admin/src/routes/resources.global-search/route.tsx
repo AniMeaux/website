@@ -5,6 +5,8 @@ import { json } from "@remix-run/node"
 import { db } from "#i/core/db.server.js"
 import { forbidden } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { applyAbsences } from "#i/foster-families/absences/absence.js"
+import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
 
 import { Entity } from "./entity.js"
 import { GlobalSearchParams } from "./search-params.js"
@@ -96,7 +98,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
         searchParams.text,
         {
           select: {
-            availability: true,
+            ...getAvailabilitySelect(),
             city: true,
             displayName: true,
             isArchived: true,
@@ -109,7 +111,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
       const items = fosterFamilies.map((fosterFamily) => ({
         type: Entity.Enum.FOSTER_FAMILY,
-        ...fosterFamily,
+        ...applyAbsences(fosterFamily),
       }))
 
       return json({ items })

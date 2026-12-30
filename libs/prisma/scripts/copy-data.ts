@@ -12,6 +12,7 @@ const TABLES_NAME = [
   "Breed",
   "Color",
   "Event",
+  "FosterFamilyAbsence",
   "FosterFamilyAnimal",
   "FosterFamily",
   "LikedAnimalName",

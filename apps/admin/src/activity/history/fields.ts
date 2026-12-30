@@ -24,6 +24,7 @@ import {
 import { STATUS_TRANSLATION } from "#i/animals/status.js"
 import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
+import { formatAbsence } from "#i/foster-families/absences/absence.js"
 import {
   AGE_TO_HOST_TRANSLATION,
   CARE_TO_PROVIDE_TRANSLATION,
@@ -332,8 +333,13 @@ const WEIGHING_FIELDS: Fields<typeof WEIGHING_KEY> = {
   [WEIGHING_KEY]: { label: "Pesée", section: HEALTH, format: formatWeighing },
 }
 
+/** A single absence is saved in each activity. */
+export const ABSENCE_KEY = "absence"
+
 const FOSTER_FAMILY_FIELDS: Fields<
-  Exclude<keyof FosterFamily, TechnicalKey> | "familyAnimals"
+  | Exclude<keyof FosterFamily, TechnicalKey>
+  | "familyAnimals"
+  | typeof ABSENCE_KEY
 > = {
   // Contact
   displayName: { label: "Nom", section: CONTACT, format: formatText },
@@ -358,6 +364,11 @@ const FOSTER_FAMILY_FIELDS: Fields<
     label: "Disponibilité valable jusqu’au",
     section: SITUATION,
     format: formatDate,
+  },
+  [ABSENCE_KEY]: {
+    label: "Absence",
+    section: SITUATION,
+    format: formatAbsenceValue,
   },
   isArchived: { label: "Archivée", section: SITUATION, format: formatBoolean },
   isBanned: { label: "Bannie", section: SITUATION, format: formatBoolean },
@@ -595,6 +606,12 @@ function formatFamilyAnimals(value: unknown) {
             .join(", "),
         )
         .join("\n")
+}
+
+function formatAbsenceValue(value: unknown) {
+  return value == null
+    ? null
+    : formatAbsence(value as { endDate: string; startDate: string })
 }
 
 function formatWeighing(value: unknown) {
