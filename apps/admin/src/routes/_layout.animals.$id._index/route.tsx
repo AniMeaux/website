@@ -74,7 +74,7 @@ export type loader = typeof loader
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
-    select: { groups: true },
+    select: { id: true, groups: true },
   })
 
   assertCurrentUserHasGroups(currentUser, [
@@ -202,7 +202,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         fosterFamily == null ? null : getShortLocation(fosterFamily),
     },
     isNameLiked: canLikeName
-      ? await db.animal.likedName.isLiked(animal.name)
+      ? await db.animal.likedName.isLiked(animal.name, currentUser)
       : false,
     canEdit,
     canLikeName,
@@ -347,7 +347,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
       assertCurrentUserHasGroups(currentUser, [UserGroup.ADMIN])
 
       const { isEnabled } = formData.data
-      await catchNotFound(() => db.animal.likedName.setIsLiked(id, isEnabled))
+      await catchNotFound(() =>
+        db.animal.likedName.setIsLiked(id, isEnabled, currentUser),
+      )
       break
     }
 
