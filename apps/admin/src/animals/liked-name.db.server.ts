@@ -1,18 +1,22 @@
-import type { Animal } from "@animeaux/prisma/server"
+import type { Animal, User } from "@animeaux/prisma/server"
 
 import { NotFoundError } from "#i/core/errors.server.js"
 import { prisma } from "#i/core/prisma.server.js"
 
 export class LikedAnimalNameDbDelegate {
-  async isLiked(name: string) {
+  async isLiked(name: string, currentUser: Pick<User, "id">) {
     const count = await prisma.likedAnimalName.count({
-      where: createNameWhere(name),
+      where: { ...createNameWhere(name), userId: currentUser.id },
     })
 
     return count > 0
   }
 
-  async setIsLiked(animalId: Animal["id"], isLiked: boolean) {
+  async setIsLiked(
+    animalId: Animal["id"],
+    isLiked: boolean,
+    currentUser: Pick<User, "id">,
+  ) {
     await prisma.$transaction(async (prisma) => {
       const animal = await prisma.animal.findUnique({
         where: { id: animalId },
@@ -25,12 +29,23 @@ export class LikedAnimalNameDbDelegate {
 
       // Also avoids having the same name twice with a different case.
       await prisma.likedAnimalName.deleteMany({
-        where: createNameWhere(animal.name),
+        where: {
+          ...createNameWhere(animal.name),
+          OR: [
+            { userId: currentUser.id },
+            // Take over the like of an unknown user, so it can be removed.
+            ...(isLiked ? [{ userId: null }] : []),
+          ],
+        },
       })
 
       if (isLiked) {
         await prisma.likedAnimalName.create({
-          data: { name: animal.name.trim(), gender: animal.gender },
+          data: {
+            name: animal.name.trim(),
+            gender: animal.gender,
+            userId: currentUser.id,
+          },
         })
       }
     })
