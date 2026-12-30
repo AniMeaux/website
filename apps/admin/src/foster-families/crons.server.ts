@@ -22,6 +22,7 @@ export const ExpireFosterFamilyAvailabilityCron: CronDefinition = {
           availability: {
             in: [
               FosterFamilyAvailability.AVAILABLE,
+              FosterFamilyAvailability.EXCLUSIVE,
               FosterFamilyAvailability.UNAVAILABLE,
             ],
           },
@@ -48,6 +49,7 @@ const fosterFamilySelect = {
   updatedAt: true,
   availability: true,
   availabilityExpirationDate: true,
+  exclusivityReason: true,
 } satisfies Prisma.FosterFamilySelect
 
 async function toggleAvailability(
@@ -65,6 +67,7 @@ async function toggleAvailability(
           : FosterFamilyAvailability.AVAILABLE,
 
       availabilityExpirationDate: null,
+      exclusivityReason: null,
     },
     select: fosterFamilySelect,
   })

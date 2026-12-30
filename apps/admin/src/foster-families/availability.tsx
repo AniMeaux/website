@@ -10,6 +10,7 @@ export const AVAILABILITY_TRANSLATION: Record<
   string
 > = {
   [FosterFamilyAvailability.AVAILABLE]: "Disponible",
+  [FosterFamilyAvailability.EXCLUSIVE]: "Exclusive",
   [FosterFamilyAvailability.UNAVAILABLE]: "Indisponible",
   [FosterFamilyAvailability.UNKNOWN]: "Inconnue",
 }
@@ -17,6 +18,7 @@ export const AVAILABILITY_TRANSLATION: Record<
 export const SORTED_AVAILABILITIES = [
   FosterFamilyAvailability.UNKNOWN,
   FosterFamilyAvailability.AVAILABLE,
+  FosterFamilyAvailability.EXCLUSIVE,
   FosterFamilyAvailability.UNAVAILABLE,
 ]
 
@@ -59,6 +61,7 @@ export function FosterFamilyVisibilityChips({
 
 const AVAILABILITY_COLOR: Record<FosterFamilyAvailability, StatusColor> = {
   [FosterFamilyAvailability.AVAILABLE]: "green",
+  [FosterFamilyAvailability.EXCLUSIVE]: "blue",
   [FosterFamilyAvailability.UNAVAILABLE]: "red",
   [FosterFamilyAvailability.UNKNOWN]: "grey",
 }

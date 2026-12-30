@@ -216,7 +216,10 @@ async function seedFosterFamilies() {
   await prisma.fosterFamily.createMany({
     data: repeate({ min: 80, max: 120 }, () => {
       const availability = faker.helpers.arrayElement(
-        Object.values(FosterFamilyAvailability),
+        // Only possible with animals, see `seedExclusiveFosterFamilies`.
+        Object.values(FosterFamilyAvailability).filter(
+          (availability) => availability !== FosterFamilyAvailability.EXCLUSIVE,
+        ),
       )
 
       return {
@@ -689,6 +692,27 @@ function createEventInput({
   }
 }
 
+async function seedExclusiveFosterFamilies() {
+  const fosterFamilies = await prisma.fosterFamily.findMany({
+    where: { isBanned: false, fosterAnimals: { some: {} } },
+    select: { id: true },
+  })
+
+  await prisma.fosterFamily.updateMany({
+    where: {
+      id: {
+        in: faker.helpers
+          .arrayElements(fosterFamilies, Math.ceil(fosterFamilies.length / 5))
+          .map(({ id }) => id),
+      },
+    },
+    data: {
+      availability: FosterFamilyAvailability.EXCLUSIVE,
+      exclusivityReason: faker.lorem.sentence(),
+    },
+  })
+}
+
 async function seedAnimals() {
   await Promise.all([
     seeds.users,
@@ -749,6 +773,8 @@ async function seedAnimals() {
 
   await seedAnimalDiets()
   await seedAnimalWeighings()
+
+  await seedExclusiveFosterFamilies()
 
   const count = await prisma.animal.count()
   console.log(`- 👍 ${count} animals`)

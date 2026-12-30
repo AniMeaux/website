@@ -49,6 +49,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       emergencies: true,
       availability: true,
       availabilityExpirationDate: true,
+      exclusivityReason: true,
+      _count: { select: { fosterAnimals: true } },
       city: true,
       comments: true,
       displayName: true,

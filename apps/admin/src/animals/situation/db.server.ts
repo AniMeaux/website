@@ -24,6 +24,10 @@ import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { NotFoundError } from "#i/core/errors.server.js"
 import { Routes } from "#i/core/navigation.js"
 import { prisma } from "#i/core/prisma.server.js"
+import {
+  archiveIfReleased,
+  assertAcceptsNewAnimal,
+} from "#i/foster-families/exclusivity.server.js"
 
 type SituationKeys =
   | "adoptionDate"
@@ -74,6 +78,17 @@ export class AnimalSituationDbDelegate {
             ADOPTABLE_ANIMAL_STATUS.includes(data.status),
         },
       })
+
+      if (
+        currentAnimal.fosterFamilyId != null &&
+        currentAnimal.fosterFamilyId !== newAnimal.fosterFamilyId
+      ) {
+        await archiveIfReleased(
+          prisma,
+          currentAnimal.fosterFamilyId,
+          currentUser,
+        )
+      }
 
       await Activity.create({
         currentUser,
@@ -145,7 +160,11 @@ export class AnimalSituationDbDelegate {
     newData: AnimalSituation,
     currentData?: null | Pick<
       AnimalSituation,
-      "adoptionOption" | "managerId" | "pickUpLocation" | "status"
+      | "adoptionOption"
+      | "fosterFamilyId"
+      | "managerId"
+      | "pickUpLocation"
+      | "status"
     >,
   ) {
     if (newData.status === Status.ADOPTED) {
@@ -198,6 +217,16 @@ export class AnimalSituationDbDelegate {
       (currentData == null || currentData?.pickUpLocation != null)
     ) {
       throw new MissingPickUpLocationError()
+    }
+
+    // Animals already hosted stay. Other statuses have no foster family, see
+    // `normalize`.
+    if (
+      newData.fosterFamilyId != null &&
+      newData.fosterFamilyId !== currentData?.fosterFamilyId &&
+      ACTIVE_ANIMAL_STATUS.includes(newData.status)
+    ) {
+      await assertAcceptsNewAnimal(prisma, newData.fosterFamilyId)
     }
   }
 
