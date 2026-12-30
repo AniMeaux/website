@@ -240,11 +240,17 @@ export function HealthFields({
           {[
             { label: "Oui", value: YES },
             { label: "Non", value: NO },
-            { label: "Non, et ne le sera pas", value: NOT_MANDATORY },
-          ].map(({ label, value }) => (
+            {
+              label: "Non, et ne le sera pas",
+              value: NOT_MANDATORY,
+              // Too long to share the row on very small screens.
+              className: "max-[374px]:basis-full!",
+            },
+          ].map(({ label, value, className }) => (
             <RadioInput
               key={value}
               label={label}
+              className={className}
               name={ActionFormData.keys.isSterilized}
               value={value}
               checked={sterilizedState === value}
@@ -677,7 +683,7 @@ function DateField({
         {label} {isRequired ? <RequiredStar /> : null}
       </Form.Label>
 
-      <div className="grid auto-cols-fr grid-flow-col gap-2 md:gap-5">
+      <div className="grid gap-2 min-[375px]:auto-cols-fr min-[375px]:grid-flow-col md:gap-5">
         <Input
           id={name}
           type="date"
