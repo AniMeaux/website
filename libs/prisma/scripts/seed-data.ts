@@ -41,6 +41,8 @@ import { fakerFR as faker } from "@faker-js/faker"
 import { DateTime } from "luxon"
 import invariant from "tiny-invariant"
 
+import { TABLES_NAME } from "./tables-name.js"
+
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 const DEFAULT_PASSWORD = "NotASword1!"
@@ -104,21 +106,11 @@ async function clearDatabase() {
     `Only a local database can be cleared, got: ${hostname}`,
   )
 
-  const tables = await prisma.$queryRaw<{ name: string }[]>`
-    SELECT
-      format('%I.%I', schemaname, tablename) AS name
-    FROM
-      pg_tables
-    WHERE
-      schemaname = current_schema()
-      AND tablename != '_prisma_migrations'
-  `
-
   await prisma.$executeRawUnsafe(
-    `TRUNCATE TABLE ${tables.map((table) => table.name).join(", ")} CASCADE`,
+    `TRUNCATE TABLE ${TABLES_NAME.map((name) => `"${name}"`).join(", ")} CASCADE`,
   )
 
-  console.log(`- 🗑 ${tables.length} tables cleared`)
+  console.log(`- 🗑 Database cleared`)
 }
 
 async function seedUsers() {
