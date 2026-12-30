@@ -39,6 +39,9 @@ import {
 } from "@animeaux/prisma/server"
 import { fakerFR as faker } from "@faker-js/faker"
 import { DateTime } from "luxon"
+import invariant from "tiny-invariant"
+
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 const DEFAULT_PASSWORD = "NotASword1!"
 
@@ -57,6 +60,8 @@ const NON_ACTIVE_ANIMAL_STATUS: Status[] = Object.values(Status).filter(
 console.log("🌱 Seeding data...")
 
 const prisma = new PrismaClient()
+
+await clearDatabase()
 
 const seeds = {
   activities: Promise.resolve().then(seedActivities),
@@ -87,6 +92,34 @@ try {
 }
 
 console.log(`🎉 Data is seeded`)
+
+/** The seeds expect an empty database, but migrations can have created data. */
+async function clearDatabase() {
+  const { DATABASE_URL } = process.env
+  invariant(DATABASE_URL, "DATABASE_URL should be defined")
+
+  const { hostname } = new URL(DATABASE_URL)
+  invariant(
+    LOCAL_HOSTS.includes(hostname),
+    `Only a local database can be cleared, got: ${hostname}`,
+  )
+
+  const tables = await prisma.$queryRaw<{ name: string }[]>`
+    SELECT
+      format('%I.%I', schemaname, tablename) AS name
+    FROM
+      pg_tables
+    WHERE
+      schemaname = current_schema()
+      AND tablename != '_prisma_migrations'
+  `
+
+  await prisma.$executeRawUnsafe(
+    `TRUNCATE TABLE ${tables.map((table) => table.name).join(", ")} CASCADE`,
+  )
+
+  console.log(`- 🗑 ${tables.length} tables cleared`)
+}
 
 async function seedUsers() {
   await prisma.user.create({
