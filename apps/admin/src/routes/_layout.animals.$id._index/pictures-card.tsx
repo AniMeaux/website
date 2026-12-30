@@ -79,7 +79,7 @@ export function PicturesCard() {
               </BaseLink>
 
               {index === 0 ? (
-                <MainPictureChip className="absolute top-1 left-1" />
+                <MainPictureChip className="pointer-events-none absolute top-1 left-1" />
               ) : null}
 
               <DownloadPictureLink
