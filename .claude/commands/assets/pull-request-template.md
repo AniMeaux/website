@@ -3,7 +3,11 @@
 <!--
 Explain what changed and why this work is needed.
 Keep this short and easy to scan: 2 to 4 bullets.
+Start with the Linear ticket, if any: "Resolves TEC-XXX" closes it
+automatically, "Part of TEC-XXX" keeps it open. Remove the line otherwise.
 -->
+
+Resolves TEC-XXX
 
 - <change 1>: <reason>
 
