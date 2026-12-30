@@ -79,57 +79,60 @@ export function AvailabilityField({
             Jusqu’au
           </Form.Label>
 
-          <Input
-            ref={dateRef}
-            id={ActionFormData.keys.availabilityExpirationDate}
-            type="date"
-            min={toIsoDateValue(DateTime.now().toJSDate())}
-            name={ActionFormData.keys.availabilityExpirationDate}
-            value={availabilityExpirationDateState}
-            onChange={(event) =>
-              setAvailabilityExpirationDateState(event.target.value)
-            }
-            hasError={errors != null}
-            aria-describedby={
-              errors != null
-                ? "availabilityExpirationDate-error"
-                : "availabilityExpirationDate-helper"
-            }
-            leftAdornment={
-              <Input.Adornment>
-                <Icon href="icon-calendar-days-solid" />
-              </Input.Adornment>
-            }
-            rightAdornment={
-              availabilityExpirationDateState !== "" ? (
-                <Input.ActionAdornment
-                  onClick={() => setAvailabilityExpirationDateState("")}
-                >
-                  <Icon href="icon-x-mark-solid" />
-                </Input.ActionAdornment>
-              ) : null
-            }
-          />
-
-          {errors != null ? (
-            <Form.ErrorMessage id="availabilityExpirationDate-error">
-              {errors}
-            </Form.ErrorMessage>
-          ) : null}
-
-          <Form.HelperMessage id="availabilityExpirationDate-helper">
-            Une fois la date passée, la famille d’accueil sera{" "}
-            <strong className="text-caption-emphasis">
-              {
-                AVAILABILITY_TRANSLATION[
-                  availabilityState === FosterFamilyAvailability.AVAILABLE
-                    ? FosterFamilyAvailability.UNAVAILABLE
-                    : FosterFamilyAvailability.AVAILABLE
-                ]
+          {/* Grouped so the input is not stretched to the height of the choices. */}
+          <div className="flex flex-col gap-1">
+            <Input
+              ref={dateRef}
+              id={ActionFormData.keys.availabilityExpirationDate}
+              type="date"
+              min={toIsoDateValue(DateTime.now().toJSDate())}
+              name={ActionFormData.keys.availabilityExpirationDate}
+              value={availabilityExpirationDateState}
+              onChange={(event) =>
+                setAvailabilityExpirationDateState(event.target.value)
               }
-            </strong>
-            .
-          </Form.HelperMessage>
+              hasError={errors != null}
+              aria-describedby={
+                errors != null
+                  ? "availabilityExpirationDate-error"
+                  : "availabilityExpirationDate-helper"
+              }
+              leftAdornment={
+                <Input.Adornment>
+                  <Icon href="icon-calendar-days-solid" />
+                </Input.Adornment>
+              }
+              rightAdornment={
+                availabilityExpirationDateState !== "" ? (
+                  <Input.ActionAdornment
+                    onClick={() => setAvailabilityExpirationDateState("")}
+                  >
+                    <Icon href="icon-x-mark-solid" />
+                  </Input.ActionAdornment>
+                ) : null
+              }
+            />
+
+            {errors != null ? (
+              <Form.ErrorMessage id="availabilityExpirationDate-error">
+                {errors}
+              </Form.ErrorMessage>
+            ) : null}
+
+            <Form.HelperMessage id="availabilityExpirationDate-helper">
+              Une fois la date passée, la famille d’accueil sera{" "}
+              <strong className="text-caption-emphasis">
+                {
+                  AVAILABILITY_TRANSLATION[
+                    availabilityState === FosterFamilyAvailability.AVAILABLE
+                      ? FosterFamilyAvailability.UNAVAILABLE
+                      : FosterFamilyAvailability.AVAILABLE
+                  ]
+                }
+              </strong>
+              .
+            </Form.HelperMessage>
+          </div>
         </Form.Field>
       ) : null}
     </Form.Row>
