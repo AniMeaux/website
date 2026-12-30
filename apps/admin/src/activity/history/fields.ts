@@ -188,6 +188,11 @@ const ANIMAL_FIELDS: Fields<Exclude<keyof Animal, TechnicalKey>> = {
     section: HEALTH,
     format: formatDate,
   },
+  isSterilizationDateUnknown: {
+    label: "Date de stérilisation non connue",
+    section: HEALTH,
+    format: formatBoolean,
+  },
   isVaccinationMandatory: {
     label: "Vaccination obligatoire",
     section: HEALTH,

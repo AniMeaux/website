@@ -9,6 +9,7 @@ import { json, redirect } from "@remix-run/node"
 import { useFetcher, useLoaderData } from "@remix-run/react"
 
 import { AnimalCreationSteps } from "#i/animals/creation-steps.js"
+import { FutureDateError } from "#i/animals/health/db.server.js"
 import { getHealthFromFormData } from "#i/animals/health/fields.js"
 import {
   MissingAdoptionDateError,
@@ -174,6 +175,23 @@ export async function action({ request }: ActionFunctionArgs) {
             fieldErrors: {
               pickUpLocation: ["Veuillez choisir un lieu"],
             },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof FutureDateError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: Object.fromEntries(
+              error.keys.map((key) => [
+                key,
+                ["Veuillez entrer une date passée ou celle du jour"],
+              ]),
+            ),
           },
         },
         { status: 400 },

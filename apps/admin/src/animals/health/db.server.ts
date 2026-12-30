@@ -17,12 +17,19 @@ import { prisma } from "#i/core/prisma.server.js"
 
 type DraftHealthKeys =
   | "diagnosis"
+  | "isSterilizationDateUnknown"
   | "isSterilizationMandatory"
   | "isSterilized"
   | "isVaccinationMandatory"
+  | "lastDewormingDate"
+  | "lastDewormingProduct"
+  | "lastFleaTreatmentDate"
+  | "lastFleaTreatmentProduct"
+  | "lastVaccinationDate"
   | "nextVaccinationDate"
   | "screeningFelv"
   | "screeningFiv"
+  | "sterilizationDate"
 
 const PAST_DATE_KEYS = [
   "diagnosisDate",
@@ -36,12 +43,7 @@ const PAST_DATE_KEYS = [
 
 type PastDateKey = (typeof PAST_DATE_KEYS)[number]
 
-type HealthKeys =
-  | DraftHealthKeys
-  | PastDateKey
-  | "diagnosisVeterinarian"
-  | "lastDewormingProduct"
-  | "lastFleaTreatmentProduct"
+type HealthKeys = DraftHealthKeys | PastDateKey | "diagnosisVeterinarian"
 
 type WithDiet = {
   /** `null` when the question was not answered. */
@@ -145,15 +147,7 @@ export class AnimalHealthDbDelegate {
     newData: AnimalHealth,
     currentData: Pick<Animal, "nextVaccinationDate">,
   ) {
-    const endOfToday = DateTime.now().endOf("day").toJSDate()
-    const futureKeys = PAST_DATE_KEYS.filter((key) => {
-      const date = newData[key]
-      return date != null && date > endOfToday
-    })
-
-    if (futureKeys.length > 0) {
-      throw new FutureDateError(futureKeys)
-    }
+    validatePastDates(newData)
 
     // Once a vaccination date is set, we cannot stop vaccinating the animal.
     if (
@@ -167,11 +161,7 @@ export class AnimalHealthDbDelegate {
 
   /** Details only make sense with a matching answer. */
   private normalize(data: AnimalHealth, { species }: Pick<Animal, "species">) {
-    normalizeVaccination(data)
-
-    if (!data.isSterilized) {
-      data.sterilizationDate = null
-    }
+    normalizeDraftHealth(data)
 
     if (
       species !== Species.CAT ||
@@ -195,21 +185,40 @@ export class AnimalHealthDbDelegate {
       data.diagnosisDate = null
       data.diagnosisVeterinarian = null
     }
-
-    if (data.lastDewormingDate == null) {
-      data.lastDewormingProduct = null
-    }
-
-    if (data.lastFleaTreatmentDate == null) {
-      data.lastFleaTreatmentProduct = null
-    }
   }
 }
 
-export function normalizeVaccination(
-  data: Pick<Animal, "isVaccinationMandatory" | "nextVaccinationDate">,
-) {
+export function validatePastDates(data: Partial<Pick<Animal, PastDateKey>>) {
+  const endOfToday = DateTime.now().endOf("day").toJSDate()
+  const futureKeys = PAST_DATE_KEYS.filter((key) => {
+    const date = data[key]
+    return date != null && date > endOfToday
+  })
+
+  if (futureKeys.length > 0) {
+    throw new FutureDateError(futureKeys)
+  }
+}
+
+/** Details only make sense with a matching answer. */
+export function normalizeDraftHealth(data: AnimalDraftHealth) {
+  if (!data.isSterilized) {
+    data.isSterilizationDateUnknown = false
+  }
+
+  if (!data.isSterilized || data.isSterilizationDateUnknown) {
+    data.sterilizationDate = null
+  }
+
   if (!data.isVaccinationMandatory) {
     data.nextVaccinationDate = null
+  }
+
+  if (data.lastDewormingDate == null) {
+    data.lastDewormingProduct = null
+  }
+
+  if (data.lastFleaTreatmentDate == null) {
+    data.lastFleaTreatmentProduct = null
   }
 }
