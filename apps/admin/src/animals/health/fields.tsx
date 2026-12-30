@@ -27,6 +27,7 @@ import { toIsoDateValue } from "#i/core/dates.js"
 import { Form } from "#i/core/form-elements/form.js"
 import { Input } from "#i/core/form-elements/input.js"
 import {
+  CheckboxInput,
   RadioInput,
   RadioInputList,
 } from "#i/core/form-elements/input-choice.js"
@@ -79,6 +80,7 @@ export const ActionFormData = FormDataDelegate.create(
     ...HEALTH_SHAPE,
     diagnosisDate: OptionalDateSchema,
     diagnosisVeterinarian: OptionalTextSchema,
+    isSterilizationDateUnknown: zu.checkbox(),
     lastDewormingDate: OptionalDateSchema,
     lastDewormingProduct: OptionalTextSchema,
     lastFleaTreatmentDate: OptionalDateSchema,
@@ -141,6 +143,7 @@ export function getHealthDetailsFromFormData(data: HealthData) {
   return {
     diagnosisDate: data.diagnosisDate ?? null,
     diagnosisVeterinarian: data.diagnosisVeterinarian || null,
+    isSterilizationDateUnknown: data.isSterilizationDateUnknown,
     lastDewormingDate: data.lastDewormingDate ?? null,
     lastDewormingProduct: data.lastDewormingProduct || null,
     lastFleaTreatmentDate: data.lastFleaTreatmentDate ?? null,
@@ -174,6 +177,7 @@ export type DefaultHealth = SerializeFrom<
         Animal,
         | "diagnosisDate"
         | "diagnosisVeterinarian"
+        | "isSterilizationDateUnknown"
         | "lastDewormingDate"
         | "lastDewormingProduct"
         | "lastFleaTreatmentDate"
@@ -207,6 +211,9 @@ export function HealthFields({
         ? YES
         : NO,
   )
+
+  const [isSterilizationDateUnknownState, setIsSterilizationDateUnknownState] =
+    useState(defaultAnimal?.isSterilizationDateUnknown ?? false)
 
   const [isVaccinationMandatoryState, setIsVaccinationMandatoryState] =
     useState(defaultAnimal?.isVaccinationMandatory !== false)
@@ -248,13 +255,25 @@ export function HealthFields({
       </Form.Field>
 
       {!isCreate && sterilizedState === YES ? (
-        <DateField
-          isPast
-          label="Date de stérilisation"
-          name="sterilizationDate"
-          defaultValue={defaultAnimal?.sterilizationDate}
-          errors={errors}
-        />
+        <div className="flex flex-col gap-2">
+          <DateField
+            isPast
+            isDisabled={isSterilizationDateUnknownState}
+            label="Date de stérilisation"
+            name="sterilizationDate"
+            defaultValue={defaultAnimal?.sterilizationDate}
+            errors={errors}
+          />
+
+          <CheckboxInput
+            label="Date non connue"
+            name={ActionFormData.keys.isSterilizationDateUnknown}
+            checked={isSterilizationDateUnknownState}
+            onChange={(event) =>
+              setIsSterilizationDateUnknownState(event.target.checked)
+            }
+          />
+        </div>
       ) : null}
 
       <Separator />
@@ -636,12 +655,14 @@ type BaseFieldProps<TName extends keyof HealthData> = {
 function DateField({
   label,
   name,
+  isDisabled = false,
   isPast = false,
   isRequired = false,
   min,
   defaultValue,
   errors,
 }: BaseFieldProps<Extract<keyof HealthData, `${string}Date`>> & {
+  isDisabled?: boolean
   /** For something already done. */
   isPast?: boolean
   min?: string
@@ -657,6 +678,7 @@ function DateField({
       <Input
         id={name}
         type="date"
+        disabled={isDisabled}
         name={name}
         min={min}
         max={isPast ? toIsoDateValue(new Date()) : undefined}

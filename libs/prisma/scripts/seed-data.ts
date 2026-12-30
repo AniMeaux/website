@@ -823,6 +823,7 @@ function createAnimalInput({
     .toJSDate()
 
   const isSterilized = faker.datatype.boolean()
+  const isSterilizationDateUnknown = isSterilized && faker.datatype.boolean()
 
   const maybePastDate = () =>
     faker.helpers.maybe(() =>
@@ -879,6 +880,7 @@ function createAnimalInput({
     isOkCats: nullableBoolean(),
     isOkChildren: nullableBoolean(),
     isOkDogs: nullableBoolean(),
+    isSterilizationDateUnknown,
     isSterilizationMandatory: isSterilized || faker.datatype.boolean(),
     isSterilized,
     isVaccinationMandatory:
@@ -912,7 +914,8 @@ function createAnimalInput({
         : undefined,
     species,
     status,
-    sterilizationDate: isSterilized ? maybePastDate() : null,
+    sterilizationDate:
+      isSterilized && !isSterilizationDateUnknown ? maybePastDate() : null,
   }
 }
 

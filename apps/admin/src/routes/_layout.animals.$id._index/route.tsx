@@ -151,6 +151,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             diagnosisVeterinarian: true,
             diet: { select: ANIMAL_DIET_SELECT },
             iCadNumber: true,
+            isSterilizationDateUnknown: true,
             isSterilizationMandatory: true,
             isSterilized: true,
             isVaccinationMandatory: true,

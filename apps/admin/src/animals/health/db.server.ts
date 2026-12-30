@@ -40,6 +40,7 @@ type HealthKeys =
   | DraftHealthKeys
   | PastDateKey
   | "diagnosisVeterinarian"
+  | "isSterilizationDateUnknown"
   | "lastDewormingProduct"
   | "lastFleaTreatmentProduct"
 
@@ -170,6 +171,10 @@ export class AnimalHealthDbDelegate {
     normalizeVaccination(data)
 
     if (!data.isSterilized) {
+      data.isSterilizationDateUnknown = false
+    }
+
+    if (!data.isSterilized || data.isSterilizationDateUnknown) {
       data.sterilizationDate = null
     }
 
