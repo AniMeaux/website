@@ -1,4 +1,4 @@
-import { UserGroup } from "@animeaux/prisma"
+import { FosterFamilyAvailability, UserGroup } from "@animeaux/prisma"
 import type { LoaderFunctionArgs } from "@remix-run/node"
 import { json } from "@remix-run/node"
 
@@ -27,7 +27,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const fosterFamilies = await db.fosterFamily.fuzzySearch(
     searchParams.displayName,
     {
-      where: { isBanned: false, isArchived: false },
+      where: {
+        // They only keep the animals they already host.
+        availability: { not: FosterFamilyAvailability.EXCLUSIVE },
+        isBanned: false,
+        isArchived: false,
+      },
       select: {
         ...getAvailabilitySelect(),
         city: true,

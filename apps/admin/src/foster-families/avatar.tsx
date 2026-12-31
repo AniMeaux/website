@@ -36,6 +36,7 @@ export const AVATAR_COLOR_BY_AVAILABILITY: Record<
   AvatarColor
 > = {
   [FosterFamilyAvailability.AVAILABLE]: "green",
+  [FosterFamilyAvailability.EXCLUSIVE]: "blue",
   [FosterFamilyAvailability.UNAVAILABLE]: "red",
   [FosterFamilyAvailability.UNKNOWN]: "gray",
 }

@@ -40,6 +40,7 @@ import { deleteImage } from "#i/core/cloudinary.server.js"
 import { NotFoundError, PrismaErrorCodes } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
+import { archiveIfReleased } from "#i/foster-families/exclusivity.server.js"
 
 export class AnimalDbDelegate {
   readonly health = new AnimalHealthDbDelegate()
@@ -101,9 +102,17 @@ export class AnimalDbDelegate {
 
   async delete(animalId: Animal["id"], currentUser: { id: string }) {
     try {
-      const animal = await prisma.animal.delete({
-        where: { id: animalId },
-        include: { diet: { select: ANIMAL_DIET_SELECT } },
+      const animal = await prisma.$transaction(async (prisma) => {
+        const animal = await prisma.animal.delete({
+          where: { id: animalId },
+          include: { diet: { select: ANIMAL_DIET_SELECT } },
+        })
+
+        if (animal.fosterFamilyId != null) {
+          await archiveIfReleased(prisma, animal.fosterFamilyId, currentUser)
+        }
+
+        return animal
       })
 
       await Promise.allSettled(getAllAnimalPictures(animal).map(deleteImage))

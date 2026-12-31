@@ -224,6 +224,14 @@ function FosterAnimals({
   )
 }
 
+const AVAILABILITY_SHORT_TRANSLATION: Record<FosterFamilyAvailability, string> =
+  {
+    [FosterFamilyAvailability.AVAILABLE]: "Dispo.",
+    [FosterFamilyAvailability.EXCLUSIVE]: "Exclusive",
+    [FosterFamilyAvailability.UNAVAILABLE]: "Indispo.",
+    [FosterFamilyAvailability.UNKNOWN]: "Inconnue",
+  }
+
 function getDetails(
   fosterFamily: Pick<
     FosterFamilyListItem,
@@ -239,13 +247,8 @@ function getDetails(
   }
 
   if (fosterFamily.availabilityExpirationDate != null) {
-    const label =
-      fosterFamily.availability === FosterFamilyAvailability.UNAVAILABLE
-        ? "Indispo."
-        : "Dispo."
-
     details.push(
-      `${label} jusqu’au ${formatDate(fosterFamily.availabilityExpirationDate)}`,
+      `${AVAILABILITY_SHORT_TRANSLATION[fosterFamily.availability]} jusqu’au ${formatDate(fosterFamily.availabilityExpirationDate)}`,
     )
   }
 

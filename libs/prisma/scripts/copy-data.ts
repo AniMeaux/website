@@ -2,33 +2,10 @@ import pg from "pg"
 import { from, to } from "pg-copy-streams"
 import invariant from "tiny-invariant"
 
+import { TABLES_NAME } from "./tables-name.js"
+
 // pg package doesn't support ESM yet.
 const { Client } = pg
-
-// Order: last table is copied first.
-const TABLES_NAME = [
-  "Activity",
-  "Animal",
-  "Breed",
-  "Color",
-  "Event",
-  "FosterFamilyAbsence",
-  "FosterFamilyAnimal",
-  "FosterFamily",
-  "LikedAnimalName",
-  "Password",
-  "PressArticle",
-  "ShowInvoice",
-  "ShowAnimation",
-  "ShowExhibitorDog",
-  "ShowSponsor",
-  "ShowProvider",
-  "ShowExhibitor",
-  "ShowExhibitorApplication",
-  "ShowStandSize",
-  "ShowDividerType",
-  "User",
-]
 
 const [, , source, destination] = process.argv
 invariant(source, "source parameter should be defined")

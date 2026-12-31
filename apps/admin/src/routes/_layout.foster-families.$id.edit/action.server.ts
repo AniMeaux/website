@@ -14,6 +14,7 @@ import {
   MissingSpeciesAlreadyPresentError,
   MissingSpeciesToHostError,
 } from "#i/foster-families/db.server.js"
+import { ExclusiveWithoutAnimalError } from "#i/foster-families/exclusivity.server.js"
 
 import { routeParamsSchema } from "./route-params.js"
 
@@ -68,6 +69,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         availability: formData.data.availability,
         availabilityExpirationDate:
           formData.data.availabilityExpirationDate ?? null,
+        exclusivityReason: formData.data.exclusivityReason || null,
         city: formData.data.city,
         comments: formData.data.comments || null,
         displayName: formData.data.displayName,
@@ -132,6 +134,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
             fieldErrors: {
               speciesAlreadyPresent: ["Veuillez choisir au moins une espèce"],
             },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof ExclusiveWithoutAnimalError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [
+              "Une famille d’accueil sans animal accueilli ne peut pas être exclusive.",
+            ],
+            fieldErrors: {},
           },
         },
         { status: 400 },

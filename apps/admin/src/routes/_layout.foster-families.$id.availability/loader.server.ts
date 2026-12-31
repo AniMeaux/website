@@ -33,6 +33,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       ...getAvailabilitySelect(),
       displayName: true,
       emergencies: true,
+      exclusivityReason: true,
+      _count: { select: { fosterAnimals: true } },
       id: true,
       isBanned: true,
     },

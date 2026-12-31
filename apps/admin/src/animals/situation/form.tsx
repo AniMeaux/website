@@ -130,6 +130,7 @@ export function AnimalSituationForm({
   const adoptionDateRef = useRef<HTMLInputElement>(null)
   const adoptionOptionRef = useRef<HTMLInputElement>(null)
   const commentsRef = useRef<HTMLTextAreaElement>(null)
+  const fosterFamilyRef = useRef<HTMLButtonElement>(null)
   const managerRef = useRef<HTMLButtonElement>(null)
   const pickUpDateRef = useRef<HTMLInputElement>(null)
   const pickUpLocationRef = useRef<HTMLButtonElement>(null)
@@ -139,6 +140,8 @@ export function AnimalSituationForm({
     if (fetcher.data?.errors != null) {
       if (fetcher.data.errors.formErrors.length > 0) {
         window.scrollTo({ top: 0 })
+      } else if (fetcher.data.errors.fieldErrors.fosterFamilyId != null) {
+        fosterFamilyRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.managerId != null) {
         managerRef.current?.focus()
       } else if (fetcher.data.errors.fieldErrors.adoptionDate != null) {
@@ -194,8 +197,18 @@ export function AnimalSituationForm({
 
                 <FosterFamilyInput
                   name={ActionFormData.keys.fosterFamilyId}
+                  ref={fosterFamilyRef}
                   defaultValue={defaultAnimal?.fosterFamily}
+                  hasError={
+                    fetcher.data?.errors?.fieldErrors.fosterFamilyId != null
+                  }
                 />
+
+                {fetcher.data?.errors?.fieldErrors.fosterFamilyId != null ? (
+                  <Form.ErrorMessage>
+                    {fetcher.data.errors.fieldErrors.fosterFamilyId}
+                  </Form.ErrorMessage>
+                ) : null}
               </Form.Field>
             </>
           ) : null}
