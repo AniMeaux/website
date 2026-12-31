@@ -13,6 +13,7 @@ import type { AbsenceErrors } from "#i/foster-families/absences/form-data.js"
 import { AbsenceFormData } from "#i/foster-families/absences/form-data.js"
 import { AvailabilityFormData } from "#i/foster-families/action-form-data.js"
 import { InvalidAvailabilityDateError } from "#i/foster-families/db.server.js"
+import { ExclusiveWithoutAnimalError } from "#i/foster-families/exclusivity.server.js"
 
 import { ActionFormData } from "./action-form-data.js"
 import { routeParamsSchema } from "./route-params.js"
@@ -127,6 +128,7 @@ async function setAvailability(
         availability: formData.data.availability,
         availabilityExpirationDate:
           formData.data.availabilityExpirationDate ?? null,
+        exclusivityReason: formData.data.exclusivityReason || null,
         emergencies:
           formData.data.emergencies ===
           AvailabilityFormData.schema.shape.emergencies.Enum.YES,
@@ -134,6 +136,20 @@ async function setAvailability(
       currentUser,
     )
   } catch (error) {
+    if (error instanceof ExclusiveWithoutAnimalError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [
+              "Une famille d’accueil sans animal accueilli ne peut pas être exclusive.",
+            ],
+            fieldErrors: {},
+          },
+        },
+        { status: 400 },
+      )
+    }
+
     if (error instanceof InvalidAvailabilityDateError) {
       return json<ActionData>(
         {

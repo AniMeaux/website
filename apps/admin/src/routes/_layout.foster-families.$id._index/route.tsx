@@ -115,6 +115,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           surface: true,
           familyAnimals: FAMILY_ANIMALS_ARGS,
           ...getAvailabilitySelect(),
+          exclusivityReason: true,
           city: true,
           comments: true,
           displayName: true,
@@ -168,6 +169,11 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return json({
     fosterFamily: {
       ...applyAbsences(fosterFamily),
+      // Told apart from the availability, which is replaced during an absence.
+      exclusivity:
+        fosterFamily.availability === FosterFamilyAvailability.EXCLUSIVE
+          ? { reason: fosterFamily.exclusivityReason }
+          : null,
       catAndDogCount: catAndDogCounts.get(fosterFamily.id) ?? {
         fostered: 0,
         owned: 0,
@@ -197,7 +203,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 const SharedActionFormData = FormDataDelegate.create(
   zu.object({
-    action: zu.union([zu.literal("ARCHIVE"), zu.literal("BAN")]),
+    action: zu.enum(["ARCHIVE", "BAN", "LIFT_EXCLUSIVITY"]),
   }),
 )
 
@@ -247,6 +253,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
     return await actionBan({
       fosterFamilyId: paramsResult.data.id,
       formData: rawFormData,
+      currentUser,
+    })
+  }
+
+  if (formData.data.action === "LIFT_EXCLUSIVITY") {
+    return await actionLiftExclusivity({
+      fosterFamilyId: paramsResult.data.id,
       currentUser,
     })
   }
@@ -359,6 +372,26 @@ async function actionBan({
       { isBanned: parsedData.data.isBanned },
       currentUser,
     )
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      throw notFound()
+    }
+
+    throw error
+  }
+
+  return json<ActionData>({})
+}
+
+async function actionLiftExclusivity({
+  fosterFamilyId,
+  currentUser,
+}: {
+  fosterFamilyId: FosterFamily["id"]
+  currentUser: { id: string }
+}) {
+  try {
+    await db.fosterFamily.liftExclusivity(fosterFamilyId, currentUser)
   } catch (error) {
     if (error instanceof NotFoundError) {
       throw notFound()
@@ -624,6 +657,7 @@ function ActionsCard() {
 
       <Card.Content>
         <div className="flex flex-col gap-2">
+          {fosterFamily.exclusivity != null ? <ActionLiftExclusivity /> : null}
           <ActionBan />
           {!fosterFamily.isBanned ? (
             <ActionArchive
@@ -635,6 +669,48 @@ function ActionsCard() {
         </div>
       </Card.Content>
     </Card>
+  )
+}
+
+/** Unmounted once lifted, so there is no need to close the dialog. */
+function ActionLiftExclusivity() {
+  const { fosterFamily } = useLoaderData<typeof loader>()
+  const fetcher = useFetcher<typeof action>()
+
+  return (
+    <Dialog>
+      <Dialog.Trigger asChild>
+        <Action variant="secondary">
+          <Action.Icon href="icon-lock-solid" />
+          Lever l’exclusivité
+        </Action>
+      </Dialog.Trigger>
+
+      <Dialog.Content variant="warning">
+        <Dialog.Header>
+          Lever l’exclusivité de {fosterFamily.displayName} ?
+        </Dialog.Header>
+
+        <Dialog.Message>
+          Elle sera disponible et pourra accueillir d’autres animaux.
+        </Dialog.Message>
+
+        <Dialog.Actions>
+          <Dialog.CloseAction>Annuler</Dialog.CloseAction>
+
+          <fetcher.Form method="POST" className="flex">
+            <input type="hidden" name="action" value="LIFT_EXCLUSIVITY" />
+
+            <Dialog.ConfirmAction
+              type="submit"
+              disabled={fetcher.state !== "idle"}
+            >
+              Oui, lever
+            </Dialog.ConfirmAction>
+          </fetcher.Form>
+        </Dialog.Actions>
+      </Dialog.Content>
+    </Dialog>
   )
 }
 

@@ -91,6 +91,7 @@ model FosterFamily {
   emergencies                Boolean                   @default(false)
   availability               FosterFamilyAvailability  @default(UNKNOWN)
   availabilityExpirationDate DateTime?
+  exclusivityReason          String?
   comments                   String?
   displayName                String                    @db.VarChar(255)
   email                      String                    @unique @db.VarChar(255)
@@ -218,6 +219,8 @@ enum FosterFamilyType {
 
 enum FosterFamilyAvailability {
   AVAILABLE
+  /// Only keeps the animals it already hosts, archived once they all left.
+  EXCLUSIVE
   UNAVAILABLE
   UNKNOWN
 }

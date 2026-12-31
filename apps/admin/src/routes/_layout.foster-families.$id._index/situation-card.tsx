@@ -69,6 +69,32 @@ export function SituationCard() {
             )}
           </SimpleItem>
 
+          {fosterFamily.exclusivity != null &&
+          fosterFamily.availability !== FosterFamilyAvailability.EXCLUSIVE ? (
+            <SimpleItem
+              icon={
+                <AvailabilityIcon
+                  availability={FosterFamilyAvailability.EXCLUSIVE}
+                />
+              }
+            >
+              Est{" "}
+              <strong className="text-body-emphasis">
+                {AVAILABILITY_TRANSLATION[FosterFamilyAvailability.EXCLUSIVE]}
+              </strong>{" "}
+              en dehors de ses absences
+            </SimpleItem>
+          ) : null}
+
+          {fosterFamily.exclusivity?.reason != null ? (
+            <SimpleItem icon={<Icon href="icon-comment-solid" />}>
+              Raison de l’exclusivité :{" "}
+              <strong className="text-body-emphasis">
+                {fosterFamily.exclusivity.reason}
+              </strong>
+            </SimpleItem>
+          ) : null}
+
           {fosterFamily.absences.map((absence) => (
             <SimpleItem
               key={absence.id}

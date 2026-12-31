@@ -365,6 +365,11 @@ const FOSTER_FAMILY_FIELDS: Fields<
     section: SITUATION,
     format: formatDate,
   },
+  exclusivityReason: {
+    label: "Raison de l’exclusivité",
+    section: SITUATION,
+    format: formatText,
+  },
   [ABSENCE_KEY]: {
     label: "Absence",
     section: SITUATION,
