@@ -1,8 +1,17 @@
 /**
  * Split the imported comments into one comment per message.
  *
- * Messages are expected to start with "<initials> <day>/<month>/<year> :".
+ * Messages start with the initials of their author and a date, in any order:
+ * "AB 01/02/25 :", "AB - 01/02/25 :", "AB 01/02/2025", "01.02.25 - AB -".
+ * Without a year, "AB 01/02 :", it's found only if a single one is possible since
+ * the animal or the foster family exists.
+ *
+ * Messages of Pollen, "Pollen 01/02/25 (mail) :", are kept whole in a note with a
+ * date but without author, as Pollen isn't a user.
+ *
  * The text before the first message stays in a note without author nor date.
+ *
+ * When there is a doubt about who wrote a line, everything is left as is.
  *
  * By default nothing is changed, only a report is created. It can be done before
  * the `Comment` table exists, as it reads the previous columns:
@@ -32,23 +41,53 @@ const TIME_ZONE = "Europe/Paris"
 const MIN_YEAR = 2010
 const NOTE_LABEL = "Ancienne note"
 
-const HEADER = /^\s*([a-z]{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\s*:/i
+const DATE = String.raw`(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?(?![/.-]?\d)`
+
+/** "AB 01/02/25 :", "AB - 01/02/25 :", "AB le 01/02/25", "AB 01/02 :". */
+const INITIALS_FIRST_HEADER = new RegExp(
+  String.raw`^\s*([a-z]{2})(?:\s*[-–:]\s*|\s+)(?:le\s+)?${DATE}(\s*[-–:])?`,
+  "i",
+)
+
+/** "01.02.25 - AB -", "01/02/25 AB :". */
+const DATE_FIRST_HEADER = new RegExp(
+  String.raw`^\s*${DATE}\s*[-–:]?\s*([A-Z]{2})(\s*[-–:])`,
+)
+
+/** "Pollen 01/02/25 (mail) :". */
+const POLLEN_HEADER = new RegExp(
+  String.raw`^\s*pollen\s+${DATE}\s*(?:\([^)]*\))?\s*:`,
+  "i",
+)
+
+/** The date isn't the one of the message: "AB 01/02/25 au 03/02/25". */
+const DATE_CONTINUATION = /^\s*(?:[+&,]|(?:au|et|ou|puis)\b)/i
 
 /**
- * Anything looking like a message without having the exact format. Splitting its
- * comment could give the text of someone to someone else.
+ * Anything that could be a new message, without being sure. Keeping it in the
+ * previous one could give the text of someone to someone else.
  */
 const SUSPICIOUS_LINES = [
   // Starts with a date: "12/03", "12.03.24", "le 12-03".
   /^\W*(le\s+)?\d{1,2}[/.-]\d{1,2}\b/i,
   // Starts with initials, then a date: "AB: 12/03", "AB le 12/03", "A.B 12/03".
   /^\W*[a-z]\.?\s?[a-z]\.?[a-z]?\b\W*(le\s+)?\d{1,2}[/.-]\d{1,2}\b/i,
+  // Starts with uppercase initials, then a number: "AB le 12 mars".
+  /^\W*[A-Z]{2}\s+(le\s+)?\d/,
   // Starts with uppercase initials, then a colon: "AB : ".
   /^\W*[A-Z]{2}\s*:/,
+  /^\W*pollen\b/i,
 ]
 
 type Author = { authorId: string; authorName: string }
-type Message = Author & { date: Date; header: string; text: string }
+type Message = {
+  /** Unset for Pollen. */
+  author: null | Author
+  date: Date
+  header: string
+  isYearDeduced: boolean
+  text: string
+}
 
 type Result =
   | { status: "SPLIT"; context: string; messages: Message[] }
@@ -77,27 +116,40 @@ try {
     prisma.animal.findMany({
       where,
       orderBy: { name: "asc" },
-      select: { id: true, legacyComments: true, name: true },
+      select: {
+        createdAt: true,
+        id: true,
+        legacyComments: true,
+        name: true,
+        pickUpDate: true,
+      },
     }),
     prisma.fosterFamily.findMany({
       where,
       orderBy: { displayName: "asc" },
-      select: { displayName: true, id: true, legacyComments: true },
+      select: {
+        createdAt: true,
+        displayName: true,
+        id: true,
+        legacyComments: true,
+      },
     }),
   ])
 
   const resources = [
-    ...animals.map(({ id, legacyComments, name }) => ({
+    ...animals.map(({ createdAt, id, legacyComments, name, pickUpDate }) => ({
       id,
       name,
       original: legacyComments ?? "",
+      startDate: pickUpDate < createdAt ? pickUpDate : createdAt,
       type: "Animal",
       where: { animalId: id },
     })),
-    ...fosterFamilies.map(({ displayName, id, legacyComments }) => ({
+    ...fosterFamilies.map(({ createdAt, displayName, id, legacyComments }) => ({
       id,
       name: displayName,
       original: legacyComments ?? "",
+      startDate: createdAt,
       type: "FA",
       where: { fosterFamilyId: id },
     })),
@@ -107,7 +159,7 @@ try {
       ...resource,
       result: skippedIds.has(resource.id)
         ? ({ status: "TO_CHECK", reason: "Ignoré à la demande" } as const)
-        : split(resource.original, authors),
+        : split(resource.original, authors, resource.startDate),
     }))
 
   await writeReport(resources)
@@ -167,15 +219,25 @@ function normalizeName(name: string) {
     .toLowerCase()
 }
 
-function split(original: string, authors: Map<string, Author>): Result {
+function split(
+  original: string,
+  authors: Map<string, Author>,
+  startDate: Date,
+): Result {
   const contextLines: string[] = []
   const messages: (Omit<Message, "text"> & { lines: string[] })[] = []
 
   for (const line of original.split(/\r\n|\r|\n/)) {
-    const match = HEADER.exec(line)
+    const header = parseHeader(line, authors)
 
-    if (match == null) {
-      if (SUSPICIOUS_LINES.some((regExp) => regExp.test(line))) {
+    if (header == null) {
+      // Lines before the first message aren't given to anyone.
+      const isSuspicious =
+        startsWithAuthor(line, authors) ||
+        (messages.length > 0 &&
+          SUSPICIOUS_LINES.some((regExp) => regExp.test(line)))
+
+      if (isSuspicious) {
         return toCheck("Format inhabituel", line)
       }
 
@@ -183,31 +245,25 @@ function split(original: string, authors: Map<string, Author>): Result {
       continue
     }
 
-    const [header, initials = "", day, month, year = ""] = match
-
-    const author = authors.get(initials.toUpperCase())
-    if (author == null) {
+    if (header.author === undefined) {
       return toCheck("Initiales inconnues", line)
     }
 
-    const date = DateTime.fromObject(
-      {
-        day: Number(day),
-        month: Number(month),
-        year: year.length === 2 ? 2000 + Number(year) : Number(year),
-      },
-      { zone: TIME_ZONE },
-    )
-
-    if (!date.isValid || date.year < MIN_YEAR || date > DateTime.now()) {
-      return toCheck("Date impossible", line)
+    const dates = getPossibleDates(header, startDate)
+    const [date] = dates
+    if (date == null || dates.length > 1) {
+      return toCheck(
+        header.year == null ? "Année incertaine" : "Date impossible",
+        line,
+      )
     }
 
     messages.push({
-      ...author,
-      date: date.toJSDate(),
-      header,
-      lines: [line.slice(header.length)],
+      author: header.author,
+      date,
+      header: header.text,
+      isYearDeduced: header.year == null,
+      lines: [line.slice(header.text.length)],
     })
   }
 
@@ -242,6 +298,113 @@ function split(original: string, authors: Map<string, Author>): Result {
   )
 
   return result
+}
+
+type Header = {
+  /** `undefined` when the initials are unknown. */
+  author: undefined | null | Author
+  day: string
+  month: string
+  /** Removed from the text of the message. */
+  text: string
+  year: undefined | string
+}
+
+function parseHeader(
+  line: string,
+  authors: Map<string, Author>,
+): null | Header {
+  const pollenMatch = POLLEN_HEADER.exec(line)
+  if (pollenMatch != null) {
+    const [, day = "", month = "", year] = pollenMatch
+    // Keep the header in the text, it's the only mention of Pollen.
+    return { author: null, day, month, text: "", year }
+  }
+
+  const initialsMatch = INITIALS_FIRST_HEADER.exec(line)
+  if (initialsMatch != null) {
+    const [text, initials = "", day = "", month = "", year, separator] =
+      initialsMatch
+    const author = authors.get(initials.toUpperCase())
+    const hasColon = separator?.trim() === ":"
+
+    if (author == null) {
+      // Could be any word of two letters.
+      return hasColon && year != null && initials === initials.toUpperCase()
+        ? { author, day, month, text, year }
+        : null
+    }
+
+    const isHeader =
+      hasColon ||
+      (year != null && !DATE_CONTINUATION.test(line.slice(text.length)))
+
+    return isHeader ? { author, day, month, text, year } : null
+  }
+
+  const dateMatch = DATE_FIRST_HEADER.exec(line)
+  if (dateMatch != null) {
+    const [text, day = "", month = "", year, initials = ""] = dateMatch
+    const author = authors.get(initials)
+    return author == null ? null : { author, day, month, text, year }
+  }
+
+  return null
+}
+
+/** Without a year, several dates can be possible. */
+function getPossibleDates(
+  { day, month, year }: Pick<Header, "day" | "month" | "year">,
+  startDate: Date,
+) {
+  const now = DateTime.now().setZone(TIME_ZONE)
+  const start = DateTime.fromJSDate(startDate, { zone: TIME_ZONE })
+  const minYear = year == null ? Math.max(start.year, MIN_YEAR) : MIN_YEAR
+
+  const years =
+    year == null
+      ? Array.from(
+          { length: now.year - minYear + 1 },
+          (_, index) => minYear + index,
+        )
+      : [year.length === 2 ? 2000 + Number(year) : Number(year)]
+
+  return years
+    .map((year) =>
+      DateTime.fromObject(
+        { day: Number(day), month: Number(month), year },
+        { zone: TIME_ZONE },
+      ),
+    )
+    .filter(
+      (date) =>
+        date.isValid &&
+        date.year >= minYear &&
+        date <= now &&
+        (year != null || date >= start.startOf("day")),
+    )
+    .map((date) => date.toJSDate())
+}
+
+/** "AB : text", "AB text", "Alice 12/03", "Alice : text". */
+function startsWithAuthor(line: string, authors: Map<string, Author>) {
+  const [, initials = "", rest = ""] = /^\W*([a-z]{2})\b(.*)$/i.exec(line) ?? []
+  if (
+    authors.has(initials.toUpperCase()) &&
+    // In lowercase, it could be any word of two letters.
+    (initials === initials.toUpperCase() || /^\W*\d/.test(rest))
+  ) {
+    return true
+  }
+
+  const [, word = "", end = ""] = /^\W*(\p{L}{3,})(.*)$/u.exec(line) ?? []
+
+  return (
+    [...authors.values()].some(
+      ({ authorName }) =>
+        normalizeName(authorName).split(/\s+/)[0] === normalizeName(word),
+    ) && /^(\s*:|.{0,15}\b\d{1,2}[/.-]\d{1,2}\b)/.test(end)
+  )
 }
 
 function toCheck(reason: string, line: string): Result {
@@ -284,10 +447,10 @@ async function writeReport(resources: Resource[]) {
           ...(result.context === ""
             ? []
             : [row("Découpé", NOTE_LABEL, "", result.context)]),
-          ...result.messages.map(({ authorName, date, text }) =>
+          ...result.messages.map(({ author, date, isYearDeduced, text }) =>
             row(
-              "Découpé",
-              authorName,
+              isYearDeduced ? "Découpé, année déduite" : "Découpé",
+              author?.authorName ?? NOTE_LABEL,
               DateTime.fromJSDate(date, { zone: TIME_ZONE }).toFormat(
                 "dd/MM/yyyy",
               ),
@@ -348,7 +511,12 @@ async function apply(resources: Resource[]) {
         // always available in the previous column. It also allows this script to
         // be used several times.
         const notes = await prisma.comment.findMany({
-          where: { ...where, authorId: null, text: original },
+          where: {
+            ...where,
+            authorId: null,
+            effectiveDate: null,
+            text: original,
+          },
         })
 
         const [note] = notes
@@ -372,9 +540,9 @@ async function apply(resources: Resource[]) {
         const now = Date.now()
 
         await prisma.comment.createMany({
-          data: result.messages.map(({ authorId, date, text }, index) => ({
+          data: result.messages.map(({ author, date, text }, index) => ({
             ...where,
-            authorId,
+            authorId: author?.authorId,
             // Keep the order of the messages of the same day.
             createdAt: new Date(now + index),
             effectiveDate: date,
