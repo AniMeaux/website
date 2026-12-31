@@ -22,6 +22,10 @@ import {
   getAnimalHealthTabPath,
   isAnimalHealthTab,
 } from "#i/animals/health/tab.js"
+import {
+  canSeeFreeAnimalLocation,
+  getVisiblePickUpLocation,
+} from "#i/animals/location.js"
 import { ActionFormData as ProfileActionFormData } from "#i/animals/profile/form.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { NotAdoptableError } from "#i/animals/situation/db.server.js"
@@ -146,6 +150,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       species: true,
       status: true,
 
+      ...(canSeeFreeAnimalLocation(currentUser)
+        ? { freeCity: true, freeComment: true }
+        : {}),
+
       ...(isCurrentUserAnimalAdmin
         ? {
             comments: canSeeComments,
@@ -154,9 +162,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             diagnosisDate: true,
             diagnosisVeterinarian: true,
             diet: { select: ANIMAL_DIET_SELECT },
-            // Volunteers can't know where free cats are released.
-            freeCity: true,
-            freeComment: true,
             iCadNumber: true,
             isSterilizationDateUnknown: true,
             isSterilizationMandatory: true,
@@ -203,6 +208,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   return json({
     animal: {
       ...animal,
+
+      pickUpLocation: getVisiblePickUpLocation(animal, currentUser),
 
       // Volunteers can only know the city.
       fosterFamily:

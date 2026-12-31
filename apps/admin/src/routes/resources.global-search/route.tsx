@@ -2,6 +2,7 @@ import { UserGroup } from "@animeaux/prisma"
 import type { LoaderFunctionArgs } from "@remix-run/node"
 import { json } from "@remix-run/node"
 
+import { getVisiblePickUpLocation } from "#i/animals/location.js"
 import { db } from "#i/core/db.server.js"
 import { forbidden } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
@@ -63,6 +64,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       const items = animals.map((animal) => ({
         type: Entity.Enum.ANIMAL,
         ...animal,
+        pickUpLocation: getVisiblePickUpLocation(animal, currentUser),
       }))
 
       return json({ items })
