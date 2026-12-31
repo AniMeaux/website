@@ -129,8 +129,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           zipCode: true,
         },
       },
-      freeCity: true,
-      freeComment: true,
       gender: true,
       hasPendingRequest: true,
       id: true,
@@ -156,6 +154,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
             diagnosisDate: true,
             diagnosisVeterinarian: true,
             diet: { select: ANIMAL_DIET_SELECT },
+            // Volunteers can't know where free cats are released.
+            freeCity: true,
+            freeComment: true,
             iCadNumber: true,
             isSterilizationDateUnknown: true,
             isSterilizationMandatory: true,
