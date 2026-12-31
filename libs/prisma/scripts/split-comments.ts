@@ -3,6 +3,9 @@
  *
  * Messages start with the initials of their author and a date, in any order:
  * "AB 01/02/25 :", "AB - 01/02/25 :", "AB 01/02/2025", "01.02.25 - AB -".
+ * The first name of an author is supported too, "Alice 01/02/25 :", when a single
+ * user has it.
+ *
  * Without a year, "AB 01/02 :", it's found only if a single one is possible since
  * the animal or the foster family exists.
  *
@@ -43,10 +46,10 @@ const NOTE_LABEL = "Ancienne note"
 
 const DATE = String.raw`(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?(?![/.-]?\d)`
 
-/** "AB 01/02/25 :", "AB - 01/02/25 :", "AB le 01/02/25", "AB 01/02 :". */
-const INITIALS_FIRST_HEADER = new RegExp(
-  String.raw`^\s*([a-z]{2})(?:\s*[-–:]\s*|\s+)(?:le\s+)?${DATE}(\s*[-–:])?`,
-  "i",
+/** "AB 01/02/25 :", "AB - 01/02/25 :", "AB le 01/02/25", "Alice 01/02 :". */
+const AUTHOR_FIRST_HEADER = new RegExp(
+  String.raw`^\s*(\p{L}{2,})(?:\s*[-–:]\s*|\s+)(?:le\s+)?${DATE}(\s*[-–:])?`,
+  "iu",
 )
 
 /** "01.02.25 - AB -", "01/02/25 AB :". */
@@ -188,7 +191,7 @@ async function getAuthors(path: string) {
     select: { displayName: true, email: true, id: true },
   })
 
-  return new Map(
+  const authors = new Map(
     Object.entries(names).map(([initials, name]): [string, Author] => {
       const matches = users.filter((user) =>
         [user.displayName, user.email].some(
@@ -203,11 +206,28 @@ async function getAuthors(path: string) {
       )
 
       return [
-        initials.toUpperCase(),
+        normalizeName(initials),
         { authorId: user.id, authorName: user.displayName },
       ]
     }),
   )
+
+  for (const author of [...authors.values()]) {
+    const firstName = getFirstName(author.authorName)
+    const hasSingleUser =
+      users.filter((user) => getFirstName(user.displayName) === firstName)
+        .length === 1
+
+    if (hasSingleUser) {
+      authors.set(firstName, author)
+    }
+  }
+
+  return authors
+}
+
+function getFirstName(displayName: string) {
+  return normalizeName(displayName).split(/\s+/)[0] ?? ""
 }
 
 /** Ignores the case and accents. */
@@ -321,23 +341,29 @@ function parseHeader(
     return { author: null, day, month, text: "", year }
   }
 
-  const initialsMatch = INITIALS_FIRST_HEADER.exec(line)
-  if (initialsMatch != null) {
-    const [text, initials = "", day = "", month = "", year, separator] =
-      initialsMatch
-    const author = authors.get(initials.toUpperCase())
+  const authorMatch = AUTHOR_FIRST_HEADER.exec(line)
+  if (authorMatch != null) {
+    const [text, name = "", day = "", month = "", year, separator] = authorMatch
+    const author = authors.get(normalizeName(name))
     const hasColon = separator?.trim() === ":"
+    const isInitials = name.length === 2
 
     if (author == null) {
-      // Could be any word of two letters.
-      return hasColon && year != null && initials === initials.toUpperCase()
+      // Could be any word.
+      return isInitials &&
+        hasColon &&
+        year != null &&
+        name === name.toUpperCase()
         ? { author, day, month, text, year }
         : null
     }
 
     const isHeader =
       hasColon ||
-      (year != null && !DATE_CONTINUATION.test(line.slice(text.length)))
+      (year != null &&
+        // "Alice 01/02/25 text" could be about Alice.
+        (isInitials || separator != null) &&
+        !DATE_CONTINUATION.test(line.slice(text.length)))
 
     return isHeader ? { author, day, month, text, year } : null
   }
@@ -345,7 +371,7 @@ function parseHeader(
   const dateMatch = DATE_FIRST_HEADER.exec(line)
   if (dateMatch != null) {
     const [text, day = "", month = "", year, initials = ""] = dateMatch
-    const author = authors.get(initials)
+    const author = authors.get(normalizeName(initials))
     return author == null ? null : { author, day, month, text, year }
   }
 
@@ -390,7 +416,7 @@ function getPossibleDates(
 function startsWithAuthor(line: string, authors: Map<string, Author>) {
   const [, initials = "", rest = ""] = /^\W*([a-z]{2})\b(.*)$/i.exec(line) ?? []
   if (
-    authors.has(initials.toUpperCase()) &&
+    authors.has(normalizeName(initials)) &&
     // In lowercase, it could be any word of two letters.
     (initials === initials.toUpperCase() || /^\W*\d/.test(rest))
   ) {
@@ -401,8 +427,7 @@ function startsWithAuthor(line: string, authors: Map<string, Author>) {
 
   return (
     [...authors.values()].some(
-      ({ authorName }) =>
-        normalizeName(authorName).split(/\s+/)[0] === normalizeName(word),
+      ({ authorName }) => getFirstName(authorName) === normalizeName(word),
     ) && /^(\s*:|.{0,15}\b\d{1,2}[/.-]\d{1,2}\b)/.test(end)
   )
 }
