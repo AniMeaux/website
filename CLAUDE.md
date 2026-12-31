@@ -60,6 +60,13 @@ See: docs/decisions/002-workspace-package-injection.md
   code. Do not mix broad refactors with functional changes unless the task asks
   for both.
 
+## Database migrations
+
+- Migrations change the structure of the database and, when needed, adapt
+  existing rows to it. Never use them to create data.
+- Put development data in `libs/prisma/scripts/seed-data.ts`. Production data is
+  created from the admin.
+
 ## Code comments
 
 For "See" reference lines in code comments, use this style:

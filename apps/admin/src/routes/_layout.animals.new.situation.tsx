@@ -35,6 +35,7 @@ import { PageLayout } from "#i/core/layout/page.js"
 import { Routes } from "#i/core/navigation.js"
 import { getPageTitle } from "#i/core/page-title.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { ExclusiveFosterFamilyError } from "#i/foster-families/exclusivity.server.js"
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { draft, ...currentUser } = await db.currentUser.get(request, {
@@ -159,6 +160,22 @@ export async function action({ request }: ActionFunctionArgs) {
             fieldErrors: {
               managerId: [
                 "L’utilisateur choisi ne peux pas être un responsable",
+              ],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof ExclusiveFosterFamilyError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              fosterFamilyId: [
+                "Cette famille d’accueil est exclusive, elle n’accueille pas d’autre animal",
               ],
             },
           },

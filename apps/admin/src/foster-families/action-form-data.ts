@@ -62,6 +62,7 @@ const actionSchema = zu.object({
   durationsToHost: zu.repeatable(zu.nativeEnum(FosterFamilyDuration).array()),
   email: zu.string().email("Veuillez entrer un email valide"),
   emergencies: zu.enum(["YES", "NO"]),
+  exclusivityReason: zu.string().trim().optional(),
   familyAnimals: zu.preprocess(parseJson, familyAnimalSchema.array()),
   garden: zu.nativeEnum(FosterFamilyGarden),
   gendersToHost: zu.repeatable(zu.nativeEnum(Gender).array()),
@@ -129,6 +130,7 @@ export const AvailabilityFormData = FormDataDelegate.create(
     availability: true,
     availabilityExpirationDate: true,
     emergencies: true,
+    exclusivityReason: true,
   }),
 )
 

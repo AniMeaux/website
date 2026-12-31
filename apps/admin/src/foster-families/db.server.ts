@@ -40,6 +40,7 @@ import {
 import type { CatAndDogCount } from "#i/foster-families/capacity.js"
 import { CAPACITY_SPECIES } from "#i/foster-families/capacity.js"
 import { getYoungChildBirthYears } from "#i/foster-families/children.js"
+import { ExclusiveWithoutAnimalError } from "#i/foster-families/exclusivity.server.js"
 import type { FosterFamilySearchParams } from "#i/foster-families/search-params.js"
 import {
   FosterFamilyEmergencies,
@@ -207,6 +208,20 @@ export class FosterFamilyDbDelegate {
       this.#normalizeUpdate(data, currentFosterFamily)
       this.#validateUpdate(data, currentFosterFamily)
 
+      if (
+        data.availability === FosterFamilyAvailability.EXCLUSIVE &&
+        currentFosterFamily.availability !== FosterFamilyAvailability.EXCLUSIVE
+      ) {
+        // Without animals, it would have to be archived right away.
+        const fosterAnimalCount = await prisma.animal.count({
+          where: { fosterFamilyId: id },
+        })
+
+        if (fosterAnimalCount === 0) {
+          throw new ExclusiveWithoutAnimalError()
+        }
+      }
+
       const { familyAnimals, ...fosterFamilyData } = data
 
       try {
@@ -242,6 +257,31 @@ export class FosterFamilyDbDelegate {
     })
   }
 
+  async liftExclusivity(id: FosterFamily["id"], currentUser: { id: string }) {
+    const fosterFamily = await prisma.fosterFamily.findUnique({
+      where: { id },
+      select: { availability: true },
+    })
+
+    if (fosterFamily == null) {
+      throw new NotFoundError()
+    }
+
+    // The page can be outdated, don't make it available by mistake.
+    if (fosterFamily.availability !== FosterFamilyAvailability.EXCLUSIVE) {
+      return
+    }
+
+    await this.update(
+      id,
+      {
+        availability: FosterFamilyAvailability.AVAILABLE,
+        availabilityExpirationDate: null,
+      },
+      currentUser,
+    )
+  }
+
   #normalizeUpdate(
     data: DataUpdate,
     currentData: Prisma.FosterFamilyGetPayload<{
@@ -267,6 +307,10 @@ export class FosterFamilyDbDelegate {
 
     if (availability === FosterFamilyAvailability.UNKNOWN) {
       data.availabilityExpirationDate = null
+    }
+
+    if (availability !== FosterFamilyAvailability.EXCLUSIVE) {
+      data.exclusivityReason = null
     }
 
     // The type alone is meaningless. As radio inputs can't be cleared, clear it
@@ -411,6 +455,11 @@ export class FosterFamilyDbDelegate {
   }
 
   #validateCreate(data: DataCreate) {
+    // It doesn't host any animal yet.
+    if (data.availability === FosterFamilyAvailability.EXCLUSIVE) {
+      throw new ExclusiveWithoutAnimalError()
+    }
+
     if (data.speciesToHost.length === 0) {
       throw new MissingSpeciesToHostError()
     }
@@ -714,6 +763,7 @@ type DataUpdate = Partial<HouseholdData> & {
   displayName?: string
   email?: string
   emergencies?: boolean
+  exclusivityReason?: string | null
   garden?: FosterFamilyGarden
   housing?: FosterFamilyHousing
   isArchived?: boolean

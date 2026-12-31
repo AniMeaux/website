@@ -30,8 +30,11 @@ export function AvailabilityField({
   defaultFosterFamily?: null | SerializeFrom<
     Pick<
       FosterFamily,
-      "availability" | "availabilityExpirationDate" | "isBanned"
-    >
+      | "availability"
+      | "availabilityExpirationDate"
+      | "exclusivityReason"
+      | "isBanned"
+    > & { _count: { fosterAnimals: number } }
   >
   errors?: string[]
 }) {
@@ -42,100 +45,139 @@ export function AvailabilityField({
   const [availabilityExpirationDateState, setAvailabilityExpirationDateState] =
     useState(toIsoDateValue(defaultFosterFamily?.availabilityExpirationDate))
 
+  // Without animals, an exclusive foster family is archived.
+  const canBeExclusive =
+    defaultFosterFamily != null &&
+    (defaultFosterFamily._count.fosterAnimals > 0 ||
+      defaultFosterFamily.availability === FosterFamilyAvailability.EXCLUSIVE)
+
   return (
-    <Form.Row>
-      <Form.Field>
-        <Form.Label>
-          Disponibilité <RequiredStar />
-        </Form.Label>
-
-        <RadioInputList>
-          {SORTED_AVAILABILITIES.map((availability) => (
-            <RadioInput
-              key={availability}
-              icon={<AvailabilityIcon availability={availability} />}
-              label={AVAILABILITY_TRANSLATION[availability]}
-              name={ActionFormData.keys.availability}
-              value={availability}
-              checked={availability === availabilityState}
-              onChange={() => setAvailabilityState(availability)}
-              disabled={defaultFosterFamily?.isBanned}
-            />
-          ))}
-        </RadioInputList>
-
-        {defaultFosterFamily?.isBanned ? (
-          <Form.HelperMessage>
-            La disponibilité d’une famille d’accueil bannie ne peut pas être
-            modifiée
-          </Form.HelperMessage>
-        ) : null}
-      </Form.Field>
-
-      {availabilityState !== FosterFamilyAvailability.UNKNOWN &&
-      !defaultFosterFamily?.isBanned ? (
+    <>
+      <Form.Row>
         <Form.Field>
-          <Form.Label htmlFor={ActionFormData.keys.availabilityExpirationDate}>
-            Jusqu’au
+          <Form.Label>
+            Disponibilité <RequiredStar />
           </Form.Label>
 
-          {/* Grouped so the input is not stretched to the height of the choices. */}
-          <div className="flex flex-col gap-1">
-            <Input
-              ref={dateRef}
-              id={ActionFormData.keys.availabilityExpirationDate}
-              type="date"
-              min={toIsoDateValue(DateTime.now().toJSDate())}
-              name={ActionFormData.keys.availabilityExpirationDate}
-              value={availabilityExpirationDateState}
-              onChange={(event) =>
-                setAvailabilityExpirationDateState(event.target.value)
-              }
-              hasError={errors != null}
-              aria-describedby={
-                errors != null
-                  ? "availabilityExpirationDate-error"
-                  : "availabilityExpirationDate-helper"
-              }
-              leftAdornment={
-                <Input.Adornment>
-                  <Icon href="icon-calendar-days-solid" />
-                </Input.Adornment>
-              }
-              rightAdornment={
-                availabilityExpirationDateState !== "" ? (
-                  <Input.ActionAdornment
-                    onClick={() => setAvailabilityExpirationDateState("")}
-                  >
-                    <Icon href="icon-x-mark-solid" />
-                  </Input.ActionAdornment>
-                ) : null
-              }
-            />
-
-            {errors != null ? (
-              <Form.ErrorMessage id="availabilityExpirationDate-error">
-                {errors}
-              </Form.ErrorMessage>
-            ) : null}
-
-            <Form.HelperMessage id="availabilityExpirationDate-helper">
-              Une fois la date passée, la famille d’accueil sera{" "}
-              <strong className="text-caption-emphasis">
-                {
-                  AVAILABILITY_TRANSLATION[
-                    availabilityState === FosterFamilyAvailability.AVAILABLE
-                      ? FosterFamilyAvailability.UNAVAILABLE
-                      : FosterFamilyAvailability.AVAILABLE
-                  ]
+          <RadioInputList>
+            {SORTED_AVAILABILITIES.map((availability) => (
+              <RadioInput
+                key={availability}
+                icon={<AvailabilityIcon availability={availability} />}
+                label={AVAILABILITY_TRANSLATION[availability]}
+                name={ActionFormData.keys.availability}
+                value={availability}
+                checked={availability === availabilityState}
+                onChange={() => setAvailabilityState(availability)}
+                disabled={
+                  defaultFosterFamily?.isBanned ||
+                  (availability === FosterFamilyAvailability.EXCLUSIVE &&
+                    !canBeExclusive)
                 }
-              </strong>
-              .
+              />
+            ))}
+          </RadioInputList>
+
+          {defaultFosterFamily?.isBanned ? (
+            <Form.HelperMessage>
+              La disponibilité d’une famille d’accueil bannie ne peut pas être
+              modifiée
             </Form.HelperMessage>
-          </div>
+          ) : !canBeExclusive ? (
+            <Form.HelperMessage>
+              Exclusive : possible une fois qu’elle accueille un animal
+            </Form.HelperMessage>
+          ) : availabilityState === FosterFamilyAvailability.EXCLUSIVE ? (
+            <Form.HelperMessage>
+              Elle garde ses animaux, on ne lui en propose plus d’autre. Elle
+              sera archivée au départ du dernier.
+            </Form.HelperMessage>
+          ) : null}
+        </Form.Field>
+
+        {availabilityState !== FosterFamilyAvailability.UNKNOWN &&
+        !defaultFosterFamily?.isBanned ? (
+          <Form.Field>
+            <Form.Label
+              htmlFor={ActionFormData.keys.availabilityExpirationDate}
+            >
+              Jusqu’au
+            </Form.Label>
+
+            {/* Grouped so the input is not stretched to the height of the choices. */}
+            <div className="flex flex-col gap-1">
+              <Input
+                ref={dateRef}
+                id={ActionFormData.keys.availabilityExpirationDate}
+                type="date"
+                min={toIsoDateValue(DateTime.now().toJSDate())}
+                name={ActionFormData.keys.availabilityExpirationDate}
+                value={availabilityExpirationDateState}
+                onChange={(event) =>
+                  setAvailabilityExpirationDateState(event.target.value)
+                }
+                hasError={errors != null}
+                aria-describedby={
+                  errors != null
+                    ? "availabilityExpirationDate-error"
+                    : "availabilityExpirationDate-helper"
+                }
+                leftAdornment={
+                  <Input.Adornment>
+                    <Icon href="icon-calendar-days-solid" />
+                  </Input.Adornment>
+                }
+                rightAdornment={
+                  availabilityExpirationDateState !== "" ? (
+                    <Input.ActionAdornment
+                      onClick={() => setAvailabilityExpirationDateState("")}
+                    >
+                      <Icon href="icon-x-mark-solid" />
+                    </Input.ActionAdornment>
+                  ) : null
+                }
+              />
+
+              {errors != null ? (
+                <Form.ErrorMessage id="availabilityExpirationDate-error">
+                  {errors}
+                </Form.ErrorMessage>
+              ) : null}
+
+              <Form.HelperMessage id="availabilityExpirationDate-helper">
+                Une fois la date passée, la famille d’accueil sera{" "}
+                <strong className="text-caption-emphasis">
+                  {
+                    AVAILABILITY_TRANSLATION[
+                      availabilityState === FosterFamilyAvailability.AVAILABLE
+                        ? FosterFamilyAvailability.UNAVAILABLE
+                        : FosterFamilyAvailability.AVAILABLE
+                    ]
+                  }
+                </strong>
+                .
+              </Form.HelperMessage>
+            </div>
+          </Form.Field>
+        ) : null}
+      </Form.Row>
+
+      {availabilityState === FosterFamilyAvailability.EXCLUSIVE &&
+      !defaultFosterFamily?.isBanned ? (
+        <Form.Field>
+          <Form.Label htmlFor={ActionFormData.keys.exclusivityReason}>
+            Raison de l’exclusivité
+          </Form.Label>
+
+          <Input
+            id={ActionFormData.keys.exclusivityReason}
+            type="text"
+            name={ActionFormData.keys.exclusivityReason}
+            defaultValue={defaultFosterFamily?.exclusivityReason ?? undefined}
+          />
         </Form.Field>
       ) : null}
-    </Form.Row>
+    </>
   )
 }
 

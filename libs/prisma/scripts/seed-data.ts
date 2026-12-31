@@ -39,6 +39,11 @@ import {
 } from "@animeaux/prisma/server"
 import { fakerFR as faker } from "@faker-js/faker"
 import { DateTime } from "luxon"
+import invariant from "tiny-invariant"
+
+import { TABLES_NAME } from "./tables-name.js"
+
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
 
 const DEFAULT_PASSWORD = "NotASword1!"
 
@@ -57,6 +62,8 @@ const NON_ACTIVE_ANIMAL_STATUS: Status[] = Object.values(Status).filter(
 console.log("🌱 Seeding data...")
 
 const prisma = new PrismaClient()
+
+await clearDatabase()
 
 const seeds = {
   activities: Promise.resolve().then(seedActivities),
@@ -87,6 +94,24 @@ try {
 }
 
 console.log(`🎉 Data is seeded`)
+
+/** The seeds expect an empty database, but migrations can have created data. */
+async function clearDatabase() {
+  const { DATABASE_URL } = process.env
+  invariant(DATABASE_URL, "DATABASE_URL should be defined")
+
+  const { hostname } = new URL(DATABASE_URL)
+  invariant(
+    LOCAL_HOSTS.includes(hostname),
+    `Only a local database can be cleared, got: ${hostname}`,
+  )
+
+  await prisma.$executeRawUnsafe(
+    `TRUNCATE TABLE ${TABLES_NAME.map((name) => `"${name}"`).join(", ")} CASCADE`,
+  )
+
+  console.log(`- 🗑 Database cleared`)
+}
 
 async function seedUsers() {
   await prisma.user.create({
@@ -216,7 +241,10 @@ async function seedFosterFamilies() {
   await prisma.fosterFamily.createMany({
     data: repeate({ min: 80, max: 120 }, () => {
       const availability = faker.helpers.arrayElement(
-        Object.values(FosterFamilyAvailability),
+        // Only possible with animals, see `seedExclusiveFosterFamilies`.
+        Object.values(FosterFamilyAvailability).filter(
+          (availability) => availability !== FosterFamilyAvailability.EXCLUSIVE,
+        ),
       )
 
       return {
@@ -689,6 +717,27 @@ function createEventInput({
   }
 }
 
+async function seedExclusiveFosterFamilies() {
+  const fosterFamilies = await prisma.fosterFamily.findMany({
+    where: { isBanned: false, fosterAnimals: { some: {} } },
+    select: { id: true },
+  })
+
+  await prisma.fosterFamily.updateMany({
+    where: {
+      id: {
+        in: faker.helpers
+          .arrayElements(fosterFamilies, Math.ceil(fosterFamilies.length / 5))
+          .map(({ id }) => id),
+      },
+    },
+    data: {
+      availability: FosterFamilyAvailability.EXCLUSIVE,
+      exclusivityReason: faker.lorem.sentence(),
+    },
+  })
+}
+
 async function seedAnimals() {
   await Promise.all([
     seeds.users,
@@ -749,6 +798,8 @@ async function seedAnimals() {
 
   await seedAnimalDiets()
   await seedAnimalWeighings()
+
+  await seedExclusiveFosterFamilies()
 
   const count = await prisma.animal.count()
   console.log(`- 👍 ${count} animals`)

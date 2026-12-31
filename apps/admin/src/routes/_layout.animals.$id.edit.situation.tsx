@@ -32,6 +32,7 @@ import { getPageTitle } from "#i/core/page-title.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { notFound } from "#i/core/response.server.js"
 import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
+import { ExclusiveFosterFamilyError } from "#i/foster-families/exclusivity.server.js"
 
 const ParamsSchema = zu.object({
   id: zu.string().uuid(),
@@ -202,6 +203,22 @@ export async function action({ request, params }: ActionFunctionArgs) {
             fieldErrors: {
               managerId: [
                 "L’utilisateur choisi ne peux pas être un responsable",
+              ],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }
+
+    if (error instanceof ExclusiveFosterFamilyError) {
+      return json<ActionData>(
+        {
+          errors: {
+            formErrors: [],
+            fieldErrors: {
+              fosterFamilyId: [
+                "Cette famille d’accueil est exclusive, elle n’accueille pas d’autre animal",
               ],
             },
           },

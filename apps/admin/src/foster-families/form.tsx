@@ -104,6 +104,7 @@ type DefaultFosterFamily = null | SerializeFrom<
     | "emergencies"
     | "availability"
     | "availabilityExpirationDate"
+    | "exclusivityReason"
     | "city"
     | "comments"
     | "displayName"
@@ -119,6 +120,7 @@ type DefaultFosterFamily = null | SerializeFrom<
     | "speciesToHost"
     | "zipCode"
   > & {
+    _count: { fosterAnimals: number }
     familyAnimals: DefaultFamilyAnimal[]
     preVisitUser?: null | Pick<User, "id" | "displayName">
   }
