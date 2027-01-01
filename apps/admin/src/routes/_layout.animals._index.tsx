@@ -1,4 +1,5 @@
 import { cn } from "@animeaux/core"
+import type { Prisma } from "@animeaux/prisma"
 import { Status, UserGroup } from "@animeaux/prisma"
 import { useOptimisticSearchParams } from "@animeaux/search-params-io"
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node"
@@ -10,6 +11,10 @@ import invariant from "tiny-invariant"
 import { AnimalAppliedFilters } from "#i/animals/applied-filters.js"
 import { AnimalFilters } from "#i/animals/filter-form.js"
 import { AnimalItem } from "#i/animals/item.js"
+import {
+  canSeeFreeAnimalLocation,
+  NOT_FREE_ANIMAL_WHERE,
+} from "#i/animals/location.js"
 import {
   AnimalSearchParams,
   AnimalSort,
@@ -89,11 +94,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
     throw forbidden()
   }
 
-  const { where, orderBy } = await db.animal.createFindManyParams(
+  const { where: searchWhere, orderBy } = await db.animal.createFindManyParams(
     animalSearchParams,
     animalSortSearchParams.sort,
     { tab: getAnimalTab(searchParams, currentUser), currentUser },
   )
+
+  const canSeeFreeLocation = canSeeFreeAnimalLocation(currentUser)
+
+  // Filtering by location must not reveal where free cats live.
+  const where: Prisma.AnimalWhereInput =
+    !canSeeFreeLocation && animalSearchParams.pickUpLocations.size > 0
+      ? { AND: [searchWhere, NOT_FREE_ANIMAL_WHERE] }
+      : searchWhere
 
   const {
     managers,
@@ -131,7 +144,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
     possiblePickUpLocations: prisma.animal.groupBy({
       by: ["pickUpLocation"],
-      where: { pickUpLocation: { not: null } },
+      where: {
+        pickUpLocation: { not: null },
+        ...(canSeeFreeLocation ? {} : NOT_FREE_ANIMAL_WHERE),
+      },
       _count: { pickUpLocation: true },
       orderBy: { pickUpLocation: "asc" },
     }),
