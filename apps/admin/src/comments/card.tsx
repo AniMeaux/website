@@ -27,8 +27,17 @@ type CommentData = SerializeFrom<
   Awaited<ReturnType<typeof getComments>>
 >[number]
 
+/** Older comments are hidden until the user asks for them. */
+const COLLAPSED_COUNT = 3
+
 /** The action of the current page must use `handleCommentAction`. */
 export function CommentsCard({ comments }: { comments: CommentData[] }) {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const listId = useId()
+  const canCollapse = comments.length > COLLAPSED_COUNT
+  const visibleComments =
+    canCollapse && !isExpanded ? comments.slice(0, COLLAPSED_COUNT) : comments
+
   return (
     <Card>
       <Card.Header>
@@ -39,13 +48,27 @@ export function CommentsCard({ comments }: { comments: CommentData[] }) {
         <AddForm />
 
         {comments.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {comments.map((comment) => (
+          <ul id={listId} className="flex flex-col gap-3">
+            {visibleComments.map((comment) => (
               <li key={comment.id}>
                 <CommentItem comment={comment} />
               </li>
             ))}
           </ul>
+        ) : null}
+
+        {canCollapse ? (
+          <Action
+            variant="text"
+            aria-expanded={isExpanded}
+            aria-controls={listId}
+            onClick={() => setIsExpanded((isExpanded) => !isExpanded)}
+            className="self-start"
+          >
+            {isExpanded
+              ? "Masquer les plus anciens"
+              : `Voir les ${comments.length} commentaires`}
+          </Action>
         ) : null}
       </Card.Content>
     </Card>
