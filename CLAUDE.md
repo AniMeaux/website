@@ -16,6 +16,13 @@ Agents must always include a `body`.
 
 When asked to open, prepare, or draft a pull request, use `/open-pr`.
 
+To update a feature branch with the latest changes of `dev`, rebase it on
+`origin/dev`. Never merge `dev` into it, so that the history stays readable:
+
+- Push the rebased branch with `git push --force-with-lease`, never `--force`.
+- Only rebase your own feature branch. Never rewrite `dev`, `main`, or the
+  branch of someone else.
+
 Once the checks of a pull request pass, ask the user for their approval to merge
 it, instead of leaving it blocked and waiting for them to do it:
 
