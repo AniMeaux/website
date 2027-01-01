@@ -7,7 +7,6 @@ import {
 import type { zu } from "@animeaux/zod-utils"
 import type { SerializeFrom } from "@remix-run/node"
 import type { FetcherWithComponents } from "@remix-run/react"
-import { useLocation } from "@remix-run/react"
 import { useEffect, useRef, useState } from "react"
 
 import {
@@ -106,7 +105,6 @@ type DefaultFosterFamily = null | SerializeFrom<
     | "availabilityExpirationDate"
     | "exclusivityReason"
     | "city"
-    | "comments"
     | "displayName"
     | "email"
     | "garden"
@@ -143,7 +141,6 @@ export function FosterFamilyForm({
   const addressRef = useRef<HTMLInputElement>(null)
   const availabilityDateRef = useRef<HTMLInputElement>(null)
   const cityRef = useRef<HTMLInputElement>(null)
-  const commentsRef = useRef<HTMLTextAreaElement>(null)
   const displayNameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const familyAnimalsRef = useRef<HTMLDivElement>(null)
@@ -191,14 +188,6 @@ export function FosterFamilyForm({
       }
     }
   }, [fetcher.data?.errors])
-
-  const { hash } = useLocation()
-  useEffect(() => {
-    const key = hash.replace("#", "")
-    if (key === ActionFormData.keys.comments) {
-      commentsRef.current?.focus()
-    }
-  }, [hash])
 
   const [preVisitDateState, setPreVisitDateState] = useState(
     toIsoDateValue(defaultFosterFamily?.preVisitDate),
@@ -643,21 +632,24 @@ export function FosterFamilyForm({
             </RadioInputList>
           </Form.Field>
 
-          <Separator />
+          {/* Comments are then added from the page of the foster family. */}
+          {isCreate ? (
+            <>
+              <Separator />
 
-          <Form.Field>
-            <Form.Label htmlFor={ActionFormData.keys.comments}>
-              Commentaires privés
-            </Form.Label>
+              <Form.Field>
+                <Form.Label htmlFor={ActionFormData.keys.comments}>
+                  Commentaire privé
+                </Form.Label>
 
-            <Textarea
-              ref={commentsRef}
-              id={ActionFormData.keys.comments}
-              name={ActionFormData.keys.comments}
-              defaultValue={defaultFosterFamily?.comments ?? undefined}
-              rows={5}
-            />
-          </Form.Field>
+                <Textarea
+                  id={ActionFormData.keys.comments}
+                  name={ActionFormData.keys.comments}
+                  rows={5}
+                />
+              </Form.Field>
+            </>
+          ) : null}
         </Form.Fields>
 
         <Form.Actions>

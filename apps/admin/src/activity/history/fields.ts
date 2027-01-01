@@ -24,6 +24,7 @@ import {
 import { STATUS_TRANSLATION } from "#i/animals/status.js"
 import { WEIGHER_AGENT_TRANSLATION } from "#i/animals/weighings/weigher.js"
 import { formatWeight } from "#i/animals/weighings/weight.js"
+import { formatCommentDate, NOTE_LABEL } from "#i/comments/form-data.js"
 import { formatAbsence } from "#i/foster-families/absences/absence.js"
 import {
   AGE_TO_HOST_TRANSLATION,
@@ -68,7 +69,12 @@ type Fields<TKey extends string> = Record<TKey, HistoryField>
 const SCREENING_LABELS = pickGender(SCREENING_RESULT_TRANSLATION, Gender.MALE)
 const DIAGNOSIS_LABELS = pickGender(DIAGNOSIS_TRANSLATION, Gender.MALE)
 
-const ANIMAL_FIELDS: Fields<Exclude<keyof Animal, TechnicalKey>> = {
+/** The shared text, before each comment was saved on its own. */
+type LegacyCommentsKey = "comments"
+
+const ANIMAL_FIELDS: Fields<
+  Exclude<keyof Animal, TechnicalKey | "legacyComments"> | LegacyCommentsKey
+> = {
   // Profile
   name: { label: "Nom", section: PROFILE, format: formatText },
   alias: { label: "Alias", section: PROFILE, format: formatText },
@@ -333,12 +339,24 @@ const WEIGHING_FIELDS: Fields<typeof WEIGHING_KEY> = {
   [WEIGHING_KEY]: { label: "Pesée", section: HEALTH, format: formatWeighing },
 }
 
+/** A single comment is saved in each activity. */
+export const COMMENT_KEY = "comment"
+
+const COMMENT_FIELDS: Fields<typeof COMMENT_KEY> = {
+  [COMMENT_KEY]: {
+    label: "Commentaire privé",
+    section: SITUATION,
+    format: formatComment,
+  },
+}
+
 /** A single absence is saved in each activity. */
 export const ABSENCE_KEY = "absence"
 
 const FOSTER_FAMILY_FIELDS: Fields<
-  | Exclude<keyof FosterFamily, TechnicalKey>
+  | Exclude<keyof FosterFamily, TechnicalKey | "legacyComments">
   | "familyAnimals"
+  | LegacyCommentsKey
   | typeof ABSENCE_KEY
 > = {
   // Contact
@@ -517,9 +535,14 @@ export const HISTORY_FIELDS: Record<
   [ActivityResource.Enum.ANIMAL]: {
     ...ANIMAL_FIELDS,
     ...DIET_FIELDS,
+    ...COMMENT_FIELDS,
     ...WEIGHING_FIELDS,
+    ...COMMENT_FIELDS,
   },
-  [ActivityResource.Enum.FOSTER_FAMILY]: FOSTER_FAMILY_FIELDS,
+  [ActivityResource.Enum.FOSTER_FAMILY]: {
+    ...FOSTER_FAMILY_FIELDS,
+    ...COMMENT_FIELDS,
+  },
 }
 
 function pickGender<TKey extends string>(
@@ -636,6 +659,27 @@ function formatWeighing(value: unknown) {
   ]
     .filter((detail) => detail != null)
     .join(", ")
+}
+
+function formatComment(value: unknown) {
+  if (value == null) {
+    return null
+  }
+
+  const { authorName, effectiveDate, text } = value as {
+    authorName: null | string
+    effectiveDate: null | string
+    text: string
+  }
+
+  const header = [
+    authorName ?? NOTE_LABEL,
+    effectiveDate == null ? null : formatCommentDate(effectiveDate),
+  ]
+    .filter((detail) => detail != null)
+    .join(", ")
+
+  return `${header}\n${text}`
 }
 
 function formatDetail(

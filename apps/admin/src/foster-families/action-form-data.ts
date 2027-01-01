@@ -120,7 +120,7 @@ const actionSchema = zu.object({
 export const ActionFormData = FormDataDelegate.create(actionSchema)
 
 export const ActionFormDataForUpdate = FormDataDelegate.create(
-  actionSchema.omit({ availability: true }).extend({
+  actionSchema.omit({ availability: true, comments: true }).extend({
     availability: actionSchema.shape.availability.optional(),
   }),
 )

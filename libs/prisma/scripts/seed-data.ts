@@ -258,7 +258,6 @@ async function seedFosterFamilies() {
                   .startOf("day")
                   .toJSDate(),
               ),
-        comments: faker.helpers.maybe(() => faker.lorem.lines()),
         displayName: faker.person.fullName(),
         email: faker.internet.email(),
         garden: faker.helpers.arrayElement(Object.values(FosterFamilyGarden)),
@@ -798,6 +797,7 @@ async function seedAnimals() {
 
   await seedAnimalDiets()
   await seedAnimalWeighings()
+  await seedComments()
 
   await seedExclusiveFosterFamilies()
 
@@ -878,6 +878,37 @@ async function seedAnimalWeighings() {
   console.log(`- 👍 ${count} animal weighings`)
 }
 
+async function seedComments() {
+  const [animals, fosterFamilies, users] = await Promise.all([
+    prisma.animal.findMany({ select: { id: true } }),
+    prisma.fosterFamily.findMany({ select: { id: true } }),
+    prisma.user.findMany({ select: { id: true } }),
+  ])
+
+  await prisma.comment.createMany({
+    data: [
+      ...animals.map(({ id }) => ({ animalId: id })),
+      ...fosterFamilies.map(({ id }) => ({ fosterFamilyId: id })),
+    ].flatMap((resource) =>
+      repeate({ min: 0, max: 3 }, () => {
+        const author = faker.helpers.maybe(() =>
+          faker.helpers.arrayElement(users),
+        )
+
+        return {
+          ...resource,
+          authorId: author?.id,
+          effectiveDate: author == null ? null : faker.date.past(),
+          text: faker.lorem.lines(),
+        }
+      }),
+    ),
+  })
+
+  const count = await prisma.comment.count()
+  console.log(`- 👍 ${count} comments`)
+}
+
 function createAnimalInput({
   possibleStatus,
   breedsBySpecies,
@@ -945,7 +976,6 @@ function createAnimalInput({
     birthdate,
     breedId: breeds.length > 0 ? faker.helpers.arrayElement(breeds) : null,
     colorId: faker.helpers.maybe(() => faker.helpers.arrayElement(colors).id),
-    comments: faker.helpers.maybe(() => faker.lorem.lines()),
     description: faker.helpers.maybe(() =>
       faker.lorem.paragraphs(faker.number.int({ min: 1, max: 5 }), "\n\n"),
     ),

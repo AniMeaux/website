@@ -22,11 +22,14 @@ import {
   getAnimalHealthTabPath,
   isAnimalHealthTab,
 } from "#i/animals/health/tab.js"
+import {
+  canSeeFreeAnimalLocation,
+  getVisiblePickUpLocation,
+} from "#i/animals/location.js"
 import { ActionFormData as ProfileActionFormData } from "#i/animals/profile/form.js"
 import { getAnimalDisplayName } from "#i/animals/profile/name.js"
 import { NotAdoptableError } from "#i/animals/situation/db.server.js"
 import { ANIMAL_DIET_SELECT } from "#i/animals/situation/diet.server.js"
-import { ActionFormData as SituationActionFormData } from "#i/animals/situation/form.js"
 import { getSpeciesLabels, SPECIES_ICON } from "#i/animals/species.js"
 import {
   ANIMAL_WEIGHINGS_ARGS,
@@ -34,10 +37,13 @@ import {
 } from "#i/animals/weighings/db.server.js"
 import type { WeighingErrors } from "#i/animals/weighings/form-data.js"
 import { WeighingFormData } from "#i/animals/weighings/form-data.js"
+import { handleCommentAction } from "#i/comments/action.server.js"
+import { CommentsCard as SharedCommentsCard } from "#i/comments/card.js"
+import { getComments } from "#i/comments/db.server.js"
+import type { CommentActionData } from "#i/comments/form-data.js"
 import { Action } from "#i/core/actions.js"
 import type { BaseLinkProps } from "#i/core/base-link.js"
 import { BaseLink } from "#i/core/base-link.js"
-import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { BlockHelper } from "#i/core/data-display/helper.js"
@@ -129,8 +135,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           zipCode: true,
         },
       },
-      freeCity: true,
-      freeComment: true,
       gender: true,
       hasPendingRequest: true,
       id: true,
@@ -148,9 +152,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       species: true,
       status: true,
 
+      ...(canSeeFreeAnimalLocation(currentUser)
+        ? { freeCity: true, freeComment: true }
+        : {}),
+
       ...(isCurrentUserAnimalAdmin
         ? {
-            comments: canSeeComments,
             weighings: ANIMAL_WEIGHINGS_ARGS,
             diagnosis: true,
             diagnosisDate: true,
@@ -203,6 +210,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     animal: {
       ...animal,
 
+      pickUpLocation: getVisiblePickUpLocation(animal, currentUser),
+
       // Volunteers can only know the city.
       fosterFamily:
         isCurrentUserAnimalAdmin && fosterFamily != null
@@ -215,6 +224,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       ? await db.animal.likedName.isLiked(animal.name, currentUser)
       : false,
     canEdit,
+    comments: canSeeComments
+      ? await getComments({ animalId: animal.id }, currentUser)
+      : null,
     canLikeName,
     canSeeFosterFamilyDetails,
     canSeeHealthTab: isCurrentUserAnimalAdmin,
@@ -242,7 +254,10 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => {
 
 export type action = typeof action
 
-type ActionData = { productError?: string; weighingErrors?: WeighingErrors }
+type ActionData = CommentActionData & {
+  productError?: string
+  weighingErrors?: WeighingErrors
+}
 
 export async function action({ request, params }: ActionFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
@@ -268,6 +283,18 @@ export async function action({ request, params }: ActionFunctionArgs) {
     // We are forced to redirect to avoid re-calling the loader with a
     // non-existing aniaml.
     throw redirect(getListPath(Routes.animals.toString(), rawFormData))
+  }
+
+  const commentResult = await handleCommentAction(
+    { animalId: id },
+    rawFormData,
+    currentUser,
+  )
+
+  if (commentResult != null) {
+    return json<ActionData>(commentResult, {
+      status: commentResult.commentErrors == null ? 200 : 400,
+    })
   }
 
   const formData = ActionFormData.safeParse(rawFormData)
@@ -582,38 +609,10 @@ function AgreementsCard() {
 }
 
 function CommentsCard() {
-  const { canEdit, animal } = useLoaderData<typeof loader>()
+  const { comments } = useLoaderData<typeof loader>()
 
-  if (animal.comments == null) {
-    return null
-  }
-
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>Commentaires privés</Card.Title>
-
-        {canEdit ? (
-          <Action asChild variant="text">
-            <BaseLink
-              to={{
-                pathname: Routes.animals
-                  .id(animal.id)
-                  .edit.situation.toString(),
-                hash: SituationActionFormData.keys.comments,
-              }}
-            >
-              Modifier
-            </BaseLink>
-          </Action>
-        ) : null}
-      </Card.Header>
-
-      <Card.Content>
-        <Comment>{animal.comments}</Comment>
-      </Card.Content>
-    </Card>
-  )
+  // Only admins and animal managers can see the comments.
+  return comments == null ? null : <SharedCommentsCard comments={comments} />
 }
 
 function DescriptionCard() {

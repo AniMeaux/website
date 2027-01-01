@@ -71,7 +71,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
           formData.data.availabilityExpirationDate ?? null,
         exclusivityReason: formData.data.exclusivityReason || null,
         city: formData.data.city,
-        comments: formData.data.comments || null,
         displayName: formData.data.displayName,
         email: formData.data.email,
         garden: formData.data.garden,

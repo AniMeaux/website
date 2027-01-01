@@ -4,6 +4,7 @@
  */
 export const TABLES_NAME = [
   "Activity",
+  "Comment",
   "Animal",
   "Breed",
   "Color",
