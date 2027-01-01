@@ -13,11 +13,16 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return redirect(USER_GROUP_LANDING_PAGE[getUserMainGroup(currentUser.groups)])
 }
 
+// Never use `Routes.home` here: it is the current route, so it would redirect to
+// itself endlessly.
 const USER_GROUP_LANDING_PAGE: Record<UserGroup, string> = {
   [UserGroup.ADMIN]: Routes.dashboard.toString(),
   [UserGroup.ANIMAL_MANAGER]: Routes.dashboard.toString(),
-  [UserGroup.BLOGGER]: Routes.home.toString(),
-  [UserGroup.HEAD_OF_PARTNERSHIPS]: Routes.home.toString(),
+  // Bloggers and heads of partnerships can only sign in when they also belong to
+  // a group that has access to animals.
+  // See: apps/admin/src/current-user/db.server.ts
+  [UserGroup.BLOGGER]: Routes.animals.toString(),
+  [UserGroup.HEAD_OF_PARTNERSHIPS]: Routes.animals.toString(),
   [UserGroup.SHOW_ORGANIZER]: Routes.show.toString(),
   [UserGroup.VETERINARIAN]: Routes.animals.toString(),
   [UserGroup.VOLUNTEER]: Routes.animals.toString(),
