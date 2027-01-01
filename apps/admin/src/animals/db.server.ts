@@ -36,11 +36,21 @@ import { createUpCommingSterilisationWhere } from "#i/animals/situation/health.s
 import { SORTED_SPECIES } from "#i/animals/species.js"
 import { ACTIVE_ANIMAL_STATUS } from "#i/animals/status.js"
 import { AnimalWeighingDbDelegate } from "#i/animals/weighings/db.server.js"
+import {
+  COMMENTS_ARGS,
+  createFirstComment,
+  serializeCommentsForActivity,
+} from "#i/comments/db.server.js"
 import { deleteImage } from "#i/core/cloudinary.server.js"
 import { NotFoundError, PrismaErrorCodes } from "#i/core/errors.server.js"
 import { orderByRank } from "#i/core/order-by-rank.js"
 import { prisma } from "#i/core/prisma.server.js"
 import { archiveIfReleased } from "#i/foster-families/exclusivity.server.js"
+
+const ANIMAL_ACTIVITY_INCLUDE = {
+  comments: COMMENTS_ARGS,
+  diet: { select: ANIMAL_DIET_SELECT },
+} satisfies Prisma.AnimalInclude
 
 export class AnimalDbDelegate {
   readonly health = new AnimalHealthDbDelegate()
@@ -68,7 +78,7 @@ export class AnimalDbDelegate {
       this.situation.normalize(draft)
       normalizeDraftHealth(draft)
 
-      const { ownerId, createdAt, updatedAt, ...data } = draft
+      const { ownerId, createdAt, updatedAt, comments, ...data } = draft
 
       const diet = await prisma.animalDiet.findUnique({
         where: { draftOwnerId: ownerId },
@@ -79,9 +89,10 @@ export class AnimalDbDelegate {
         data: {
           ...data,
           ...pictures,
+          comments: createFirstComment(comments, currentUser),
           diet: diet == null ? undefined : { create: diet },
         },
-        include: { diet: { select: ANIMAL_DIET_SELECT } },
+        include: ANIMAL_ACTIVITY_INCLUDE,
       })
 
       await prisma.animalDraft.delete({ where: { ownerId } })
@@ -94,7 +105,7 @@ export class AnimalDbDelegate {
       action: ActivityAction.Enum.CREATE,
       resource: ActivityResource.Enum.ANIMAL,
       resourceId: animal.id,
-      after: serializeDietForActivity(animal),
+      after: serializeAnimalForActivity(animal),
     })
 
     return animal.id
@@ -105,7 +116,7 @@ export class AnimalDbDelegate {
       const animal = await prisma.$transaction(async (prisma) => {
         const animal = await prisma.animal.delete({
           where: { id: animalId },
-          include: { diet: { select: ANIMAL_DIET_SELECT } },
+          include: ANIMAL_ACTIVITY_INCLUDE,
         })
 
         if (animal.fosterFamilyId != null) {
@@ -122,7 +133,7 @@ export class AnimalDbDelegate {
         action: ActivityAction.Enum.DELETE,
         resource: ActivityResource.Enum.ANIMAL,
         resourceId: animalId,
-        before: serializeDietForActivity(animal),
+        before: serializeAnimalForActivity(animal),
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -424,6 +435,12 @@ export class AnimalDbDelegate {
       where: { AND: where },
     } satisfies Prisma.AnimalFindManyArgs
   }
+}
+
+function serializeAnimalForActivity(
+  animal: Prisma.AnimalGetPayload<{ include: typeof ANIMAL_ACTIVITY_INCLUDE }>,
+) {
+  return serializeDietForActivity(serializeCommentsForActivity(animal))
 }
 
 export class PickUpLocationDbDelegate {

@@ -35,6 +35,10 @@ it, instead of leaving it blocked and waiting for them to do it:
 - Do not ask while checks are running or failing.
 - Use a merge commit.
 
+When handling review comments, only resolve the threads you opened. Answer the
+others and leave them open: the person who opened a thread is the one who
+resolves it.
+
 ## Workspace structure
 
 - `apps/*` — deployable applications.

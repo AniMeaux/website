@@ -32,7 +32,6 @@ import {
 type SituationKeys =
   | "adoptionDate"
   | "adoptionOption"
-  | "comments"
   | "fosterFamilyId"
   | "freeCity"
   | "freeComment"
@@ -44,6 +43,7 @@ type SituationKeys =
 
 export type AnimalSituation = Pick<Animal, SituationKeys>
 type AnimalDraftSituation = Pick<AnimalDraft, SituationKeys>
+type AnimalDraftComments = Pick<AnimalDraft, "comments">
 
 export class MissingAdoptionDateError extends Error {}
 export class MissingAdoptionOptionError extends Error {}
@@ -138,7 +138,7 @@ export class AnimalSituationDbDelegate {
 
   async updateDraft(
     ownerId: AnimalDraft["ownerId"],
-    situation: AnimalSituation,
+    situation: AnimalSituation & AnimalDraftComments,
     { diet, ...health }: AnimalDraftHealthWithDiet,
   ) {
     await prisma.$transaction(async (prisma) => {

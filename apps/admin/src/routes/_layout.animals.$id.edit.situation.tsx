@@ -59,7 +59,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       adoptionDate: true,
       adoptionOption: true,
       alias: true,
-      comments: true,
       fosterFamily: { select: { id: true, displayName: true } },
       freeCity: true,
       freeComment: true,
@@ -128,7 +127,6 @@ export async function action({ request, params }: ActionFunctionArgs) {
       {
         adoptionDate: formData.data.adoptionDate ?? null,
         adoptionOption: formData.data.adoptionOption ?? null,
-        comments: formData.data.comments || null,
         fosterFamilyId: formData.data.fosterFamilyId ?? null,
         freeCity: formData.data.freeCity || null,
         freeComment: formData.data.freeComment || null,

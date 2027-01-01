@@ -52,7 +52,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
       exclusivityReason: true,
       _count: { select: { fosterAnimals: true } },
       city: true,
-      comments: true,
       displayName: true,
       email: true,
       garden: true,

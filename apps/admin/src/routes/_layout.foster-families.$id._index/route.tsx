@@ -26,9 +26,12 @@ import {
   AnimalTab,
   AnimalTabSearchParams,
 } from "#i/animals/search-params.js"
+import { handleCommentAction } from "#i/comments/action.server.js"
+import { CommentsCard as SharedCommentsCard } from "#i/comments/card.js"
+import { getComments } from "#i/comments/db.server.js"
+import type { CommentActionData } from "#i/comments/form-data.js"
 import { Action } from "#i/core/actions.js"
 import { BaseLink } from "#i/core/base-link.js"
-import { Comment } from "#i/core/data-display/comment.js"
 import { SimpleEmpty } from "#i/core/data-display/empty.js"
 import { ErrorPage, getErrorTitle } from "#i/core/data-display/error-page.js"
 import { ErrorsInlineHelper } from "#i/core/data-display/errors.js"
@@ -50,7 +53,6 @@ import { assertCurrentUserHasGroups } from "#i/current-user/groups.server.js"
 import { applyAbsences } from "#i/foster-families/absences/absence.js"
 import { FosterFamilyAbsenceChip } from "#i/foster-families/absences/chip.js"
 import { getAvailabilitySelect } from "#i/foster-families/absences/db.server.js"
-import { ActionFormData } from "#i/foster-families/action-form-data.js"
 import {
   AVATAR_COLOR_BY_AVAILABILITY,
   FosterFamilyAvatar,
@@ -74,7 +76,7 @@ export type loader = typeof loader
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const currentUser = await db.currentUser.get(request, {
-    select: { groups: true },
+    select: { id: true, groups: true },
   })
 
   assertCurrentUserHasGroups(currentUser, [
@@ -117,7 +119,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
           ...getAvailabilitySelect(),
           exclusivityReason: true,
           city: true,
-          comments: true,
           displayName: true,
           email: true,
           garden: true,
@@ -179,6 +180,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         owned: 0,
       },
     },
+    comments: await getComments(
+      { fosterFamilyId: fosterFamily.id },
+      currentUser,
+    ),
     fosterAnimalCount,
     fosterAnimals,
     // The whole page is only for admins and animal managers.
@@ -244,6 +249,18 @@ export async function action({ request, params }: ActionFunctionArgs) {
     })
   }
 
+  const commentResult = await handleCommentAction(
+    { fosterFamilyId: paramsResult.data.id },
+    rawFormData,
+    currentUser,
+  )
+
+  if (commentResult != null) {
+    return json<ActionData>(commentResult, {
+      status: commentResult.commentErrors == null ? 200 : 400,
+    })
+  }
+
   const formData = SharedActionFormData.safeParse(rawFormData)
   if (!formData.success) {
     throw badRequest()
@@ -271,7 +288,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   })
 }
 
-type ActionData = {
+type ActionData = CommentActionData & {
   errors?: string[]
 }
 
@@ -292,7 +309,7 @@ async function actionDelete({
     }
 
     if (error instanceof ReferencedError) {
-      return json(
+      return json<ActionData>(
         {
           errors: [
             "La famille d’accueil ne peut être supprimée tant qu’elle a des animaux accueillis.",
@@ -524,36 +541,9 @@ function HeaderCard() {
 }
 
 function CommentsCard() {
-  const { fosterFamily } = useLoaderData<typeof loader>()
+  const { comments } = useLoaderData<typeof loader>()
 
-  if (fosterFamily.comments == null) {
-    return null
-  }
-
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>Commentaires privés</Card.Title>
-
-        <Action asChild variant="text">
-          <BaseLink
-            to={{
-              pathname: Routes.fosterFamilies
-                .id(fosterFamily.id)
-                .edit.toString(),
-              hash: ActionFormData.keys.comments,
-            }}
-          >
-            Modifier
-          </BaseLink>
-        </Action>
-      </Card.Header>
-
-      <Card.Content>
-        <Comment>{fosterFamily.comments}</Comment>
-      </Card.Content>
-    </Card>
-  )
+  return <SharedCommentsCard comments={comments} />
 }
 
 function FosterAnimalsCard() {
