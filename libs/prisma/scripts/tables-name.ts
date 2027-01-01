@@ -5,7 +5,6 @@
 export const TABLES_NAME = [
   "Activity",
   "Comment",
-  "AnimalStayChange",
   "AnimalStayStep",
   "AnimalStay",
   "Animal",

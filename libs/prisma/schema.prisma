@@ -23,15 +23,13 @@ model User {
   isDisabled           Boolean     @default(false)
   shouldChangePassword Boolean     @default(true)
 
-  draft               AnimalDraft?       @relation("Draft_ownerToUser")
-  draftManagedAnimals AnimalDraft[]      @relation("Draft_managerToUser")
+  draft               AnimalDraft?      @relation("Draft_ownerToUser")
+  draftManagedAnimals AnimalDraft[]     @relation("Draft_managerToUser")
   managedAnimals      Animal[]
   password            Password?
   activities          Activity[]
   preVisitedFamilies  FosterFamily[]
   likedAnimalNames    LikedAnimalName[]
-  authoredStayChanges AnimalStayChange[] @relation("AnimalStayChange_author")
-  managedStayChanges  AnimalStayChange[] @relation("AnimalStayChange_manager")
   comments            Comment[]
 }
 
@@ -509,8 +507,6 @@ enum PlaceType {
 
 /// A period during which the association is responsible for an animal. An
 /// animal has at most one open stay, see the migration.
-///
-/// Until the admin writes stays, triggers record the changes of `Animal`.
 model AnimalStay {
   id        String   @id @default(uuid()) @db.Uuid
   createdAt DateTime @default(now())
@@ -532,34 +528,20 @@ model AnimalStay {
   previousOwnerFirstName String? @db.VarChar(255)
   previousOwnerLastName  String? @db.VarChar(255)
 
-  adoptionOption        AdoptionOption?
+  adoptionOption AdoptionOption?
   /// Can be unset for a closed stay, when the date is unknown.
-  exitDate              DateTime?
-  /// The date is the one of the change in the app.
-  isExitDateApproximate Boolean               @default(false)
-  exitLocation          String?
-  exitPlace             Place?                @relation("AnimalStay_exitPlace", fields: [exitPlaceId], references: [id], onDelete: Restrict)
-  exitPlaceId           String?               @db.Uuid
+  exitDate       DateTime?
+  exitLocation   String?
+  exitPlace      Place?                @relation("AnimalStay_exitPlace", fields: [exitPlaceId], references: [id], onDelete: Restrict)
+  exitPlaceId    String?               @db.Uuid
   /// The stay is open when unset.
-  exitReason            AnimalStayExitReason?
+  exitReason     AnimalStayExitReason?
 
-  /// Why an animal manager should check the stay.
-  reviewReasons AnimalStayReviewReason[] @default([])
-
-  steps   AnimalStayStep[]
-  changes AnimalStayChange[]
+  steps AnimalStayStep[]
 
   @@index([animalId, entryDate])
   @@index([entryPlaceId])
   @@index([exitPlaceId])
-}
-
-enum AnimalStayReviewReason {
-  /// The activity log doesn't explain every change.
-  INCOMPLETE_HISTORY
-  /// The animal was adopted, then not anymore. It can also be the correction of
-  /// a mistake.
-  POSSIBLE_RETURN
 }
 
 enum AnimalStayExitReason {
@@ -581,16 +563,13 @@ model AnimalStayStep {
 
   type AnimalStayStepType
 
-  /// Unset when it's unknown. Approximate dates are the ones of the changes in
-  /// the app.
-  startDate              DateTime?
+  /// Unset when it's unknown.
+  startDate   DateTime?
   /// The step is in progress when unset.
-  endDate                DateTime?
-  isStartDateApproximate Boolean   @default(false)
-  isEndDateApproximate   Boolean   @default(false)
+  endDate     DateTime?
   /// A temporary care doesn't replace the main foster family.
-  isTemporary            Boolean   @default(false)
-  comment                String?
+  isTemporary Boolean   @default(false)
+  comment     String?
 
   /// Only for foster families.
   fosterFamily   FosterFamily? @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
@@ -607,31 +586,6 @@ model AnimalStayStep {
   @@index([stayId, startDate])
   @@index([fosterFamilyId])
   @@index([placeId])
-}
-
-/// A change of status or animal manager during a stay.
-model AnimalStayChange {
-  id        String   @id @default(uuid()) @db.Uuid
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  stay   AnimalStay @relation(fields: [stayId], references: [id], onDelete: Cascade)
-  stayId String     @db.Uuid
-
-  /// Unset when it's unknown.
-  author   User?   @relation("AnimalStayChange_author", fields: [authorId], references: [id], onDelete: SetNull)
-  authorId String? @db.VarChar(255)
-
-  date DateTime
-
-  /// Only one of them is set.
-  manager   User?   @relation("AnimalStayChange_manager", fields: [managerId], references: [id], onDelete: Restrict)
-  managerId String? @db.VarChar(255)
-  status    Status?
-
-  @@index([stayId, date])
-  @@index([authorId])
-  @@index([managerId])
 }
 
 enum AnimalStayStepType {

@@ -40,7 +40,6 @@ const DOWNLOADERS: Record<TableName, () => Promise<object[]>> = {
   animalDiet: () => prisma.animalDiet.findMany(),
   animalDraft: () => prisma.animalDraft.findMany(),
   animalStay: () => prisma.animalStay.findMany(),
-  animalStayChange: () => prisma.animalStayChange.findMany(),
   animalStayStep: () => prisma.animalStayStep.findMany(),
   animalWeighing: () => prisma.animalWeighing.findMany(),
   breed: () => prisma.breed.findMany(),
