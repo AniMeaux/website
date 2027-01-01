@@ -133,6 +133,7 @@ model FosterFamily {
   fosterAnimals      Animal[]
   familyAnimals      FosterFamilyAnimal[]
   absences           FosterFamilyAbsence[]
+  animalStaySteps    AnimalStayStep[]
 }
 
 /// During an absence, the foster family is unavailable whatever its own
@@ -366,6 +367,7 @@ model Animal {
   species                    Species
   status                     Status
   sterilizationDate          DateTime?
+  stays                      AnimalStay[]
   weighings                  AnimalWeighing[]
 
   @@index([species])
@@ -473,6 +475,124 @@ model AnimalWeighing {
   weightInGrams Int
 
   @@index([animalId, date])
+}
+
+/// A boarding kennel, a clinic or an association we work with.
+model Place {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  address    String?   @db.VarChar(255)
+  city       String?   @db.VarChar(255)
+  email      String?   @db.VarChar(255)
+  isArchived Boolean   @default(false)
+  name       String    @db.VarChar(255)
+  phone      String?   @db.VarChar(255)
+  type       PlaceType
+  zipCode    String?   @db.VarChar(255)
+
+  entryStays AnimalStay[]     @relation("AnimalStay_entryPlace")
+  exitStays  AnimalStay[]     @relation("AnimalStay_exitPlace")
+  staySteps  AnimalStayStep[]
+
+  @@index([type, name])
+}
+
+enum PlaceType {
+  ASSOCIATION
+  BOARDING
+  CLINIC
+}
+
+/// A period during which the association is responsible for an animal. An
+/// animal has at most one open stay, see the migration.
+model AnimalStay {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  animal   Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animalId String @db.VarChar(255)
+
+  entryDate     DateTime
+  entryLocation String?
+  entryPlace    Place?       @relation("AnimalStay_entryPlace", fields: [entryPlaceId], references: [id], onDelete: Restrict)
+  entryPlaceId  String?      @db.Uuid
+  entryReason   PickUpReason
+
+  /// The person who gave up the animal. Only admins and animal managers can see
+  /// them. Unset for the stays created from existing animals, as it was never
+  /// saved.
+  previousOwnerAddress   String?
+  previousOwnerFirstName String? @db.VarChar(255)
+  previousOwnerLastName  String? @db.VarChar(255)
+
+  adoptionOption AdoptionOption?
+  /// Can be unset for a closed stay, when the date is unknown.
+  exitDate       DateTime?
+  exitLocation   String?
+  exitPlace      Place?                @relation("AnimalStay_exitPlace", fields: [exitPlaceId], references: [id], onDelete: Restrict)
+  exitPlaceId    String?               @db.Uuid
+  /// The stay is open when unset.
+  exitReason     AnimalStayExitReason?
+
+  steps AnimalStayStep[]
+
+  @@index([animalId, entryDate])
+  @@index([entryPlaceId])
+  @@index([exitPlaceId])
+}
+
+enum AnimalStayExitReason {
+  ADOPTION
+  DEATH
+  LOSS
+  RETURN_TO_OWNER
+  TRANSFER
+}
+
+/// Where an animal lives during a stay.
+model AnimalStayStep {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stay   AnimalStay @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  stayId String     @db.Uuid
+
+  type AnimalStayStepType
+
+  /// Unset when it's unknown.
+  startDate   DateTime?
+  /// The step is in progress when unset.
+  endDate     DateTime?
+  /// A temporary care doesn't replace the main foster family.
+  isTemporary Boolean   @default(false)
+  comment     String?
+
+  /// Only for foster families.
+  fosterFamily   FosterFamily? @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
+  fosterFamilyId String?       @db.VarChar(255)
+
+  /// Only for boarding kennels and clinics.
+  place   Place?  @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  placeId String? @db.Uuid
+
+  /// Only for free cats. Volunteers can't see them.
+  freeCity    String? @db.VarChar(255)
+  freeComment String?
+
+  @@index([stayId, startDate])
+  @@index([fosterFamilyId])
+  @@index([placeId])
+}
+
+enum AnimalStayStepType {
+  BOARDING
+  CLINIC
+  FOSTER_FAMILY
+  FREE_SITE
 }
 
 /// A private comment about either an animal or a foster family.
