@@ -54,6 +54,11 @@ async function copyTables() {
       await destinationClient.query(`TRUNCATE TABLE "Comment"`)
     }
 
+    if (tableName === "AnimalStay") {
+      // A trigger creates the stays and steps of animals.
+      await destinationClient.query(`TRUNCATE TABLE "AnimalStay" CASCADE`)
+    }
+
     await new Promise((resolve, reject) => {
       const sourceStream = sourceClient.query(
         to(`COPY "${tableName}" TO STDOUT CSV HEADER`),

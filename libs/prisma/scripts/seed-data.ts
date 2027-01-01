@@ -20,6 +20,7 @@ import {
   FosterFamilyTemperament,
   FosterFamilyType,
   Gender,
+  OrganizationType,
   PickUpReason,
   PrismaClient,
   ScreeningResult,
@@ -72,6 +73,7 @@ const seeds = {
   colors: Promise.resolve().then(seedColors),
   events: Promise.resolve().then(seedEvents),
   fosterFamilies: Promise.resolve().then(seedFosterFamilies),
+  organizations: Promise.resolve().then(seedOrganizations),
   pressArticles: Promise.resolve().then(seedPressArticle),
   showAnimations: Promise.resolve().then(seedShowAnimations),
   showDividerTypes: Promise.resolve().then(seedShowDividerTypes),
@@ -803,6 +805,25 @@ async function seedAnimals() {
 
   const count = await prisma.animal.count()
   console.log(`- 👍 ${count} animals`)
+}
+
+async function seedOrganizations() {
+  await prisma.organization.createMany({
+    data: Object.values(OrganizationType).flatMap((type) =>
+      repeate({ min: 2, max: 5 }, () => ({
+        address: faker.location.streetAddress(),
+        city: faker.location.city(),
+        email: faker.internet.email(),
+        name: faker.company.name(),
+        phone: faker.phone.number(),
+        type,
+        zipCode: faker.location.zipCode(),
+      })),
+    ),
+  })
+
+  const count = await prisma.organization.count()
+  console.log(`- 👍 ${count} organizations`)
 }
 
 async function seedAnimalDiets() {
