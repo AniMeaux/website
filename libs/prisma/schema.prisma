@@ -23,13 +23,15 @@ model User {
   isDisabled           Boolean     @default(false)
   shouldChangePassword Boolean     @default(true)
 
-  draft               AnimalDraft?      @relation("Draft_ownerToUser")
-  draftManagedAnimals AnimalDraft[]     @relation("Draft_managerToUser")
+  draft               AnimalDraft?       @relation("Draft_ownerToUser")
+  draftManagedAnimals AnimalDraft[]      @relation("Draft_managerToUser")
   managedAnimals      Animal[]
   password            Password?
   activities          Activity[]
   preVisitedFamilies  FosterFamily[]
   likedAnimalNames    LikedAnimalName[]
+  authoredStayChanges AnimalStayChange[] @relation("AnimalStayChange_author")
+  managedStayChanges  AnimalStayChange[] @relation("AnimalStayChange_manager")
   comments            Comment[]
 }
 
@@ -478,28 +480,28 @@ model AnimalWeighing {
 }
 
 /// A boarding kennel, a clinic or an association we work with.
-model Organization {
+model Place {
   id        String   @id @default(uuid()) @db.Uuid
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  address    String?          @db.VarChar(255)
-  city       String?          @db.VarChar(255)
-  email      String?          @db.VarChar(255)
-  isArchived Boolean          @default(false)
-  name       String           @db.VarChar(255)
-  phone      String?          @db.VarChar(255)
-  type       OrganizationType
-  zipCode    String?          @db.VarChar(255)
+  address    String?   @db.VarChar(255)
+  city       String?   @db.VarChar(255)
+  email      String?   @db.VarChar(255)
+  isArchived Boolean   @default(false)
+  name       String    @db.VarChar(255)
+  phone      String?   @db.VarChar(255)
+  type       PlaceType
+  zipCode    String?   @db.VarChar(255)
 
-  entryStays AnimalStay[]     @relation("AnimalStay_entryOrganization")
-  exitStays  AnimalStay[]     @relation("AnimalStay_exitOrganization")
+  entryStays AnimalStay[]     @relation("AnimalStay_entryPlace")
+  exitStays  AnimalStay[]     @relation("AnimalStay_exitPlace")
   staySteps  AnimalStayStep[]
 
   @@index([type, name])
 }
 
-enum OrganizationType {
+enum PlaceType {
   ASSOCIATION
   BOARDING
   CLINIC
@@ -508,7 +510,7 @@ enum OrganizationType {
 /// A period during which the association is responsible for an animal. An
 /// animal has at most one open stay, see the migration.
 ///
-/// Until the admin writes stays, a trigger copies them from `Animal`.
+/// Until the admin writes stays, triggers record the changes of `Animal`.
 model AnimalStay {
   id        String   @id @default(uuid()) @db.Uuid
   createdAt DateTime @default(now())
@@ -517,11 +519,11 @@ model AnimalStay {
   animal   Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
   animalId String @db.VarChar(255)
 
-  entryDate           DateTime
-  entryLocation       String?
-  entryOrganization   Organization? @relation("AnimalStay_entryOrganization", fields: [entryOrganizationId], references: [id], onDelete: Restrict)
-  entryOrganizationId String?       @db.Uuid
-  entryReason         PickUpReason
+  entryDate     DateTime
+  entryLocation String?
+  entryPlace    Place?       @relation("AnimalStay_entryPlace", fields: [entryPlaceId], references: [id], onDelete: Restrict)
+  entryPlaceId  String?      @db.Uuid
+  entryReason   PickUpReason
 
   /// The person who gave up the animal. Only admins and animal managers can see
   /// them. Unset for the stays created from existing animals, as it was never
@@ -530,20 +532,34 @@ model AnimalStay {
   previousOwnerFirstName String? @db.VarChar(255)
   previousOwnerLastName  String? @db.VarChar(255)
 
-  adoptionOption     AdoptionOption?
+  adoptionOption        AdoptionOption?
   /// Can be unset for a closed stay, when the date is unknown.
-  exitDate           DateTime?
-  exitLocation       String?
-  exitOrganization   Organization?         @relation("AnimalStay_exitOrganization", fields: [exitOrganizationId], references: [id], onDelete: Restrict)
-  exitOrganizationId String?               @db.Uuid
+  exitDate              DateTime?
+  /// The date is the one of the change in the app.
+  isExitDateApproximate Boolean               @default(false)
+  exitLocation          String?
+  exitPlace             Place?                @relation("AnimalStay_exitPlace", fields: [exitPlaceId], references: [id], onDelete: Restrict)
+  exitPlaceId           String?               @db.Uuid
   /// The stay is open when unset.
-  exitReason         AnimalStayExitReason?
+  exitReason            AnimalStayExitReason?
 
-  steps AnimalStayStep[]
+  /// Why an animal manager should check the stay.
+  reviewReasons AnimalStayReviewReason[] @default([])
+
+  steps   AnimalStayStep[]
+  changes AnimalStayChange[]
 
   @@index([animalId, entryDate])
-  @@index([entryOrganizationId])
-  @@index([exitOrganizationId])
+  @@index([entryPlaceId])
+  @@index([exitPlaceId])
+}
+
+enum AnimalStayReviewReason {
+  /// The activity log doesn't explain every change.
+  INCOMPLETE_HISTORY
+  /// The animal was adopted, then not anymore. It can also be the correction of
+  /// a mistake.
+  POSSIBLE_RETURN
 }
 
 enum AnimalStayExitReason {
@@ -565,20 +581,24 @@ model AnimalStayStep {
 
   type AnimalStayStepType
 
-  /// Unset when it's unknown, for the steps created from existing animals.
-  startDate   DateTime?
+  /// Unset when it's unknown. Approximate dates are the ones of the changes in
+  /// the app.
+  startDate              DateTime?
   /// The step is in progress when unset.
-  endDate     DateTime?
+  endDate                DateTime?
+  isStartDateApproximate Boolean   @default(false)
+  isEndDateApproximate   Boolean   @default(false)
   /// A temporary care doesn't replace the main foster family.
-  isTemporary Boolean   @default(false)
+  isTemporary            Boolean   @default(false)
+  comment                String?
 
   /// Only for foster families.
   fosterFamily   FosterFamily? @relation(fields: [fosterFamilyId], references: [id], onDelete: Restrict)
   fosterFamilyId String?       @db.VarChar(255)
 
   /// Only for boarding kennels and clinics.
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  organizationId String?       @db.Uuid
+  place   Place?  @relation(fields: [placeId], references: [id], onDelete: Restrict)
+  placeId String? @db.Uuid
 
   /// Only for free cats. Volunteers can't see them.
   freeCity    String? @db.VarChar(255)
@@ -586,7 +606,32 @@ model AnimalStayStep {
 
   @@index([stayId, startDate])
   @@index([fosterFamilyId])
-  @@index([organizationId])
+  @@index([placeId])
+}
+
+/// A change of status or animal manager during a stay.
+model AnimalStayChange {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stay   AnimalStay @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  stayId String     @db.Uuid
+
+  /// Unset when it's unknown.
+  author   User?   @relation("AnimalStayChange_author", fields: [authorId], references: [id], onDelete: SetNull)
+  authorId String? @db.VarChar(255)
+
+  date DateTime
+
+  /// Only one of them is set.
+  manager   User?   @relation("AnimalStayChange_manager", fields: [managerId], references: [id], onDelete: Restrict)
+  managerId String? @db.VarChar(255)
+  status    Status?
+
+  @@index([stayId, date])
+  @@index([authorId])
+  @@index([managerId])
 }
 
 enum AnimalStayStepType {

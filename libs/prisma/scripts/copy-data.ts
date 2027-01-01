@@ -55,7 +55,7 @@ async function copyTables() {
     }
 
     if (tableName === "AnimalStay") {
-      // A trigger creates the stays and steps of animals.
+      // A trigger creates the stays of animals, with their steps and changes.
       await destinationClient.query(`TRUNCATE TABLE "AnimalStay" CASCADE`)
     }
 

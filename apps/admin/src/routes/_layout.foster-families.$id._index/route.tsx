@@ -312,7 +312,7 @@ async function actionDelete({
       return json<ActionData>(
         {
           errors: [
-            "La famille d’accueil ne peut être supprimée tant qu’elle a des animaux accueillis.",
+            "La famille d’accueil ne peut être supprimée car elle accueille ou a accueilli des animaux. Archivez-la à la place.",
           ],
         },
         { status: 400 },
